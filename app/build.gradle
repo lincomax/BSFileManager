@@ -30,7 +30,7 @@ android {
         applicationId "com.bs.files"
         minSdkVersion libs.versions.minSdk.get().toInteger()
         targetSdkVersion libs.versions.targetSdk.get().toInteger()
-        versionCode 12701
+        versionCode 1
         versionName "3.11.5.1"
         multiDexEnabled true
 
