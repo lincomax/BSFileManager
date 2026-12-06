@@ -1,6 +1,3 @@
-First BS Files beta, based on Amaze File Manager 3.11.5.
+BS Files beta, based on Amaze File Manager 3.11.5.
 
-- Renamed the app to BS Files
-- New package name com.bs.files, so it installs alongside Amaze
-- New BS folder icon
-- Home screen shortcuts open BS Files
+- Removed the ACRA crash reporting library, so installers no longer flag a tracker
