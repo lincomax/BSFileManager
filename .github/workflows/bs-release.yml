@@ -2,14 +2,8 @@ name: BS Files Release
 
 on:
   push:
-    branches:
-      - main
     tags:
       - 'v*'
-    paths-ignore:
-      - '**.md'
-      - 'icon.png'
-      - 'fastlane/**'
   workflow_dispatch:
     inputs:
       beta:
@@ -81,7 +75,7 @@ jobs:
         with:
           tag_name: v${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
-          name: BS Files v${{ env.VERSION }}${{ (github.event_name != 'workflow_dispatch' || inputs.beta) && ' (beta)' || '' }}
-          prerelease: ${{ github.event_name != 'workflow_dispatch' || inputs.beta }}
+          name: BS Files v${{ env.VERSION }}${{ inputs.beta && ' (beta)' || '' }}
+          prerelease: ${{ inputs.beta }}
           body_path: release-notes.md
           files: BS-Files-v${{ env.VERSION }}.apk
