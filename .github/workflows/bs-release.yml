@@ -57,21 +57,19 @@ jobs:
           VERSION=$(grep -m1 'versionName' app/build.gradle | sed 's/.*"\(.*\)".*/\1/')
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           cp app/build/outputs/apk/fdroid/release/*.apk "BS-Files-v$VERSION.apk"
-      - name: Release notes from tag
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Release notes
         run: |
-          git fetch --force origin "${GITHUB_REF}:${GITHUB_REF}"
-          git for-each-ref "$GITHUB_REF" --format='%(contents)' > release-notes.md
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            git fetch --force origin "${GITHUB_REF}:${GITHUB_REF}"
+            git for-each-ref "$GITHUB_REF" --format='%(contents)' > release-notes.md
+          else
+            cp RELEASE_NOTES.md release-notes.md
+          fi
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
           name: BS Files v${{ env.VERSION }}
           body_path: release-notes.md
           files: BS-Files-v${{ env.VERSION }}.apk
-      - name: Upload APK artifact
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: BS-Files-v${{ env.VERSION }}
-          path: BS-Files-v${{ env.VERSION }}.apk
