@@ -1,4 +1,4 @@
-First BS Files release, based on Amaze File Manager 3.11.5.
+First BS Files beta, based on Amaze File Manager 3.11.5.
 
 - Renamed the app to BS Files
 - New package name com.bs.files, so it installs alongside Amaze

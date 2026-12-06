@@ -5,6 +5,11 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      beta:
+        description: 'Mark as beta (pre-release)'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -70,6 +75,7 @@ jobs:
         with:
           tag_name: v${{ env.VERSION }}
           target_commitish: ${{ github.sha }}
-          name: BS Files v${{ env.VERSION }}
+          name: BS Files v${{ env.VERSION }}${{ inputs.beta && ' (beta)' || '' }}
+          prerelease: ${{ inputs.beta }}
           body_path: release-notes.md
           files: BS-Files-v${{ env.VERSION }}.apk
