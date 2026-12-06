@@ -43,7 +43,9 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
-import android.graphics.drawable.BitmapDrawable;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
@@ -108,13 +110,16 @@ public class ThemedActivity extends PreferenceActivity {
       getColorPreference().saveColorPreferences(getPrefs(), ColorPreferenceHelper.randomize(this));
     }
 
-    if (SDK_INT >= 21) {
-      ActivityManager.TaskDescription taskDescription =
+    if (SDK_INT >= 28) {
+      setTaskDescription(
+          new ActivityManager.TaskDescription(
+              getString(R.string.appbar_name), R.mipmap.ic_launcher, getPrimary()));
+    } else if (SDK_INT >= 21) {
+      setTaskDescription(
           new ActivityManager.TaskDescription(
               getString(R.string.appbar_name),
-              ((BitmapDrawable) ContextCompat.getDrawable(this, R.mipmap.ic_launcher)).getBitmap(),
-              getPrimary());
-      setTaskDescription(taskDescription);
+              launcherIconBitmap(),
+              getPrimary()));
     }
 
     setTheme();
@@ -370,5 +375,16 @@ public class ThemedActivity extends PreferenceActivity {
     if (SDK_INT >= LOLLIPOP) {
       unregisterReceiver(powerModeReceiver);
     }
+  }
+
+  private Bitmap launcherIconBitmap() {
+    Drawable icon = ContextCompat.getDrawable(this, R.mipmap.ic_launcher);
+    Bitmap bitmap =
+        Bitmap.createBitmap(
+            icon.getIntrinsicWidth(), icon.getIntrinsicHeight(), Bitmap.Config.ARGB_8888);
+    Canvas canvas = new Canvas(bitmap);
+    icon.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+    icon.draw(canvas);
+    return bitmap;
   }
 }
