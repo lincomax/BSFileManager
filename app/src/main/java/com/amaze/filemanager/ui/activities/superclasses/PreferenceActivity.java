@@ -96,11 +96,11 @@ public class PreferenceActivity extends BasicActivity {
       case PREFERENCE_CHANGEPATHS:
       case PREFERENCE_ROOT_LEGACY_LISTING:
       case PREFERENCE_DISABLE_PLAYER_INTENT_FILTERS:
+      case PREFERENCE_SHOW_HEADERS:
         defaultValue = false;
         break;
       case PREFERENCE_SHOW_FILE_SIZE:
       case PREFERENCE_SHOW_DIVIDERS:
-      case PREFERENCE_SHOW_HEADERS:
       case PREFERENCE_USE_CIRCULAR_IMAGES:
       case PREFERENCE_COLORIZE_ICONS:
       case PREFERENCE_SHOW_THUMB:

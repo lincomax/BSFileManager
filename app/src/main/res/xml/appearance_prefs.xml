@@ -28,7 +28,7 @@
         app:key="showDividers"
         app:title="@string/show_dividers" />
     <com.amaze.filemanager.ui.views.preference.CheckBox
-        app:defaultValue="true"
+        app:defaultValue="false"
         app:key="showHeaders"
         app:title="@string/showHeaders" />
     <com.amaze.filemanager.ui.views.preference.CheckBox
