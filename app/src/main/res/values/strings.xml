@@ -119,6 +119,10 @@
     <string name="dialog_move_to_recycle_bin_body" translatable="false">Are you sure to move the following items to the Recycle Bin?</string>
     <string name="dialog_delete_permanently_title" translatable="false">Delete Items Permanently</string>
     <string name="dialog_delete_permanently_body" translatable="false">Are you sure you want to delete the following items?</string>
+    <string name="extract_legacy_icon" translatable="false">Extract Legacy Icon</string>
+    <string name="extract_legacy_icon_summary" translatable="false">Save the full folder icon as an image, to set as this app\'s icon in your launcher</string>
+    <string name="extract_legacy_icon_saved" translatable="false">Icon saved</string>
+    <string name="extract_legacy_icon_failed" translatable="false">Couldn\'t save the icon</string>
     <string name="system">System (follow system theme)</string>
     <!--Skin-->
     <!--DirectorySortMode-->
