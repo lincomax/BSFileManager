@@ -177,7 +177,6 @@
   <string name="zip_viewer">Vizualizator Zip</string>
   <string name="unin_system_apk">Aceasta este o aplicație de sistem, ștergerea ei ar putea duce la instabilitatea sistemului.\nContinuaţi?</string>
   <string name="warning">Avertizare</string>
-  <string name="donate">Donaţi</string>
     <string name="archive_extract_folder">Dosar extragere arhivă</string>
   <string name="archive_summary">Fișierele arhivă vor fi extrase în acest dosar. Valoarea implicită este dosarul în care este arhiva în prezent</string>
     <string name="open_as">Deschidere ca</string>

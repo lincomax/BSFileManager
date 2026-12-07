@@ -208,7 +208,6 @@ dependencies {
 
     playImplementation libs.cloudrail.si.android
     playImplementation libs.junrar
-    playImplementation libs.google.play.billing
 
     implementation libs.mpAndroidChart//Nice charts and graphs
 

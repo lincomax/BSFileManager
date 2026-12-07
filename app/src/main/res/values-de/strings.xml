@@ -212,7 +212,6 @@
     <string name="zip_viewer">Zip-Betrachter</string>
     <string name="unin_system_apk">Das ist eine Systemanwendung. Das Löschen könnte zu einer Instabilität des Systems führen. Ausführen?</string>
     <string name="warning">Warnung</string>
-    <string name="donate">Spenden</string>
     <string name="archive_extract_folder">Verzeichnis zum Entpacken von Archiven</string>
     <string name="archive_summary">Archiv-Dateien werden in dieses Verzeichnis entpackt. Standardmäßig ist dies dasjenige Verzeichnis, in welchem sich das Archiv befindet.</string>
     <string name="open_as">Öffnen als</string>
@@ -602,7 +601,6 @@ andernfalls wird nach Treffern gesucht.</string>
     <string name="unknown">unbekannt</string>
     <string name="multiple_invalid_archive_entries">Einige Dateien aus dem Archiv können nicht extrahiert werden. Das Archiv könnte beschädigt sein oder stammt von einer bösartigen Quelle.</string>
     <string name="saf_otg_explanation">Aus Sicherheitsgründen wird nun das Dateisystem von Android selbst aufgerufen. Bitte wählen Sie das USB-Gerät aus der Liste auf der linken Seite.</string>
-    <string name="donation_thanks">Vielen Dank für Ihre Spende. Das hält uns motiviert! (:</string>
     <string name="enable_marquee_filename">Lauftext für lange Dateinamen aktivieren</string>
     <string name="archive_password_prompt">Bitte geben Sie das Archivpasswort ein:</string>
     <string name="cannot_extract_archive">Kann Archiv \"%s\":%s nicht extrahieren</string>

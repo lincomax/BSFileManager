@@ -207,7 +207,6 @@
     <string name="zip_viewer">ZIP 壓縮檔檢視器</string>
     <string name="unin_system_apk">這是一個系統應用程式，刪除它可能導致系統不穩定。\n是否繼續？</string>
     <string name="warning">警告</string>
-    <string name="donate">捐贈</string>
     <string name="archive_extract_folder">壓縮檔解壓縮資料夾</string>
     <string name="archive_summary">壓縮檔將會被解壓縮到該資料夾，預設解壓縮到壓縮檔所在資料夾</string>
     <string name="open_as">開啟方式</string>
@@ -594,7 +593,6 @@
     <string name="unknown">未知</string>
     <string name="multiple_invalid_archive_entries">壓縮檔有部份檔案未能解壓；壓縮檔可能已損壞或來自不明的來源。</string>
     <string name="saf_otg_explanation">基於安全理由，你將會進入 Android的檔案系統 app。請在左側的列表上選擇你的 USB裝置。</string>
-    <string name="donation_thanks">感謝你的捐款，這對我們是很好的鼓勵！ (:</string>
     <string name="enable_marquee_filename">檔案名稱以走馬燈方式顯示</string>
     <string name="archive_password_prompt">請輸入壓縮檔的密碼。</string>
     <string name="cannot_extract_archive">不能開啟壓縮檔 \"%s\"： %s</string>

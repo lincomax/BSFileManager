@@ -194,7 +194,6 @@
     <string name="zip_viewer">Zip-visare</string>
     <string name="unin_system_apk">Detta är en systemapp, borttagning kan leda till instabilitet. Fortsätta?</string>
     <string name="warning">Varning</string>
-    <string name="donate">Donera</string>
     <string name="archive_extract_folder">Arkivera Uppackningsmapp</string>
     <string name="archive_summary">Arkivfiler kommer att bli uppackade till denna katalog. Standard är katalogen där arkivet ligger</string>
     <string name="open_as">Öppna som</string>

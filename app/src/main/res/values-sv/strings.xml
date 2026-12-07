@@ -203,7 +203,6 @@
     <string name="zip_viewer">Zip-visare</string>
     <string name="unin_system_apk">Detta är en system-app, borttagning av den kan leda till systeminstabilitet.\nFortsätt?</string>
     <string name="warning">Varning</string>
-    <string name="donate">Donera</string>
     <string name="archive_extract_folder">Arkivera Uppackningsmapp</string>
     <string name="archive_summary">Arkiv-filer kommer att läggas i denna mapp. Standard-värde är den katalog arkivet redan ligger i.</string>
     <string name="open_as">Öppna som</string>
@@ -570,7 +569,6 @@ Var god kontakta din systemadministratör eller skapa upp en ny anslutning för 
     <string name="unknown">okänd</string>
     <string name="multiple_invalid_archive_entries">Några filer i arkivet kan inte extraheras; akrivet kan vara skadat eller komma från en illasinnad källa.</string>
     <string name="saf_otg_explanation">Av säkerhetsanledningar kommer du nu att gå till Androids filsystem. Var god välj USB i listan till vänster.</string>
-    <string name="donation_thanks">Tack så mycket för donationen, det håller oss motiverade! (:</string>
     <string name="enable_marquee_filename">Tillåt markeringseffekter på filnamn</string>
     <string name="archive_password_prompt">Var god ange arkivets lösenord:</string>
     <string name="cannot_extract_archive">Kan inte extrahera arkiv \"%s\": %s</string>

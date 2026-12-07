@@ -207,7 +207,6 @@
     <string name="zip_viewer">Zip prohlížeč</string>
     <string name="unin_system_apk">Toto je systémová aplikace, její odstranění může narušit stabilitu systému. \nChcete pokračovat?</string>
     <string name="warning">Varování</string>
-    <string name="donate">Přispět</string>
     <string name="archive_extract_folder">Složka pro extrahování archivu</string>
     <string name="archive_summary">Archivované soubory budou extrahované do této složky. Výchozí hodnota je adresář, ve kterém je archiv uložen</string>
     <string name="open_as">Otevřít jako</string>
@@ -593,7 +592,6 @@
     <string name="unknown">neznámý</string>
     <string name="multiple_invalid_archive_entries">Některé soubory z archívu nemohly být extrahovány; archív může být poškozen nebo pochází z nebezpečného zdroje.</string>
     <string name="saf_otg_explanation">Nyní budete z bezpečnostních důvodů zavedeni do souborového systému Android. Prosím vyberte USB zařízení ze seznamu v levo.</string>
-    <string name="donation_thanks">Děkujeme Vám za dar, udržuje nás motivované! (:</string>
     <string name="enable_marquee_filename">Povolit markýzový efekt pro názvy souborů</string>
     <string name="archive_password_prompt">Zadejte prosím heslo archívu:</string>
     <string name="cannot_extract_archive">Nelze extrahovat archív \"%s\": %s</string>

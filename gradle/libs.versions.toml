@@ -49,7 +49,6 @@ apacheMina = "2.2.9"
 mockito = "5.23.0"
 mockitoInline = "5.2.0"
 mockitoKotlin = "6.3.0"
-androidBilling = "9.1.0"
 cloudrailSiAndroid = "2.22.4"
 junrar = "8.1.1"
 vectordrawableAnimated = "1.2.0"
@@ -119,7 +118,6 @@ apache-sshd-sftp = { module = "org.apache.sshd:sshd-sftp", version.ref = "apache
 apache-ftpserver-ftplet-api = { module = "org.apache.ftpserver:ftplet-api", version.ref = "ftpserver" }
 apache-ftpserver-core = { module = "org.apache.ftpserver:ftpserver-core", version.ref = "ftpserver" }
 
-google-play-billing = { module = "com.android.billingclient:billing", version.ref = "androidBilling" }
 
 cloudrail-si-android = { module = "com.cloudrail:cloudrail-si-android", version.ref = "cloudrailSiAndroid" }
 

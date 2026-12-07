@@ -206,7 +206,6 @@
     <string name="unin_system_apk">Це системний додаток, його видалення може спричинити нестабільність системи.
 Ви хочете продовжити?</string>
     <string name="warning">Попередження</string>
-    <string name="donate">Пожертвувати</string>
     <string name="archive_extract_folder">Тека для розпаковування архівів</string>
     <string name="archive_summary">Файли з архіву буде розпаковано до вказаної теки. За замовчуванням це тека та ж тека, де знаходиться архів</string>
     <string name="open_as">Відкрити як</string>
@@ -566,7 +565,6 @@
     <string name="saved_multi_files">%dфайлів збережено.</string>
     <string name="create_hidden_file_warn">Створений файл буде приховано у файловому списку.</string>
     <string name="grant_apkinstall_permission">Додаток потребує дозволи щоб продовжити встановлення додатку.</string>
-    <string name="donation_thanks">Дякую за вашу підтримку, це мотивує нас! (:</string>
     <string name="archive_password_prompt">Будь ласка, введіть пароль до архіву:</string>
     <string name="close">Закрити</string>
     <string name="ssh_connect_failed_host_key_changed_prompt">МОЖЛИВО, ЩО У ВАС НЕПРИЄМНОСТІ!\n\nХтось може підслуховувати вас прямо зараз (атака \"людина посередині\")! Також можливо, що ключ хосту щойно змінено. Відбиток пальця для відкритого ключа, надісланого віддаленим хостом, не відповідає такому, що зберігається у Amaze.\n\nВи можете продовжити оновлення відбитка хоста або скасувати оновлення налаштувань з’єднання SSH.</string>

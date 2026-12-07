@@ -208,7 +208,6 @@
     <string name="unin_system_apk">Это системное приложение, удаление может привести к нестабильности системы.
 Продолжить?</string>
     <string name="warning">Предупреждение</string>
-    <string name="donate">Пожертвовать</string>
     <string name="archive_extract_folder">Папка для распаковки архивов</string>
     <string name="archive_summary">Файлы из архивов будут распакованы в указанную папку. По умолчанию это папка, в которой находятся zip-файлы</string>
     <string name="open_as">Открыть как</string>
@@ -584,7 +583,6 @@
     <string name="unknown">неизвестный</string>
     <string name="multiple_invalid_archive_entries">Некоторые файлы в архиве не могут быть извлечены; архив может быть поврежден или получен из вредоносного источника.</string>
     <string name="saf_otg_explanation">Теперь вы перейдете к файловой системе Android из соображений безопасности. Выберите USB-устройство из списка слева.</string>
-    <string name="donation_thanks">Спасибо за пожертвование, это мотивирует нас! (:</string>
     <string name="enable_marquee_filename">Включить эффект бегущей строки для имён файлов</string>
     <string name="archive_password_prompt">Пожалуйста, введите пароль архива:</string>
     <string name="cannot_extract_archive">Не удается извлечь архив \"%s\": %s</string>

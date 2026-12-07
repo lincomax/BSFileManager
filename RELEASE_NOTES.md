@@ -5,3 +5,5 @@ BS Files beta, based on Amaze File Manager 3.11.5.
 - Removed the email report option from the error screen, along with the leftover feedback email code
 - Error screen: Telegram report button removed; the GitHub button now opens this app's GitHub issues
 - FTP server's security certificate now names BS File Manager (for newly created certificates)
+- Amaze File Utilities prompt reworded
+- Removed the leftover Amaze donation code and its Google Play billing library

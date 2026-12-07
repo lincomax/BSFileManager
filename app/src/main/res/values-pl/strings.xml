@@ -207,7 +207,6 @@
     <string name="zip_viewer">Przeglądarka archiwum</string>
     <string name="unin_system_apk">To jest aplikacja systemowa, usunięcie jej może spowodować niestabilność systemu.\nKontynuować?</string>
     <string name="warning">Ostrzeżenie</string>
-    <string name="donate">Dotacja</string>
     <string name="archive_extract_folder">Katalog wypakowywania</string>
     <string name="archive_summary">Wskazuje ścieżkę wypakowania plików z archiwum. Domyślnie: aktualny katalog archiwum.</string>
     <string name="open_as">Otwórz jako</string>
@@ -587,7 +586,6 @@
     <string name="unknown">nieznany</string>
     <string name="multiple_invalid_archive_entries">Niektórych plików w archiwum nie można wyodrębnić; archiwum może być uszkodzone lub pochodzić ze złośliwego źródła.</string>
     <string name="saf_otg_explanation">Ze względów bezpieczeństwa przejdziesz teraz do systemu plików Androida. Proszę wybrać urządzenie USB z listy po lewej stronie.</string>
-    <string name="donation_thanks">Dziękujemy za darowiznę, to nas motywuje! (:</string>
     <string name="enable_marquee_filename">Włącz efekt markizy dla nazw plików</string>
     <string name="archive_password_prompt">Proszę podać hasło do archiwum:</string>
     <string name="cannot_extract_archive">Nie można rozpakować archiwum „%s”: %s</string>

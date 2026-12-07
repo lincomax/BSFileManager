@@ -207,7 +207,6 @@
     <string name="zip_viewer">Zip-megjelenítő</string>
     <string name="unin_system_apk">Ez egy rendszeralkalmazás. Törlésével veszélyeztetheti a rendszer stabilitását.\nFolytatja?</string>
     <string name="warning">Figyelmeztetés</string>
-    <string name="donate">Adományozás</string>
     <string name="archive_extract_folder">Archívumok kibontási mappája</string>
     <string name="archive_summary">Az archivált fájlok ebbe a mappába lesznek kicsomagolva. Az lesz az alapértelmezett könyvtár, amelyben az archívum jelen van</string>
     <string name="open_as">Megnyitás mint</string>
@@ -601,7 +600,6 @@
     <string name="unknown">ismeretlen</string>
     <string name="multiple_invalid_archive_entries">Néhány fájlt az archívumban nem lehet kibontani; lehet, hogy az archívum sérült vagy rosszindulatú forrásból származik.</string>
     <string name="saf_otg_explanation">Biztonsági okokból most az Android fájlrendszerébe kell lépnie. Kérjük, válassza ki az USB eszközt a bal oldali listából.</string>
-    <string name="donation_thanks">Köszönjük az adományt, ez motivál minket! (:</string>
     <string name="enable_marquee_filename">Fényújság hatás engedélyezése a fájlnevekhez</string>
     <string name="archive_password_prompt">Írja be az archívum jelszavát:</string>
     <string name="cannot_extract_archive">Nem lehet kibontani az archívumot \"%s\": %s</string>

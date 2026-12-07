@@ -214,7 +214,6 @@ I cambiamenti saranno effettivi dopo il riavvio dell\'app
     <string name="zip_viewer">Visualizzatore file ZIP</string>
     <string name="unin_system_apk">Questa è un\'app di sistema, eliminarla potrebbe causare malfunzionamenti.\\nProcedere?</string>
     <string name="warning">Attenzione</string>
-    <string name="donate">Fai una donazione</string>
     <string name="archive_extract_folder">Cartella estrazione archivio</string>
     <string name="archive_summary">Gli archivi verranno estratti in questa cartella. Il valore predefinito è la cartella in cui l\'archivio è presente.</string>
     <string name="open_as">Apri come</string>
@@ -604,7 +603,6 @@ altrimenti verrà controllata solo l\'occorrenza.</string>
     <string name="unknown">sconosciuto</string>
     <string name="multiple_invalid_archive_entries">Alcuni file nell\'archivio non possono essere estratti; l\'archivio può essere danneggiato o provenire da sorgenti malintenzionate.</string>
     <string name="saf_otg_explanation">Adesso per ragioni di sicurezza andrai al filesystem di Android. Per favore seleziona il dispositivo USB dalla lista di sinistra.</string>
-    <string name="donation_thanks">Grazie per la donazione, ci mantiene morivati! (:</string>
     <string name="enable_marquee_filename">Abilita l\'effetto testo scorrevole per i nomi dei file</string>
     <string name="archive_password_prompt">Perfavore inserici la password d\'archivio:</string>
     <string name="cannot_extract_archive">Non posso estrarre l\'archivio \"%s\": %s</string>
