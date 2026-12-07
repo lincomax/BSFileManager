@@ -160,7 +160,6 @@
     <string name="miscellaneous">其他</string>
     <string name="root_pref_summary">显示文件及文件夹的权限</string>
     <string name="root_pref">显示权限</string>
-    <string name="about_amaze_file_manager_label">关于 Amaze 文件管理器</string>
     <string name="version">版本</string>
     <string name="rate">为本应用评分</string>
     <string name="feedback">反馈意见</string>

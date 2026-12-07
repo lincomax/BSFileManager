@@ -160,7 +160,6 @@
     <string name="miscellaneous">Miscellaneous</string>
     <string name="root_pref_summary">Show Permissions of Files and Folders</string>
     <string name="root_pref">Show Permissions</string>
-    <string name="about_amaze_file_manager_label">About Amaze File Manager</string>
     <string name="version">Version</string>
     <string name="rate">Rate the app</string>
     <string name="feedback">Send Feedback</string>

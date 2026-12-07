@@ -148,7 +148,6 @@
     <string name="miscellaneous">Sekalaiset</string>
     <string name="root_pref_summary">Kansioiden ja tiedostojen oikeudet</string>
     <string name="root_pref">Näytä käyttöoikeudet</string>
-    <string name="about_amaze_file_manager_label">Tietoja Amaze-tiedostonhallinnasta</string>
     <string name="version">Versio</string>
     <string name="rate">Arvostele sovellus</string>
     <string name="feedback">Lähetä palautetta</string>

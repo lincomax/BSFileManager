@@ -165,7 +165,6 @@ I cambiamenti saranno effettivi dopo il riavvio dell\'app
     <string name="miscellaneous">Varie</string>
     <string name="root_pref_summary">Mostra permessi di file e cartelle</string>
     <string name="root_pref">Mostra permessi</string>
-    <string name="about_amaze_file_manager_label">Informazioni su Amaze File Manager</string>
     <string name="version">Versione</string>
     <string name="rate">Vota l\'app</string>
     <string name="feedback">Invia feedback</string>

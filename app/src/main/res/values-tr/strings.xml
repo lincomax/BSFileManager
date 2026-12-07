@@ -159,7 +159,6 @@
     <string name="miscellaneous">Çeşitli</string>
     <string name="root_pref_summary">Dosya ve klasörlerin izinlerini göster</string>
     <string name="root_pref">İzinleri göster</string>
-    <string name="about_amaze_file_manager_label">Amaze Dosya Yöneticisi Hakkında</string>
     <string name="version">Sürüm</string>
     <string name="rate">Uygulamayı değerlendir</string>
     <string name="feedback">Geri Bildirim Gönder</string>
