@@ -30,8 +30,8 @@ android {
         applicationId "com.bs.files"
         minSdkVersion libs.versions.minSdk.get().toInteger()
         targetSdkVersion libs.versions.targetSdk.get().toInteger()
-        versionCode 4
-        versionName "3.11.5.4"
+        versionCode 5
+        versionName "3.11.5.5"
         multiDexEnabled true
 
         vectorDrawables.useSupportLibrary = true

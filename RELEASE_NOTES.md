@@ -1,6 +1,12 @@
 BS Files beta, based on Amaze File Manager 3.11.5.
 
-- New BS Black theme, first in the theme list and the default for new installs: a #333333 toolbar and status bar, black path bar, list and navigation bar, #2D2D2D drawer, light gray secondary text, darker dividers, #222222 dialogs and blue toggles and accent
-- List dividers now leave the same small gap on the left as on the right
-- The loading circle no longer flashes on every folder change, it only shows when a folder takes a while to load
-- The side menu no longer slides closed while scrolling it, it needs a clear sideways swipe
+- App icon shows the whole folder again instead of being cropped to a circle
+- BS Black: status bar now matches the header exactly
+- BS Black: + button uses the header color
+- BS Black: light gray scroll handle that only appears while scrolling
+- Selection toolbar (long press) is docked at the bottom
+- Side menu: new BS File Manager header, no highlight on the folder you're browsing, stays open when you leave and come back to the app
+- Side menu: "Analyze Storage" and "Recycle Bin"
+- Current path is left-aligned and a size smaller
+- Settings: Send Feedback and the About page are gone; the version entry links to the GitHub repo
+- Settings: backup is now "Import/Export Settings" and saves as BS_Files_Backup_YYYY-MM-DD.json
