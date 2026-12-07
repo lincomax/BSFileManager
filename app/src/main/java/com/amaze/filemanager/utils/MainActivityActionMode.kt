@@ -93,13 +93,6 @@ class MainActivityActionMode(private val mainActivityReference: WeakReference<Ma
             hideOption(R.id.openwith, menu)
             // hideOption(R.id.setringtone,menu);
             mode.title = mainActivity.resources.getString(R.string.select)
-            mainActivity
-                .updateViews(
-                    ColorDrawable(
-                        mainActivity.resources
-                            .getColor(R.color.holo_dark_action_mode),
-                    ),
-                )
 
             // do not allow drawer to open when item gets selected
             if (!mainActivity.drawer.isLocked) {

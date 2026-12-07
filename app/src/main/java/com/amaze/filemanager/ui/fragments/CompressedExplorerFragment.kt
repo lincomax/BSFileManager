@@ -425,14 +425,6 @@ class CompressedExplorerFragment : Fragment(), BottomBarButtonPath {
                 hideOption(R.id.hide, menu)
                 showOption(R.id.ex, menu)
                 mode.title = getString(R.string.select)
-                requireMainActivity().updateViews(
-                    ColorDrawable(
-                        Utils.getColor(
-                            context,
-                            R.color.holo_dark_action_mode,
-                        ),
-                    ),
-                )
                 if (SDK_INT >= LOLLIPOP) {
                     val window = requireActivity().window
                     if (requireMainActivity()
