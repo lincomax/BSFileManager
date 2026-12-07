@@ -163,11 +163,15 @@ public class FastScroller extends FrameLayout {
   onTouchListener a;
 
   public boolean onTouchEvent(@NonNull MotionEvent motionEvent) {
-    if (autoHide
-        && motionEvent.getAction() == MotionEvent.ACTION_DOWN
-        && handle.getAlpha() == 0f) {
-      // A hidden handle shouldn't catch touches meant for the list
-      return false;
+    if (motionEvent.getAction() == MotionEvent.ACTION_DOWN) {
+      if (autoHide && handle.getAlpha() == 0f) {
+        // A hidden handle shouldn't catch touches meant for the list
+        return false;
+      }
+      if (!isNearHandle(motionEvent.getY())) {
+        // Only grabbing the handle drags it; other touches go to the list
+        return false;
+      }
     }
     if (motionEvent.getAction() == 0 || motionEvent.getAction() == 2) {
       if (autoHide) showHandle();
@@ -189,6 +193,13 @@ public class FastScroller extends FrameLayout {
       if (autoHide) scheduleHide();
       return true;
     }
+  }
+
+  private boolean isNearHandle(float y) {
+    float slop = getResources().getDimension(R.dimen.fastscroller_handle_touch_slop);
+    // handle sits inside the inflated layout, which is offset by this view's top padding
+    float handleTop = ((View) handle.getParent()).getTop() + handle.getY();
+    return y >= handleTop - slop && y <= handleTop + handle.getHeight() + slop;
   }
 
   private void invalidateVisibility() {

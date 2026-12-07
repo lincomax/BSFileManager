@@ -4,3 +4,4 @@ BS Files beta, based on Amaze File Manager 3.11.5.
 - Side menu header now starts below the status bar, with a smaller logo and the "BS File / Manager" title centered beside it with a shadow
 - Tapping a side menu item no longer flashes it blue
 - Quick access description reads "Files recently accessed in BS"
+- Scroll handle is much easier to grab (wider touch area) and only drags when you touch the handle itself; touches elsewhere on the right edge go to the list
