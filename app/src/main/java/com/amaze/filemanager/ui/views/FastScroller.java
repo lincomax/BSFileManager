@@ -21,6 +21,7 @@
 package com.amaze.filemanager.ui.views;
 
 import com.amaze.filemanager.R;
+import com.amaze.filemanager.ui.theme.BsBlackTheme;
 import com.amaze.filemanager.utils.Utils;
 
 import android.content.Context;
@@ -49,12 +50,38 @@ public class FastScroller extends FrameLayout {
   boolean manuallyChangingPosition = false;
   int columns = 1;
 
+  /** BS Black: how long the handle stays visible after scrolling stops. */
+  private static final long AUTO_HIDE_DELAY_MS = 1500;
+
+  private static final long HANDLE_FADE_MS = 200;
+
+  /** BS Black shows a light gray handle only while scrolling. */
+  private boolean autoHide;
+
+  private final Runnable hideHandle =
+      () -> handle.animate().alpha(0f).setDuration(HANDLE_FADE_MS).start();
+
   private class ScrollListener extends OnScrollListener {
     public void onScrolled(RecyclerView recyclerView, int i, int i2) {
       if (handle != null && !manuallyChangingPosition) {
         updateHandlePosition();
       }
+      if (autoHide && (i != 0 || i2 != 0)) {
+        showHandle();
+        if (!manuallyChangingPosition) scheduleHide();
+      }
     }
+  }
+
+  private void showHandle() {
+    removeCallbacks(hideHandle);
+    handle.animate().cancel();
+    handle.setAlpha(1f);
+  }
+
+  private void scheduleHide() {
+    removeCallbacks(hideHandle);
+    postDelayed(hideHandle, AUTO_HIDE_DELAY_MS);
   }
 
   public FastScroller(@NonNull Context context, AttributeSet attributeSet) {
@@ -96,6 +123,10 @@ public class FastScroller extends FrameLayout {
     this.handle = findViewById(R.id.scroll_handle);
     this.bar = findViewById(R.id.scroll_bar);
     this.handle.setEnabled(true);
+    autoHide = BsBlackTheme.isActive(context);
+    if (autoHide) {
+      handle.setAlpha(0f);
+    }
     setPressedHandleColor(Utils.getColor(getContext(), R.color.accent_blue));
     setUpBarBackground();
     setVisibility(VISIBLE);
@@ -132,7 +163,14 @@ public class FastScroller extends FrameLayout {
   onTouchListener a;
 
   public boolean onTouchEvent(@NonNull MotionEvent motionEvent) {
+    if (autoHide
+        && motionEvent.getAction() == MotionEvent.ACTION_DOWN
+        && handle.getAlpha() == 0f) {
+      // A hidden handle shouldn't catch touches meant for the list
+      return false;
+    }
     if (motionEvent.getAction() == 0 || motionEvent.getAction() == 2) {
+      if (autoHide) showHandle();
       this.handle.setPressed(true);
       bar.setVisibility(VISIBLE);
       float relativePos = getRelativeTouchPosition(motionEvent);
@@ -148,7 +186,7 @@ public class FastScroller extends FrameLayout {
       bar.setVisibility(INVISIBLE);
       manuallyChangingPosition = false;
       this.handle.setPressed(false);
-      // scheduleHide();
+      if (autoHide) scheduleHide();
       return true;
     }
   }
@@ -194,6 +232,9 @@ public class FastScroller extends FrameLayout {
   }
 
   public void setPressedHandleColor(int i) {
+    if (autoHide) {
+      i = BsBlackTheme.TEXT_SECONDARY;
+    }
     handle.setColorFilter(i);
     StateListDrawable stateListDrawable = new StateListDrawable();
     Drawable drawable =
