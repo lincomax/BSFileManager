@@ -48,8 +48,8 @@ public class DividerItemDecoration extends RecyclerView.ItemDecoration {
     typedArray.recycle();
     this.show = show;
     this.showtopbottomdividers = showtopbottomdividers;
-    leftPaddingPx = (int) (72 * (context.getResources().getDisplayMetrics().densityDpi / 160f));
     rightPaddingPx = (int) (16 * (context.getResources().getDisplayMetrics().densityDpi / 160f));
+    leftPaddingPx = rightPaddingPx;
   }
 
   @Override
