@@ -9,6 +9,8 @@ All releases are betas based on Amaze File Manager 3.11.5. Each entry is compile
 - Tapping a side menu item no longer flashes it blue
 - Quick access description reads "Files recently accessed in BS"
 - Scroll handle is much easier to grab (wider touch area) and only drags when you touch the handle itself; touches elsewhere on the right edge go to the list
+- New app icon made for the launcher's circle: the BS badge on a gray folder
+- The Recycle Bin now lives in the hidden folder .~RecycleBS instead of .AmazeData; anything already in the old Recycle Bin won't show in the new one
 
 ## v3.11.5.5 (2026-12-06)
 
