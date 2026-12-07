@@ -185,12 +185,6 @@
 
         </activity>
 
-        <activity android:name=".ui.activities.AboutActivity"
-            android:theme="@style/aboutBlack"
-            android:configChanges="uiMode"
-            android:label="About"
-            />
-
         <activity android:name=".crashreport.ErrorActivity"
             android:theme="@style/appCompatBlack"
             android:configChanges="uiMode"

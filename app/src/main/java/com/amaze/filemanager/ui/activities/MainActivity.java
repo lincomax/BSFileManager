@@ -184,12 +184,14 @@ import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.service.quicksettings.TileService;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
@@ -198,6 +200,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.annotation.StringRes;
+import androidx.appcompat.view.ActionMode;
 import androidx.arch.core.util.Function;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
@@ -429,7 +432,7 @@ public class MainActivity extends PermissionsActivity
               ExtensionsKt.updateAUAlias(
                   this,
                   !PackageUtils.Companion.appInstalledOrNot(
-                          AboutActivity.PACKAGE_AMAZE_UTILS, mainActivity.getPackageManager())
+                          UtilitiesAliasActivity.PACKAGE_AMAZE_UTILS, mainActivity.getPackageManager())
                       && !getBoolean(
                           PreferencesConstants.PREFERENCE_DISABLE_PLAYER_INTENT_FILTERS));
             })
@@ -917,6 +920,19 @@ public class MainActivity extends PermissionsActivity
     }
 
     return volumes;
+  }
+
+  /** Docks the selection toolbar at the bottom of the screen instead of over the top bar. */
+  @Override
+  public void onSupportActionModeStarted(@NonNull ActionMode mode) {
+    super.onSupportActionModeStarted(mode);
+    View actionModeBar = findViewById(androidx.appcompat.R.id.action_mode_bar);
+    if (actionModeBar != null
+        && actionModeBar.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+      FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) actionModeBar.getLayoutParams();
+      params.gravity = Gravity.BOTTOM;
+      actionModeBar.setLayoutParams(params);
+    }
   }
 
   @Override
@@ -1769,7 +1785,10 @@ public class MainActivity extends PermissionsActivity
 
     if (SDK_INT >= LOLLIPOP) {
       // for lollipop devices, the status bar color
-      mainActivity.getWindow().setStatusBarColor(colorDrawable.getColor());
+      mainActivity
+          .getWindow()
+          .setStatusBarColor(
+              BsBlackTheme.isActive(this) ? Color.TRANSPARENT : colorDrawable.getColor());
       if (getBoolean(PREFERENCE_COLORED_NAVIGATION)) {
         mainActivity
             .getWindow()
@@ -1799,11 +1818,12 @@ public class MainActivity extends PermissionsActivity
   }
 
   void initialiseFab() {
-    int colorAccent = getAccent();
+    // BS Black uses the top bar color for the + button
+    int fabColor = BsBlackTheme.isActive(this) ? BsBlackTheme.TOOLBAR : getAccent();
 
     floatingActionButton = findViewById(R.id.fabs_menu);
-    floatingActionButton.setMainFabClosedBackgroundColor(colorAccent);
-    floatingActionButton.setMainFabOpenedBackgroundColor(colorAccent);
+    floatingActionButton.setMainFabClosedBackgroundColor(fabColor);
+    floatingActionButton.setMainFabOpenedBackgroundColor(fabColor);
     initializeFabActionViews();
   }
 

@@ -1,69 +1,37 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="fill_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:paddingBottom="8dp"
-    android:layout_height="@dimen/drawer_header_height_with_padding"
-    android:minHeight="@dimen/drawer_header_height_with_padding"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:clickable="false">
-    <RelativeLayout android:id="@+id/drawer_header_parent"
-        android:layout_width="fill_parent"
-        android:layout_height="@dimen/drawer_header_height"
-        android:minHeight="@dimen/drawer_header_height"
-        android:clickable="false">
 
-        <View
-            android:id="@+id/drawer_header"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/drawer_header_height"
-            android:minHeight="@dimen/drawer_header_height"
-            android:layout_alignParentStart="true"
-            android:layout_alignParentLeft="true"/>
+    <!-- Top padding for the status bar is added in code, since the header draws behind it -->
+    <LinearLayout
+        android:id="@+id/drawer_header_parent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bs_header_gray"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/bs_header_content_height"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingLeft="16dp"
+        android:paddingEnd="16dp"
+        android:paddingRight="16dp">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:layout_width="@dimen/bs_header_logo_size"
+            android:layout_height="@dimen/bs_header_logo_size"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/bs_header_logo" />
+
         <TextView
-            android:id="@+id/app_version"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_alignParentBottom="true"
-            android:layout_alignParentStart="true"
-            android:layout_alignParentLeft="true"
-            android:padding="@dimen/md_content_padding_top"
-            android:text="@string/app_version"
+            android:layout_marginStart="16dp"
+            android:layout_marginLeft="16dp"
+            android:fontFamily="sans-serif-medium"
+            android:lineSpacingMultiplier="0.9"
+            android:text="@string/bs_header_title"
             android:textColor="@android:color/white"
-            android:visibility="gone"
-            android:textSize="@dimen/md_content_textsize"
-            />
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/donate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:srcCompat="@drawable/twotone_credit_card_white_48dp"
-            android:layout_alignParentEnd="true"
-            android:layout_alignParentRight="true"
-            android:layout_alignParentBottom="true"
-            android:padding="@dimen/md_content_padding_top"
-            android:background="@drawable/ripple_focusable"
-            android:nextFocusRight="@+id/action_bar"
-            />
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/telegram"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:srcCompat="@drawable/ic_telegram_24"
-            android:layout_toLeftOf="@+id/donate"
-            android:layout_alignParentBottom="true"
-            android:padding="@dimen/md_content_padding_top"
-            android:layout_toStartOf="@+id/donate"
-            android:background="@drawable/ripple_focusable"
-            />
-        <androidx.appcompat.widget.AppCompatImageView
-            android:id="@+id/instagram"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:srcCompat="@drawable/ic_instagram_24"
-            android:layout_toLeftOf="@+id/telegram"
-            android:layout_alignParentBottom="true"
-            android:padding="@dimen/md_content_padding_top"
-            android:layout_toStartOf="@+id/telegram"
-            android:background="@drawable/ripple_focusable"
-            />
-    </RelativeLayout>
+            android:textSize="26sp" />
+    </LinearLayout>
 </FrameLayout>
