@@ -88,6 +88,7 @@ import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.LinearLayout;
 
@@ -142,7 +143,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     dataUtils = DataUtils.getInstance();
 
     drawerHeaderLayout = mainActivity.getLayoutInflater().inflate(R.layout.drawerheader, null);
-    addStatusBarPaddingToHeader();
+    addStatusBarGapAboveHeader();
     /*drawerHeaderView.setOnLongClickListener(
     v -> {
       Intent intent1;
@@ -636,8 +637,8 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     }
   }
 
-  /** The header draws behind the status bar, so its content starts below it. */
-  private void addStatusBarPaddingToHeader() {
+  /** The drawer draws behind the status bar, so the header starts just below it. */
+  private void addStatusBarGapAboveHeader() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
       return;
     }
@@ -647,11 +648,9 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
       return;
     }
     View header = drawerHeaderLayout.findViewById(R.id.drawer_header_parent);
-    header.setPadding(
-        header.getPaddingLeft(),
-        mainActivity.getResources().getDimensionPixelSize(statusBarHeightId),
-        header.getPaddingRight(),
-        header.getPaddingBottom());
+    ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) header.getLayoutParams();
+    params.topMargin = mainActivity.getResources().getDimensionPixelSize(statusBarHeightId);
+    header.setLayoutParams(params);
   }
 
   public void focusNavigationView() {
@@ -785,8 +784,8 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
 
   @Override
   public boolean onNavigationItemSelected(@NonNull MenuItem item) {
+    // Tapped items aren't highlighted
     actionViewStateManager.deselectCurrentActionView();
-    actionViewStateManager.selectActionView(item);
 
     DrawerViewModel model = new ViewModelProvider(mainActivity).get(DrawerViewModel.class);
     String title = item.getTitle().toString();
@@ -842,7 +841,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
         break;
     }
 
-    return true;
+    return false;
   }
 
   public void onNavigationItemActionClick(MenuItem item) {

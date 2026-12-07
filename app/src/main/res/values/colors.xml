@@ -25,6 +25,7 @@
     <color name="bs_black_divider">#141414</color>
     <color name="bs_black_dialog">#222222</color>
     <color name="bs_header_gray">#63676C</color>
+    <color name="bs_header_logo_gray">#34383B</color>
     <!-- The selection toolbar sits at the bottom, so no status bar guard is drawn above it -->
     <color name="abc_decor_view_status_guard">@android:color/transparent</color>
     <color name="abc_decor_view_status_guard_light">@android:color/transparent</color>

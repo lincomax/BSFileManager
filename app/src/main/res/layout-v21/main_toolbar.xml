@@ -116,6 +116,5 @@
         app:itemMaxLines="2"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        app:insetForeground="@android:color/transparent"/>
 
 </com.amaze.filemanager.ui.views.drawer.StickyDrawerLayout>

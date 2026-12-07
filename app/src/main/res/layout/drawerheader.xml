@@ -4,19 +4,19 @@
     android:layout_height="wrap_content"
     android:clickable="false">
 
-    <!-- Top padding for the status bar is added in code, since the header draws behind it -->
+    <!-- A top margin for the status bar is added in code, so the header starts below it -->
     <LinearLayout
         android:id="@+id/drawer_header_parent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/bs_header_gray"
-        android:gravity="center_vertical"
-        android:minHeight="@dimen/bs_header_content_height"
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingLeft="16dp"
+        android:paddingTop="@dimen/bs_header_padding_top"
         android:paddingEnd="16dp"
-        android:paddingRight="16dp">
+        android:paddingRight="16dp"
+        android:paddingBottom="@dimen/bs_header_padding_bottom">
 
         <androidx.appcompat.widget.AppCompatImageView
             android:layout_width="@dimen/bs_header_logo_size"
@@ -24,15 +24,22 @@
             android:importantForAccessibility="no"
             app:srcCompat="@drawable/bs_header_logo" />
 
+        <!-- Same height as the logo so the two lines are centered on it -->
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/bs_header_logo_size"
             android:layout_marginStart="16dp"
             android:layout_marginLeft="16dp"
             android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
             android:lineSpacingMultiplier="0.9"
+            android:shadowColor="@color/bs_header_logo_gray"
+            android:shadowDx="2"
+            android:shadowDy="2"
+            android:shadowRadius="4"
             android:text="@string/bs_header_title"
             android:textColor="@android:color/white"
-            android:textSize="26sp" />
+            android:textSize="24sp" />
     </LinearLayout>
 </FrameLayout>
