@@ -10,15 +10,15 @@ Overview
 <div style="display:flex;">
     
 - Open Source, light and smooth
-- Based on Material Design guidelines
+- Emulates classic proprietary apps
 - Basic features like cut, copy, delete, compress, extract etc. easily accessible
 - Work on multiple tabs at same time
-- Multiple themes with cool icons
+- Multiple themes with icons
 - Navigation drawer for quick navigation
 - App Manager to open, backup, or directly uninstall any app
-- Quickly access history, access bookmarks or search for any file
+- Quickly access history, bookmarks, or search for any file
 - Root explorer for advanced users
-- AES Encryption and Decryption of files for security (Jellybean v4.3+)
+- AES encryption and decryption of files for security (Jellybean v4.3+)
 - Cloud services support (Jellybean v4.3+ / requires additional plug-in)
 - Inbuilt Database Reader, Zip/Rar Reader, Apk Reader, Text Reader
 - No ads or In-app purchases
