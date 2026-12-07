@@ -86,8 +86,6 @@ public class Utils {
   private static final String INPUT_INTENT_BLACKLIST_AMP = "&&";
   private static final String INPUT_INTENT_BLACKLIST_DOTS = "\\.\\.\\.";
   private static final String DATE_TIME_FORMAT = "%s | %s";
-  private static final String URL_TELEGRAM = "https://t.me/AmazeFileManager";
-  private static final String URL_INSTGRAM = "https://www.instagram.com/teamamaze.xyz/";
 
   private static final Logger log = LoggerFactory.getLogger(Utils.class);
   private static boolean isToastShowing = false;
@@ -402,16 +400,6 @@ public class Utils {
         new Handler().postDelayed(() -> isToastShowing = false, 2200);
       }
     }
-  }
-
-  /** Open telegram in browser */
-  public static void openTelegramURL(Context context) {
-    openURL(URL_TELEGRAM, context);
-  }
-
-  /** Open instagram in browser */
-  public static void openInstagramURL(Context context) {
-    openURL(URL_INSTGRAM, context);
   }
 
   public static void zoom(Float scaleX, Float scaleY, PointF pivot, View view) {
