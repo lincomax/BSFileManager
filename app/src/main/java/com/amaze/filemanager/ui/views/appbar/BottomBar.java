@@ -34,6 +34,7 @@ import com.amaze.filemanager.ui.dialogs.GeneralDialogCreation;
 import com.amaze.filemanager.ui.fragments.CompressedExplorerFragment;
 import com.amaze.filemanager.ui.fragments.MainFragment;
 import com.amaze.filemanager.ui.fragments.TabFragment;
+import com.amaze.filemanager.ui.theme.BsBlackTheme;
 import com.amaze.filemanager.utils.BottomBarButtonPath;
 import com.amaze.filemanager.utils.MainActivityHelper;
 import com.amaze.filemanager.utils.Utils;
@@ -113,6 +114,12 @@ public class BottomBar implements View.OnTouchListener {
     fullPathAnim = a.findViewById(R.id.fullpath_anim);
 
     pathText = a.findViewById(R.id.pathname);
+
+    if (BsBlackTheme.isActive(a)) {
+      fullPathText.setTextColor(BsBlackTheme.TEXT_SECONDARY);
+      fullPathAnim.setTextColor(BsBlackTheme.TEXT_SECONDARY);
+      pathText.setTextColor(BsBlackTheme.TEXT_SECONDARY);
+    }
 
     scroll.setSmoothScrollingEnabled(true);
     pathScroll.setSmoothScrollingEnabled(true);
