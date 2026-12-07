@@ -52,4 +52,8 @@
             app:summary="@string/colored_navigvation_sum"
             app:title="@string/colored_navigation" />
     </PreferenceCategory>
+    <Preference
+        app:key="extract_legacy_icon"
+        app:summary="@string/extract_legacy_icon_summary"
+        app:title="@string/extract_legacy_icon" />
 </PreferenceScreen>

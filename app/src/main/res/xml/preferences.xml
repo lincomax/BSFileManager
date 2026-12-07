@@ -60,12 +60,5 @@
         app:icon="@drawable/ic_preference_info"
         app:key="about"
         app:title="@string/about_amaze_file_manager_label" />
-    <Preference
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:icon="@drawable/ic_preference_legacy_icon"
-        app:key="extract_legacy_icon"
-        app:summary="@string/extract_legacy_icon_summary"
-        app:title="@string/extract_legacy_icon" />
 
 </PreferenceScreen>

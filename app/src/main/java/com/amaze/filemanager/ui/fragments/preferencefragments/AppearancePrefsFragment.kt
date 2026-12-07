@@ -20,17 +20,30 @@
 
 package com.amaze.filemanager.ui.fragments.preferencefragments
 
+import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.preference.Preference
 import com.afollestad.materialdialogs.MaterialDialog
 import com.amaze.filemanager.R
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_GRID_COLUMNS
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_GRID_COLUMNS_DEFAULT
 import com.amaze.filemanager.ui.theme.AppThemePreference
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+import java.io.IOException
 import java.util.Objects
 
 class AppearancePrefsFragment : BasePrefsFragment() {
     override val title = R.string.appearance
+
+    private val log: Logger = LoggerFactory.getLogger(AppearancePrefsFragment::class.java)
+
+    private val saveLegacyIcon =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
+            if (uri != null) saveLegacyIconTo(uri)
+        }
 
     /**
      * The actual value saved for the preference, to see the localized strings see [R.array.columns]
@@ -171,6 +184,34 @@ class AppearancePrefsFragment : BasePrefsFragment() {
         gridColumnPref = findPreference(PREFERENCE_GRID_COLUMNS)
         updateGridColumnSummary()
         gridColumnPref?.onPreferenceClickListener = onClickGridColumn
+
+        findPreference<Preference>("extract_legacy_icon")?.onPreferenceClickListener =
+            Preference.OnPreferenceClickListener {
+                saveLegacyIcon.launch(LEGACY_ICON_FILE_NAME)
+                true
+            }
+    }
+
+    /** Copies the full folder icon, stored unmodified in the APK, to the file the user picked. */
+    private fun saveLegacyIconTo(uri: Uri) {
+        val context = requireContext()
+        val saved =
+            try {
+                context.resources.openRawResource(R.raw.bs_legacy_icon).use { input ->
+                    context.contentResolver.openOutputStream(uri)?.use { output ->
+                        input.copyTo(output)
+                        true
+                    } ?: false
+                }
+            } catch (e: IOException) {
+                log.warn("Failed to save legacy icon", e)
+                false
+            }
+        Toast.makeText(
+            context,
+            if (saved) R.string.extract_legacy_icon_saved else R.string.extract_legacy_icon_failed,
+            Toast.LENGTH_SHORT,
+        ).show()
     }
 
     private fun updateGridColumnSummary() {
@@ -180,5 +221,9 @@ class AppearancePrefsFragment : BasePrefsFragment() {
                 PREFERENCE_GRID_COLUMNS_DEFAULT,
             )
         gridColumnPref?.summary = preferenceColumns
+    }
+
+    companion object {
+        private const val LEGACY_ICON_FILE_NAME = "BS_Files_Icon.png"
     }
 }
