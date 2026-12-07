@@ -196,7 +196,6 @@
     <string name="zip_viewer">Zip openen</string>
     <string name="unin_system_apk">Dit is een systeemapp. Het verwijderen kan leiden tot instabiliteit van het systeem.\nDoorgaan?</string>
     <string name="warning">Waarschuwing</string>
-    <string name="donate">Doneren</string>
     <string name="archive_extract_folder">Uitpakmap voor archief</string>
     <string name="archive_summary">Archiefbestanden worden uitgepakt naar deze map. Standaardmap is de map waarin het archiefbestand staat opgeslagen</string>
     <string name="open_as">Open als</string>

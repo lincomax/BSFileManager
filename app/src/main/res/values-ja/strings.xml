@@ -205,7 +205,6 @@
     <string name="zip_viewer">Zip ビューアー</string>
     <string name="unin_system_apk">これはシステムアプリです。削除するとシステムが不安定になる可能性があります。\\n続行しますか?</string>
     <string name="warning">警告</string>
-    <string name="donate">寄付</string>
     <string name="archive_extract_folder">アーカイブ抽出フォルダー</string>
     <string name="archive_summary">アーカイブファイルは、このフォルダーに抽出されます。デフォルト値は、アーカイブが存在するディレクトリーです</string>
     <string name="open_as">...として開く</string>
@@ -571,7 +570,6 @@
     <string name="unknown">不明</string>
     <string name="multiple_invalid_archive_entries">アーカイブ内の一部のファイルは抽出できません。 アーカイブが破損しているか、悪意のあるソースからのものである可能性があります。</string>
     <string name="saf_otg_explanation">セキュリティ上の理由から、Androidのファイルシステムに移動します。 左のリストからUSBデバイスを選択してください。</string>
-    <string name="donation_thanks">寄付をありがとうございます。これは私たちのモチベーションを維持します! (:</string>
     <string name="enable_marquee_filename">ファイル名のマーキー効果を有効にする</string>
     <string name="archive_password_prompt">アーカイブのパスワードを入力ください。</string>
     <string name="cannot_extract_archive">アーカイブ \"%s\" を抽出できません: %s</string>

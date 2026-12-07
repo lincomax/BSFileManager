@@ -199,7 +199,6 @@
     <string name="zip_viewer">Prehliadač súborov ZIP</string>
     <string name="unin_system_apk">Toto je systémová aplikácia, jej zmazanie môže viesť k nestabilite systému.\nVymazať?</string>
     <string name="warning">Upozornenie</string>
-    <string name="donate">Podporte nás</string>
     <string name="archive_extract_folder">Priečinok pre rozbaľovanie archívov</string>
     <string name="archive_summary">Archívne súbory budú extrahované do tohoto priečinku. Predvolená hodnota je priečinok, v ktorom archív uložený</string>
     <string name="open_as">Otvoriť ako</string>

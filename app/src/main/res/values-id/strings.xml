@@ -212,7 +212,6 @@
     <string name="zip_viewer">Penampil Zip</string>
     <string name="unin_system_apk">Ini adalah aplikasi sistem, menghapusnya akan mengakibatkan ketidakstabilan sistem.\nLanjutkan?</string>
     <string name="warning">Peringatan</string>
-    <string name="donate">Donasi</string>
     <string name="archive_extract_folder">Folder Ekstrak Arsip</string>
     <string name="archive_summary">Berkas arsip akan diekstrak ke folder ini. Nilai bawaannya adalah direktori tempat arsip berada.</string>
     <string name="open_as">Buka Sebagai</string>
@@ -595,7 +594,6 @@
     <string name="unknown">tidak diketahui</string>
     <string name="multiple_invalid_archive_entries">Beberapa berkas di dalam arsip tidak bisa diekstrak; arsip mungkin rusak atau datang dari sumber yang meragukan.</string>
     <string name="saf_otg_explanation">Untuk alasan keamanan, Anda harus mengunjungi filesystem Android. Silakan pilih perangkat USB dari daftar di sebelah kiri.</string>
-    <string name="donation_thanks">Terima kasih atas donasi Anda, ini membuat kami tetap termotivasi! (:</string>
     <string name="enable_marquee_filename">Aktifkan efek marquee untuk nama berkas</string>
     <string name="archive_password_prompt">Silakan masukkan sandi arsip:</string>
     <string name="cannot_extract_archive">Tidak bisa mengekstrak arsip \"%s\": %s</string>

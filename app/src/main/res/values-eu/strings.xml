@@ -203,7 +203,6 @@
     <string name="zip_viewer">Zip ikustailea</string>
     <string name="unin_system_apk">Sistemaren aplikazio bat da hau, ezabatzeak sistemaren ezegonkortasuna ekar lezake.\nJarraitu?</string>
     <string name="warning">Abisua</string>
-    <string name="donate">Egin dohaintza</string>
     <string name="archive_extract_folder">Erauzitako artxiboen karpeta</string>
     <string name="archive_summary">Artxibo fitxategiak karpeta honetara erauziko dira. Lehenetsitako balioa artxiboaren karpeta bera da</string>
     <string name="open_as">Ireki honela</string>

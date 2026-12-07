@@ -205,7 +205,6 @@
     <string name="zip_viewer">Visor de archivos Zip</string>
     <string name="unin_system_apk">Esta es una aplicación del sistema, borrarla puede provocar inestabilidad en el sistema.\n¿Continuar?</string>
     <string name="warning">Precaución</string>
-    <string name="donate">Donar</string>
     <string name="archive_extract_folder">Carpeta donde extraer los archivos de empaquetado</string>
     <string name="archive_summary">Del empaquetado (tar, zip, rar, 7z, etc.), los archivos, se extraerán en esta carpeta. El valor por defecto es el directorio donde se encuentre el empaquetado.</string>
     <string name="open_as">Abrir como</string>
@@ -571,7 +570,6 @@
     <string name="unknown">desconocido</string>
     <string name="multiple_invalid_archive_entries">Algunos archivos no pueden ser extraidos; el archivadero puede estar corrupto o provenir de fuente maliciosa.</string>
     <string name="saf_otg_explanation">Ahora irá al sistema de archivos de Android por razones de seguridad. Por favor seleccione el dispositivo USB de la lista a la izquierda</string>
-    <string name="donation_thanks">¡Gracias por la donación, esto nos mantiene motivados! (:</string>
     <string name="enable_marquee_filename">Habilitar el efecto de marquesina para los nombres de archivo</string>
     <string name="archive_password_prompt">Por favor, introduzca la contraseña del archivo:</string>
     <string name="cannot_extract_archive">No se puede extraer el archivo \"%s\": %s</string>

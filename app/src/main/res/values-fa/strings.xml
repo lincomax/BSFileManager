@@ -184,7 +184,6 @@
   <string name="zip_viewer">نمایش دهنده فایل فشرده</string>
   <string name="unin_system_apk">این یک برنامه ی سیستمی میباشد.حذف آن ممکن است در برنامه های سیستمی مشکل ایجاد شود.ادامه میدهید؟</string>
   <string name="warning">اختار</string>
-  <string name="donate">اهدا</string>
     <string name="archive_extract_folder">آرشیو پوشه استخراجی</string>
   <string name="archive_summary">فایل آرشیو به این پوشه استخراج خواهد شد.پوشه ی پیشفرض پوشه ای است که این فایل در آن قرار دارد </string>
     <string name="open_as">باز کردن بر اساس</string>

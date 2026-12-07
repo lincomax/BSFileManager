@@ -207,7 +207,6 @@
     <string name="zip_viewer">Διαχειριστής Zip</string>
     <string name="unin_system_apk">Αυτή είναι μια εφαρμογή συστήματος. Η διαγραφή της μπορεί να οδηγήσει σε αστάθεια του συστήματος!\nΣυνέχεια;</string>
     <string name="warning">Προειδοποίηση</string>
-    <string name="donate">Δωρεά</string>
     <string name="archive_extract_folder">Φάκελος εξαγωγής</string>
     <string name="archive_summary">Τα συμπιεσμένα αρχεία θα αποσυμπιέζονται σε αυτόν το φάκελο. Η αρχική επιλογή είναι ο φάκελος στον οποίο βρίσκεται το αρχείο συμπίεσης.</string>
     <string name="open_as">Άνοιγμα ως</string>
@@ -597,7 +596,6 @@
     <string name="unknown">άγνωστο</string>
     <string name="multiple_invalid_archive_entries">Δεν είναι δυνατή η εξαγωγή ορισμένων αρχείων της αρχειοθήκης. Η αρχειοθήκη μπορεί να είναι κατεστραμμένη ή να προέρχεται από κακόβουλη πηγή.</string>
     <string name="saf_otg_explanation">Τώρα θα μεταβείτε στο σύστημα αρχείων του Android για λόγους ασφαλείας. Παρακαλώ επιλέξτε τη συσκευή USB από τη λίστα στα αριστερά.</string>
-    <string name="donation_thanks">Σας ευχαριστούμε για τη δωρεά, αυτό μας δίνει κίνητρο! (:</string>
     <string name="enable_marquee_filename">Ενεργοποίηση εφέ μαρκαρίσματος για ονόματα αρχείων</string>
     <string name="archive_password_prompt">Παρακαλώ εισάγετε τον κωδικό αρχειοθήκης:</string>
     <string name="cannot_extract_archive">Αδύνατη η εξαγωγή της αρχειοθήκης \"%s\": %s</string>

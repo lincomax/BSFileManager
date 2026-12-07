@@ -205,7 +205,6 @@
     <string name="zip_viewer">Trình xem Zip</string>
     <string name="unin_system_apk">Đây là một ứng dụng hệ thống, xóa nó có thể dẫn đến sự mất ổn định hệ thống.\nThực thi?</string>
     <string name="warning">Cảnh báo</string>
-    <string name="donate">Ủng hộ</string>
     <string name="archive_extract_folder">Thư mục lưu trữ giải nén</string>
     <string name="archive_summary">Tệp tin lưu trữ sẽ được giải nén vào thư mục này. Giá trị mặc định là thư mục mà tệp lưu trữ đã hiện diện</string>
     <string name="open_as">Mở dưới dạng</string>
@@ -580,7 +579,6 @@
     <string name="unknown">không xác định</string>
     <string name="multiple_invalid_archive_entries">Không thể trích xuất một số tệp trong kho lưu trữ; kho lưu trữ có thể bị hỏng hoặc đến từ nguồn độc hại.</string>
     <string name="saf_otg_explanation">Bây giờ bạn sẽ truy cập hệ thống tệp của Android vì lý do bảo mật. Vui lòng chọn thiết bị USB từ danh sách bên trái.</string>
-    <string name="donation_thanks">Cảm ơn bạn đã đóng góp, điều này giúp chúng tôi có động lực! (:</string>
     <string name="enable_marquee_filename">Bật hiệu ứng marquee cho tên tệp</string>
     <string name="archive_password_prompt">Vui lòng nhập mật khẩu lưu trữ:</string>
     <string name="cannot_extract_archive">Không thể giải nén tệp lưu trữ \"%s\": %s</string>

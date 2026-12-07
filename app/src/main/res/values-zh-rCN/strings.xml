@@ -208,7 +208,6 @@
     <string name="unin_system_apk">这是一个系统应用，删除它可能导致系统不稳定。
 请问您是否继续？</string>
     <string name="warning">警告</string>
-    <string name="donate">捐赠</string>
     <string name="archive_extract_folder">压缩包的解压目录</string>
     <string name="archive_summary">压缩包内的文件会被解压到此目录，默认解压到压缩包所在目录。</string>
     <string name="open_as">打开方式</string>
@@ -599,7 +598,6 @@
     <string name="unknown">未知</string>
     <string name="multiple_invalid_archive_entries">部分文件无法解压；压缩文件可能已损坏，也可能来源有害</string>
     <string name="saf_otg_explanation">出于安全原因，您现在将进入安卓的文件系统。请从左侧的列表中选择 USB 设备。</string>
-    <string name="donation_thanks">感谢您的捐赠，这将更加有利于我们项目的开发 : )</string>
     <string name="enable_marquee_filename">开启文件名滚动效果</string>
     <string name="archive_password_prompt">请输入压缩包密码：</string>
     <string name="cannot_extract_archive">不能解压文件“%s”： %s</string>

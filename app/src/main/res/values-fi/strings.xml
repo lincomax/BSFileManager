@@ -195,7 +195,6 @@
     <string name="zip_viewer">Zip-lukija</string>
     <string name="unin_system_apk">This is a system app, deleting it might lead to system un-stability.\nProceed?</string>
     <string name="warning">Varoitus</string>
-    <string name="donate">Lahjoita</string>
     <string name="archive_extract_folder">Archive Extract Folder</string>
     <string name="archive_summary">Archive files will be extracted to this folder. Default value is the directory in which archive is present</string>
     <string name="open_as">Avaa</string>

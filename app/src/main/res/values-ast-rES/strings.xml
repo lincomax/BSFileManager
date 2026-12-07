@@ -197,7 +197,6 @@
     <string name="unin_system_apk">Esto ye una aplicación del sistema, desaniciala pue dexar
 inestable\'l preséu.\\n¿Siguir?</string>
     <string name="warning">Alvertencia</string>
-    <string name="donate">Donar</string>
     <string name="archive_extract_folder">Carpeta d\'estraición d\'archivos</string>
     <string name="archive_summary">Los archivos estrayeránse nesta carpeta. El valor por defeutu ye\'l direutoriu nel que l\'archivu ta presente</string>
     <string name="open_as">Abrir como</string>

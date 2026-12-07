@@ -196,7 +196,6 @@
     <string name="zip_viewer">Зип прегледач</string>
     <string name="unin_system_apk">Ово је системска апликација, уклањање може да доведе до нестабилности система.\nДа наставим?</string>
     <string name="warning">Упозорење</string>
-    <string name="donate">Донирај</string>
     <string name="archive_extract_folder">Фасцикла распакивања архиве</string>
     <string name="archive_summary">Фајлови архиве ће бити распаковани у ову фасциклу. Подразумевана вредност је фасцикла у којој је фајл архиве</string>
     <string name="open_as">Отвори као</string>

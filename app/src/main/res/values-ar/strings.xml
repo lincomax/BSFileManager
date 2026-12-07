@@ -205,7 +205,6 @@
     <string name="zip_viewer">برنامج مشاهدة Zip </string>
     <string name="unin_system_apk">هذا تطبيق للنظام ، حذفه قد يؤدي الى عدم استقرار النظام. \nProcessed ؟ </string>
     <string name="warning">تحذير </string>
-    <string name="donate">التبرع </string>
     <string name="archive_extract_folder">حافظة استخراج الأرشيف </string>
     <string name="archive_summary">سيتم استخراج ملفات التخزين الى هذه الحافظة.  القيمة المفترضة هي الدليل الذي يوجد به ملف التخزين. </string>
     <string name="open_as">فتح باسم </string>
@@ -578,7 +577,6 @@
     <string name="unknown">غير معروف </string>
     <string name="multiple_invalid_archive_entries">بعض الملفات في التخزين لا يمكن استخلاصها ؛ التخزين قد يكون تالفا أو قد يكون مصدر خبيث. </string>
     <string name="saf_otg_explanation">ستذهب الآن إلى نظام (أندرويد) للأفلام لأسباب أمنية  برجاء تحديد جهاز USB من الكشف الموجود على اليسار. </string>
-    <string name="donation_thanks">شكرا للتبرع ، هذا يبقينا متحفزا ! (: </string>
     <string name="enable_marquee_filename">اتاحة تأثير marquee لأسماء الملفات </string>
     <string name="archive_password_prompt">برجاء ادخال كلمة سرية التخزين : </string>
     <string name="cannot_extract_archive">لا يمكن استخراج الأرشيف \"\ %s \"\ : %s </string>

@@ -58,7 +58,6 @@ import com.amaze.filemanager.ui.fragments.MainFragment;
 import com.amaze.filemanager.ui.fragments.preferencefragments.QuickAccessesPrefsFragment;
 import com.amaze.filemanager.ui.theme.AppTheme;
 import com.amaze.filemanager.ui.theme.BsBlackTheme;
-import com.amaze.filemanager.utils.Billing;
 import com.amaze.filemanager.utils.BookSorter;
 import com.amaze.filemanager.utils.DataUtils;
 import com.amaze.filemanager.utils.OTGUtil;
@@ -136,7 +135,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
   /** Tablet is defined as 'width > 720dp' */
   private boolean isOnTablet = false;
 
-  private Billing billing;
 
   public Drawer(MainActivity mainActivity) {
     this.mainActivity = mainActivity;
@@ -1011,10 +1009,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
 
   public String getSecondPath() {
     return secondPath;
-  }
-
-  public Billing getBilling() {
-    return this.billing;
   }
 
   private SpannableString getSpannableText(String text, String freeSpace, String totalSpace) {

@@ -206,7 +206,6 @@
     <string name="zip_viewer">Zip Görüntüleyici</string>
     <string name="unin_system_apk">Bu bir sistem uygulamasıdır, silinmesi sistem kararsızlığına yol açabilir. Devam etmek istiyor musunuz?</string>
     <string name="warning">Uyarı</string>
-    <string name="donate">Bağış</string>
     <string name="archive_extract_folder">Arşiv ayıklama klasörü</string>
     <string name="archive_summary">Arşiv dosyaları bu klasöre çıkarılacaktır. Varsayılan değer, arşivin bulunduğu dizindir.</string>
     <string name="open_as">Farklı aç</string>
@@ -597,7 +596,6 @@ Sunucuya bağlanmaya devam etmek için lütfen sistem yöneticinize başvurun ve
     <string name="unknown">bilinmeyen</string>
     <string name="multiple_invalid_archive_entries">Arşiv içerisindeki bazı dosyalar çıkarılamadı; arşiv zarar görmüş ya da zararlı bir kaynaktan gelmiş olabilir.</string>
     <string name="saf_otg_explanation">Güvenlik önlemleri sebebiyle Android\'in dosya sistemine yönlendirileceksiniz. Lütfen soldaki menüden USB aygıtınızı seçin.</string>
-    <string name="donation_thanks">Bağışınız için teşekkürler, bu bizi motive ediyor! (:</string>
     <string name="enable_marquee_filename">Dosya adları için seçim çerçevesi efektini etkinleştirin</string>
     <string name="archive_password_prompt">Lütfen arşiv şifresini girin</string>
     <string name="cannot_extract_archive">\"%s\": %s arşivi çıkarılamıyor.</string>

@@ -211,7 +211,6 @@
     <string name="zip_viewer">מציג Zip</string>
     <string name="unin_system_apk">זה הוא יישומון מערכת, מחיקתו עלולה לערער את היציבות.\nלהמשיך?</string>
     <string name="warning">אזהרה</string>
-    <string name="donate">תרומה</string>
     <string name="archive_extract_folder">תיקייה לחילוץ מארכיון</string>
     <string name="archive_summary">קובצי ארכיון יחולצו לתיקייה זו. ערך בררת המחדל היא התיקייה בה נמצא הארכיון.</string>
     <string name="open_as">פתיחה בתור</string>
@@ -651,7 +650,6 @@
     <string name="unknown">לא ידוע</string>
     <string name="multiple_invalid_archive_entries">לא ניתן לחלץ חלק מהקבצים שבארכיון, יכול להיות שהארכיון פגום או שהגיע ממקור זדוני.</string>
     <string name="saf_otg_explanation">כעת תתבצע העברה למערכת הקבצים של Android מטעמי אבטחה. נא לבחור את התקן ה־USB מהרשימה שמימין.</string>
-    <string name="donation_thanks">תודה על התרומה, זה מעלה לנו את המוטיבציה! :)</string>
     <string name="enable_marquee_filename">הפעלת אפקט גלילה לשמות קבצים</string>
     <string name="archive_password_prompt">נא להקליד את הסיסמה של הארכיון:</string>
     <string name="cannot_extract_archive">לא ניתן לחלץ את הארכיון „%s”: %s</string>

@@ -32,7 +32,6 @@
   <!--ListMode-->
   <!--Folder-->
     <string name="version">Qo‘shish</string>
-  <string name="donate">Ehson</string>
   <string name="color_title">Rang</string>
     <string name="information">Ma’lumot</string>
   <!-- reference to file accessed date -->

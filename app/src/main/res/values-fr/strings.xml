@@ -209,7 +209,6 @@
     <string name="zip_viewer">Visionneur ZIP</string>
     <string name="unin_system_apk">Ceci est une application système, sa suppression pourrait conduire à une instabilité du système.\nPoursuivre ?</string>
     <string name="warning">Attention</string>
-    <string name="donate">Faire un don</string>
     <string name="archive_extract_folder">Dossier d\'extraction de l\'archive</string>
     <string name="archive_summary">Les fichiers d\'archive seront extraits dans ce dossier. La valeur par défaut est le répertoire dans lequel l\'archive est présente</string>
     <string name="open_as">Ouvrir en tant que</string>
@@ -596,7 +595,6 @@
     <string name="unknown">inconnue</string>
     <string name="multiple_invalid_archive_entries">Certains fichiers de l\'archive ne peuvent pas être extraits; l\'archive peut être endommagée ou provenir d\'une source malveillante.</string>
     <string name="saf_otg_explanation">Vous allez maintenant accéder au système de fichiers d\'Android pour des raisons de sécurité. Veuillez sélectionner le périphérique USB dans la liste de gauche.</string>
-    <string name="donation_thanks">Merci pour le don, cela nous motive ! :D</string>
     <string name="enable_marquee_filename">Activer l\'effet de sélection pour les noms de fichiers</string>
     <string name="archive_password_prompt">Veuillez saisir le mot de passe d\'archivage:</string>
     <string name="cannot_extract_archive">Impossible d\'extraire l\'archive \"%s\":%s</string>

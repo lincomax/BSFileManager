@@ -194,7 +194,6 @@
   <string name="zip_viewer">Прагляднік Zip</string>
   <string name="unin_system_apk">Гэта сістэмнае прыкладанне, выдаленне можа прывесці да нестабільнасці сістэмы.\nПрацягнуць?</string>
   <string name="warning">Папярэджанне</string>
-  <string name="donate">Ахвяраваць</string>
     <string name="archive_extract_folder">Тэчка для распакавання архіва</string>
   <string name="archive_summary">Файлы з архіва будуць распакаваны ў азначаную тэчку. Па змаўчанні гэта тэчка, у якой знаходзіцца архіў</string>
     <string name="open_as">Адчыніць як</string>

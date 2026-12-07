@@ -207,7 +207,6 @@
     <string name="zip_viewer">Visualizador de Zip</string>
     <string name="unin_system_apk">Este é um aplicativo de sistema e sua exclusão poderá deixar o sistema instável.\nContinuar?</string>
     <string name="warning">Aviso</string>
-    <string name="donate">Doação</string>
     <string name="archive_extract_folder">Pasta de extração de arquivos</string>
     <string name="archive_summary">Os arquivos do pacote serão extraídos nesta pasta. A pasta padrão é a de localização do arquivo.</string>
     <string name="open_as">Abrir como</string>
@@ -596,7 +595,6 @@
     <string name="unknown">desconhecida</string>
     <string name="multiple_invalid_archive_entries">Não foi possível extrair alguns arquivos do pacote. O pacote pode estar danificado ou ter sido obtido a partir de uma fonte maliciosa.</string>
     <string name="saf_otg_explanation">Por motivo de seguranção, você será direcionado para o sistema de arquivos do Android. Selecione o dispositivo USB a partir da lista à esquerda.</string>
-    <string name="donation_thanks">Obrigado pela doação, isto nos mantém motivados! (:</string>
     <string name="enable_marquee_filename">Ativar o efeito de letreiro para nomes de arquivos</string>
     <string name="archive_password_prompt">Por favor, insira arquivo</string>
     <string name="cannot_extract_archive">Não foi possível extrair o arquivo \"1%s\": \'%s</string>
