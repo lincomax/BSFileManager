@@ -2,6 +2,10 @@
 
 All releases are betas based on Amaze File Manager 3.11.5. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
 
+## v3.11.5.8 (2026-12-07)
+
+- Files shared to BS as plain text (like MacroDroid .macro files) now save as the actual file with its name and contents, instead of an empty timestamped .txt
+
 ## v3.11.5.7 (2026-12-07)
 
 - The "Grant permission" screen for managing all files now says BS File Manager
