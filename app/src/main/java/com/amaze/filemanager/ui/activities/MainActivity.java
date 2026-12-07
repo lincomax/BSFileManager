@@ -922,13 +922,19 @@ public class MainActivity extends PermissionsActivity
     return volumes;
   }
 
-  /** Docks the selection toolbar at the bottom of the screen instead of over the top bar. */
+  /**
+   * Docks the selection toolbar at the bottom of the screen instead of over the top bar, in the top
+   * bar's color.
+   */
   @Override
   public void onSupportActionModeStarted(@NonNull ActionMode mode) {
     super.onSupportActionModeStarted(mode);
     View actionModeBar = findViewById(androidx.appcompat.R.id.action_mode_bar);
-    if (actionModeBar != null
-        && actionModeBar.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+    if (actionModeBar == null) {
+      return;
+    }
+    actionModeBar.setBackgroundColor(getPrimary());
+    if (actionModeBar.getLayoutParams() instanceof FrameLayout.LayoutParams) {
       FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) actionModeBar.getLayoutParams();
       params.gravity = Gravity.BOTTOM;
       actionModeBar.setLayoutParams(params);
