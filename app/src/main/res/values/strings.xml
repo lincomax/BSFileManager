@@ -114,6 +114,11 @@
     <string name="black">Black (for OLED)</string>
     <string name="bs_black" translatable="false">BS Black</string>
     <string name="bs_header_title" translatable="false">BS File\nManager</string>
+    <string name="move_to_recycle_bin_checkbox" translatable="false">Move to Recycle Bin</string>
+    <string name="dialog_move_to_recycle_bin_title" translatable="false">Move to Recycle Bin</string>
+    <string name="dialog_move_to_recycle_bin_body" translatable="false">Are you sure to move the following items to the Recycle Bin?</string>
+    <string name="dialog_delete_permanently_title" translatable="false">Delete Items Permanently</string>
+    <string name="dialog_delete_permanently_body" translatable="false">Are you sure you want to delete the following items?</string>
     <string name="system">System (follow system theme)</string>
     <!--Skin-->
     <!--DirectorySortMode-->

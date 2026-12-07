@@ -240,23 +240,28 @@ public class GeneralDialogCreation {
             PreferencesConstants.DEFAULT_PREFERENCE_DELETE_PERMANENTLY_WITHOUT_CONFIRMATION);
     View dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_delete, null);
     TextView deleteDisclaimerTextView = dialogView.findViewById(R.id.dialog_delete_disclaimer);
-    final AppCompatCheckBox deletePermanentlyCheckbox =
-        dialogView.findViewById(R.id.delete_permanently_checkbox);
-    if (positions.get(0).generateBaseFile().isLocal()) {
+    // Checked (the default) moves the items to the Recycle Bin, unchecked deletes them permanently.
+    // When the checkbox is hidden (non-local files, or the Recycle Bin is turned off) the delete is
+    // always permanent.
+    final AppCompatCheckBox moveToRecycleBinCheckbox =
+        dialogView.findViewById(R.id.move_to_recycle_bin_checkbox);
+    final boolean isLocal = positions.get(0).generateBaseFile().isLocal();
+    if (isLocal) {
       // FIXME: make sure dialog is not shown for zero items
       // allow trash bin delete only for local files for now
       if (deletePermanently) {
-        deletePermanentlyCheckbox.setVisibility(View.GONE);
+        moveToRecycleBinCheckbox.setVisibility(View.GONE);
       } else {
-        deletePermanentlyCheckbox.setVisibility(View.VISIBLE);
+        moveToRecycleBinCheckbox.setVisibility(View.VISIBLE);
       }
     } else {
-      deleteDisclaimerTextView.setText(context.getString(R.string.dialog_delete_disclaimer));
+      moveToRecycleBinCheckbox.setVisibility(View.GONE);
     }
+    setDeleteDialogBodyText(deleteDisclaimerTextView, moveToRecycleBinCheckbox, isLocal);
     // Build dialog with custom view layout and accent color.
     MaterialDialog dialog =
         new MaterialDialog.Builder(context)
-            .title(context.getString(R.string.dialog_delete_title))
+            .title(getDeleteDialogTitle(context, moveToRecycleBinCheckbox))
             .customView(dialogView, true)
             .theme(appTheme.getMaterialDialogTheme())
             .negativeText(context.getString(R.string.cancel).toUpperCase())
@@ -268,11 +273,15 @@ public class GeneralDialogCreation {
                   Toast.makeText(context, context.getString(R.string.deleting), Toast.LENGTH_SHORT)
                       .show();
                   mainActivity.mainActivityHelper.deleteFiles(
-                      itemsToDelete,
-                      deletePermanentlyCheckbox.isChecked()
-                          || deletePermanentlyCheckbox.getVisibility() == View.GONE);
+                      itemsToDelete, isPermanentDelete(moveToRecycleBinCheckbox));
                 })
             .build();
+
+    moveToRecycleBinCheckbox.setOnCheckedChangeListener(
+        (buttonView, isChecked) -> {
+          dialog.setTitle(getDeleteDialogTitle(context, moveToRecycleBinCheckbox));
+          setDeleteDialogBodyText(deleteDisclaimerTextView, moveToRecycleBinCheckbox, isLocal);
+        });
 
     // Get views from custom layout to set text values.
     final AppCompatTextView categoryDirectories =
@@ -376,9 +385,7 @@ public class GeneralDialogCreation {
         } else {
           Toast.makeText(context, context.getString(R.string.deleting), Toast.LENGTH_SHORT).show();
           mainActivity.mainActivityHelper.deleteFiles(
-              itemsToDelete,
-              deletePermanentlyCheckbox.isChecked()
-                  || deletePermanentlyCheckbox.getVisibility() == View.GONE);
+              itemsToDelete, isPermanentDelete(moveToRecycleBinCheckbox));
         }
       }
 
@@ -446,6 +453,36 @@ public class GeneralDialogCreation {
     if (needConfirmation) {
       // Show dialog on screen.
       dialog.show();
+    }
+  }
+
+  /**
+   * Whether the delete dialog's choice is a permanent delete: always when the Recycle Bin checkbox
+   * is hidden, otherwise only when it is unchecked.
+   */
+  private static boolean isPermanentDelete(@NonNull AppCompatCheckBox moveToRecycleBinCheckbox) {
+    return moveToRecycleBinCheckbox.getVisibility() != View.VISIBLE
+        || !moveToRecycleBinCheckbox.isChecked();
+  }
+
+  private static String getDeleteDialogTitle(
+      @NonNull Context context, @NonNull AppCompatCheckBox moveToRecycleBinCheckbox) {
+    return context.getString(
+        isPermanentDelete(moveToRecycleBinCheckbox)
+            ? R.string.dialog_delete_permanently_title
+            : R.string.dialog_move_to_recycle_bin_title);
+  }
+
+  private static void setDeleteDialogBodyText(
+      @NonNull TextView bodyTextView,
+      @NonNull AppCompatCheckBox moveToRecycleBinCheckbox,
+      boolean isLocal) {
+    if (!isLocal) {
+      bodyTextView.setText(R.string.dialog_delete_disclaimer);
+    } else if (isPermanentDelete(moveToRecycleBinCheckbox)) {
+      bodyTextView.setText(R.string.dialog_delete_permanently_body);
+    } else {
+      bodyTextView.setText(R.string.dialog_move_to_recycle_bin_body);
     }
   }
 
