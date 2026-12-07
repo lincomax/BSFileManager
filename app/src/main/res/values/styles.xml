@@ -66,6 +66,19 @@
         <item name="popup">@style/overflow_black</item>
     </style>
 
+    <!-- BS Black: RS File Manager's Black theme colors -->
+    <style name="pref_bs_black" parent="appCompatBlack">
+        <item name="colorAccent">@color/bs_black_accent</item>
+        <item name="android:textColorTertiary">@color/bs_black_text_secondary</item>
+        <item name="android:listDivider">@drawable/bs_black_divider</item>
+        <item name="md_background_color">@color/bs_black_dialog</item>
+        <item name="popup">@style/overflow_bs_black</item>
+    </style>
+    <style name="overflow_bs_black" parent="overflow_black">
+        <item name="android:colorBackground">@color/bs_black_dialog</item>
+        <item name="colorBackgroundFloating">@color/bs_black_dialog</item>
+    </style>
+
     <!-- about activity -->
     <style name="aboutLight" parent="appCompatLight">
         <item name="android:fitsSystemWindows">true</item>

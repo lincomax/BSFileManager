@@ -43,6 +43,7 @@ enum class AppThemePreference(val id: Int, val canBeLight: Boolean) {
     TIMED(2, true),
     BLACK(3, false),
     SYSTEM(4, true),
+    BS_BLACK(5, false),
     ;
 
     /**
@@ -92,7 +93,7 @@ enum class AppThemePreference(val id: Int, val canBeLight: Boolean) {
                     }
                 }
 
-                BLACK -> AppTheme.BLACK
+                BLACK, BS_BLACK -> AppTheme.BLACK
                 SYSTEM -> if (isNightMode) AppTheme.DARK else AppTheme.LIGHT
             }
         }
@@ -126,6 +127,15 @@ enum class AppThemePreference(val id: Int, val canBeLight: Boolean) {
         const val TIME_INDEX = 2
         const val BLACK_INDEX = 3
         const val SYSTEM_INDEX = 4
+        const val BS_BLACK_INDEX = 5
+
+        /** Theme used when the user hasn't picked one. */
+        const val DEFAULT_ID = "5"
+
+        /** Theme ids in the order they are listed in the theme picker (see R.array.theme). */
+        @JvmField
+        val PICKER_ORDER =
+            intArrayOf(BS_BLACK_INDEX, LIGHT_INDEX, DARK_INDEX, TIME_INDEX, BLACK_INDEX, SYSTEM_INDEX)
 
         /**
          * Returns the correct AppTheme . If [index] == TIME_INDEX, TIMED is returned.
@@ -141,6 +151,7 @@ enum class AppThemePreference(val id: Int, val canBeLight: Boolean) {
                 TIME_INDEX -> TIMED
                 BLACK_INDEX -> BLACK
                 SYSTEM_INDEX -> SYSTEM
+                BS_BLACK_INDEX -> BS_BLACK
                 else -> LIGHT
             }
         }

@@ -51,13 +51,16 @@ class AppearancePrefsFragment : BasePrefsFragment() {
         Preference.OnPreferenceClickListener {
             val builder = MaterialDialog.Builder(activity)
             builder.items(R.array.theme)
-                .itemsCallbackSingleChoice(currentTheme) { dialog, _, which, _ ->
+                .itemsCallbackSingleChoice(
+                    AppThemePreference.PICKER_ORDER.indexOf(currentTheme),
+                ) { dialog, _, which, _ ->
+                    val themeId = AppThemePreference.PICKER_ORDER[which]
                     val editor = activity.prefs.edit()
-                    editor.putString(PreferencesConstants.FRAGMENT_THEME, which.toString())
+                    editor.putString(PreferencesConstants.FRAGMENT_THEME, themeId.toString())
                     editor.apply()
 
                     activity.utilsProvider.themeManager.setAppThemePreference(
-                        AppThemePreference.getTheme(which),
+                        AppThemePreference.getTheme(themeId),
                     )
                     activity.recreate()
 
@@ -130,10 +133,10 @@ class AppearancePrefsFragment : BasePrefsFragment() {
         currentTheme =
             activity
                 .prefs
-                .getString(PreferencesConstants.FRAGMENT_THEME, "4")!!
+                .getString(PreferencesConstants.FRAGMENT_THEME, AppThemePreference.DEFAULT_ID)!!
                 .toInt()
 
-        themePref?.summary = themes[currentTheme]
+        themePref?.summary = themes[AppThemePreference.PICKER_ORDER.indexOf(currentTheme)]
         themePref?.onPreferenceClickListener = onClickTheme
 
         val batterySaverPref =

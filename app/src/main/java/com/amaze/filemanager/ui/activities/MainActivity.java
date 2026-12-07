@@ -133,6 +133,7 @@ import com.amaze.filemanager.ui.fragments.data.MainFragmentViewModel;
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants;
 import com.amaze.filemanager.ui.strings.StorageNamingHelper;
 import com.amaze.filemanager.ui.theme.AppTheme;
+import com.amaze.filemanager.ui.theme.BsBlackTheme;
 import com.amaze.filemanager.ui.views.CustomZoomFocusChange;
 import com.amaze.filemanager.ui.views.appbar.AppBar;
 import com.amaze.filemanager.ui.views.drawer.Drawer;
@@ -1756,8 +1757,11 @@ public class MainActivity extends PermissionsActivity
    * before calling this method!
    */
   public void updateViews(ColorDrawable colorDrawable) {
-    // appbar view color
-    appbar.getBottomBar().setBackgroundColor(colorDrawable.getColor());
+    // appbar view color; BS Black keeps the path bar separate from the toolbar, like the list
+    appbar
+        .getBottomBar()
+        .setBackgroundColor(
+            BsBlackTheme.isActive(this) ? BsBlackTheme.BACKGROUND : colorDrawable.getColor());
     // action bar color
     mainActivity.getSupportActionBar().setBackgroundDrawable(colorDrawable);
 

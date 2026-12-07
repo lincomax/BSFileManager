@@ -26,6 +26,7 @@ import java.util.Random;
 
 import com.amaze.filemanager.R;
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants;
+import com.amaze.filemanager.ui.theme.BsBlackTheme;
 import com.amaze.filemanager.utils.Utils;
 
 import android.content.Context;
@@ -89,6 +90,13 @@ public class ColorPreferenceHelper {
   public UserColorPreferences getCurrentUserColorPreferences(
       Context context, SharedPreferences prefs) {
     if (currentColors == null) currentColors = getColorPreferences(context, prefs);
+    if (BsBlackTheme.isActive(context)) {
+      return new UserColorPreferences(
+          BsBlackTheme.TOOLBAR,
+          BsBlackTheme.TOOLBAR,
+          BsBlackTheme.ACCENT,
+          currentColors.getIconSkin());
+    }
     return currentColors;
   }
 

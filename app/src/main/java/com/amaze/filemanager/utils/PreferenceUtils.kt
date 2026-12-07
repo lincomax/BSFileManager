@@ -21,6 +21,7 @@
 package com.amaze.filemanager.utils
 
 import android.graphics.Color
+import com.amaze.filemanager.ui.theme.BsBlackTheme
 
 object PreferenceUtils {
     const val DEFAULT_CURRENT_TAB = 1
@@ -29,6 +30,14 @@ object PreferenceUtils {
 
     @JvmStatic
     fun getStatusColor(color: Int): Int =
+        if (color == BsBlackTheme.TOOLBAR) {
+            // BS Black keeps the status bar the same color as the toolbar
+            color
+        } else {
+            darken(color)
+        }
+
+    private fun darken(color: Int): Int =
         Color.argb(
             Color.alpha(color),
             (Color.red(color) * 0.6f).toInt().coerceAtLeast(0),

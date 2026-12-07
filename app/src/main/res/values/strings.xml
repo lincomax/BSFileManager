@@ -112,6 +112,7 @@
     <string name="dark">Material Dark</string>
     <string name="daytime">Daytime</string>
     <string name="black">Black (for OLED)</string>
+    <string name="bs_black" translatable="false">BS Black</string>
     <string name="system">System (follow system theme)</string>
     <!--Skin-->
     <!--DirectorySortMode-->
