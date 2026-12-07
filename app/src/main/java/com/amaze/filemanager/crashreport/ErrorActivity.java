@@ -177,7 +177,6 @@ public class ErrorActivity extends ThemedActivity {
       actionBar.setDisplayShowTitleEnabled(true);
     }
 
-    final AppCompatButton reportEmailButton = findViewById(R.id.errorReportEmailButton);
     final AppCompatButton reportTelegramButton = findViewById(R.id.errorReportTelegramButton);
     final AppCompatButton copyButton = findViewById(R.id.errorReportCopyButton);
     final AppCompatButton reportGithubButton = findViewById(R.id.errorReportGitHubButton);
@@ -194,7 +193,6 @@ public class ErrorActivity extends ThemedActivity {
     addGuruMeditation();
     currentTimeStamp = getCurrentTimeStamp();
 
-    reportEmailButton.setOnClickListener((View v) -> sendReportEmail());
 
     reportTelegramButton.setOnClickListener(
         (View v) -> {
@@ -253,13 +251,6 @@ public class ErrorActivity extends ThemedActivity {
       startActivity(Intent.createChooser(intent, getString(R.string.share)));
     }
     return false;
-  }
-
-  private void sendReportEmail() {
-    final Intent i = Utils.buildEmailIntent(this, buildMarkdown(), Utils.EMAIL_NOREPLY_REPORTS);
-    if (i.resolveActivity(getPackageManager()) != null) {
-      startActivity(i);
-    }
   }
 
   private String formErrorText(final String[] el) {
