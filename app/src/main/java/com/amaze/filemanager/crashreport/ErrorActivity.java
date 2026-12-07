@@ -101,7 +101,7 @@ public class ErrorActivity extends ThemedActivity {
   public static final String ERROR_UNKNOWN = "Unknown";
 
   public static final String ERROR_GITHUB_ISSUE_URL =
-      "https://github.com/TeamAmaze/AmazeFileManager/issues";
+      "https://github.com/lincomax/BSFileManager/issues";
 
   private String[] errorList;
   private ErrorInfo errorInfo;
@@ -177,7 +177,6 @@ public class ErrorActivity extends ThemedActivity {
       actionBar.setDisplayShowTitleEnabled(true);
     }
 
-    final AppCompatButton reportTelegramButton = findViewById(R.id.errorReportTelegramButton);
     final AppCompatButton copyButton = findViewById(R.id.errorReportCopyButton);
     final AppCompatButton reportGithubButton = findViewById(R.id.errorReportGitHubButton);
 
@@ -193,13 +192,6 @@ public class ErrorActivity extends ThemedActivity {
     addGuruMeditation();
     currentTimeStamp = getCurrentTimeStamp();
 
-
-    reportTelegramButton.setOnClickListener(
-        (View v) -> {
-          FileUtils.copyToClipboard(this, buildMarkdown());
-          Toast.makeText(this, R.string.crash_report_copied, Toast.LENGTH_SHORT).show();
-          Utils.openTelegramURL(this);
-        });
 
     copyButton.setOnClickListener(
         (View v) -> {
