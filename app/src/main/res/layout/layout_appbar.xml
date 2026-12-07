@@ -67,7 +67,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="false"
-                android:paddingLeft="72dp"
+                android:paddingLeft="16dp"
                 android:paddingTop="5dp"
                 android:focusable="true">
 
@@ -81,6 +81,7 @@
                         android:layout_width="wrap_content"
                         style="@android:style/TextAppearance.Medium"
                         android:textColor="@android:color/white"
+                        android:textSize="16sp"
                         android:layout_height="wrap_content"
                         android:id="@+id/fullpath" />
                     <androidx.appcompat.widget.AppCompatTextView
@@ -88,6 +89,7 @@
                         android:layout_width="wrap_content"
                         style="@android:style/TextAppearance.Medium"
                         android:textColor="@android:color/white"
+                        android:textSize="16sp"
                         android:layout_height="wrap_content"
                         android:id="@+id/fullpath_anim"
                         android:visibility="gone"/>
@@ -99,7 +101,7 @@
                 android:textSize="12sp"
                 android:paddingBottom="8dp"
                 android:paddingTop="5dp"
-                android:paddingLeft="72dp"
+                android:paddingLeft="16dp"
                 android:textColor="@android:color/white"
                 android:layout_height="wrap_content"
                 android:layout_gravity="start"
