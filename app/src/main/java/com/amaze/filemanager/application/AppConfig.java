@@ -79,7 +79,7 @@ public class AppConfig extends GlideApplication {
   private TrashBinConfig trashBinConfig;
   private TrashBin trashBin;
   private static final String TRASH_BIN_BASE_PATH =
-      Environment.getExternalStorageDirectory().getPath() + File.separator + ".AmazeData";
+      Environment.getExternalStorageDirectory().getPath() + File.separator + ".~RecycleBS";
 
   public UtilitiesProvider getUtilsProvider() {
     return utilsProvider;
