@@ -11,3 +11,4 @@ BS Files beta, based on Amaze File Manager 3.11.5.
 - Settings > Interface: new "Drag scroll handle" option, off by default. When off, the scroll handle only shows your position and touches on it go to the list
 - With BS Black, Primary Color (Left Tab), Primary Color (Right Tab), Accent Color and Colored Navigation bar are greyed out, since BS Black sets them. Icon Color still works
 - Google Drive connection tooltip says BS File Manager
+- Copy/move paste bar is now the same gray as the toolbar instead of the accent color

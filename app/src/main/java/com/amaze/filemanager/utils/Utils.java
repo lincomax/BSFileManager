@@ -370,7 +370,7 @@ public class Utils {
     snackBarLayout.addView(customSnackView, 0);
 
     ((CardView) snackBarLayout.findViewById(R.id.snackBarCardView))
-        .setCardBackgroundColor(mainActivity.getAccent());
+        .setCardBackgroundColor(mainActivity.getPrimary());
 
     snackbar.show();
     return snackbar;
