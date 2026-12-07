@@ -21,6 +21,7 @@
 package com.amaze.filemanager.ui.views;
 
 import com.amaze.filemanager.R;
+import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants;
 import com.amaze.filemanager.ui.theme.BsBlackTheme;
 import com.amaze.filemanager.utils.Utils;
 
@@ -39,6 +40,7 @@ import androidx.annotation.AttrRes;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.content.ContextCompat;
+import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.RecyclerView.OnScrollListener;
 
@@ -164,6 +166,10 @@ public class FastScroller extends FrameLayout {
 
   public boolean onTouchEvent(@NonNull MotionEvent motionEvent) {
     if (motionEvent.getAction() == MotionEvent.ACTION_DOWN) {
+      if (!isHandleDragEnabled()) {
+        // Dragging is off in Settings, so the handle only shows the position
+        return false;
+      }
       if (autoHide && handle.getAlpha() == 0f) {
         // A hidden handle shouldn't catch touches meant for the list
         return false;
@@ -193,6 +199,11 @@ public class FastScroller extends FrameLayout {
       if (autoHide) scheduleHide();
       return true;
     }
+  }
+
+  private boolean isHandleDragEnabled() {
+    return PreferenceManager.getDefaultSharedPreferences(getContext())
+        .getBoolean(PreferencesConstants.PREFERENCE_DRAG_SCROLL_HANDLE, false);
   }
 
   private boolean isNearHandle(float y) {

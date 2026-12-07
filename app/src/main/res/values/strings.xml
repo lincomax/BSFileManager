@@ -123,6 +123,8 @@
     <string name="extract_legacy_icon_summary" translatable="false">Save the full folder icon as an image, to set as this app\'s icon in your launcher</string>
     <string name="extract_legacy_icon_saved" translatable="false">Icon saved</string>
     <string name="extract_legacy_icon_failed" translatable="false">Couldn\'t save the icon</string>
+    <string name="drag_scroll_handle" translatable="false">Drag scroll handle</string>
+    <string name="drag_scroll_handle_summary" translatable="false">Drag the handle on the right edge to jump through long lists</string>
     <string name="system">System (follow system theme)</string>
     <!--Skin-->
     <!--DirectorySortMode-->

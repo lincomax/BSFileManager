@@ -31,6 +31,11 @@
     <Preference
         app:key="dragAndDropPreference"
         app:title="@string/drag_and_drop_preference" />
+    <com.amaze.filemanager.ui.views.preference.CheckBox
+        app:defaultValue="false"
+        app:key="dragScrollHandle"
+        app:summary="@string/drag_scroll_handle_summary"
+        app:title="@string/drag_scroll_handle" />
 
     <PreferenceCategory app:title="@string/sidebar_preferences">
         <Preference
