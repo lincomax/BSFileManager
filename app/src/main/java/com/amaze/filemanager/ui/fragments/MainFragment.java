@@ -150,6 +150,14 @@ public class MainFragment extends Fragment
 
   public SwipeRefreshLayout mSwipeRefreshLayout;
 
+  /** Only show the loading spinner for slow loads, so it doesn't flash on every folder change. */
+  private static final long LOADING_SPINNER_DELAY_MS = 500;
+
+  private final Runnable showLoadingSpinner =
+      () -> {
+        if (mSwipeRefreshLayout != null) mSwipeRefreshLayout.setRefreshing(true);
+      };
+
   public RecyclerAdapter adapter;
   private SharedPreferences sharedPref;
 
@@ -645,7 +653,8 @@ public class MainFragment extends Fragment
       getMainActivity().getActionModeHelper().getActionMode().finish();
     }
 
-    mSwipeRefreshLayout.setRefreshing(true);
+    mSwipeRefreshLayout.removeCallbacks(showLoadingSpinner);
+    mSwipeRefreshLayout.postDelayed(showLoadingSpinner, LOADING_SPINNER_DELAY_MS);
 
     if (loadFilesListTask != null && loadFilesListTask.getStatus() == AsyncTask.Status.RUNNING) {
       LOG.warn("Existing load list task running, cancel current");
@@ -675,6 +684,7 @@ public class MainFragment extends Fragment
             getBoolean(PREFERENCE_SHOW_HIDDENFILES),
             forceReload,
             (data) -> {
+              mSwipeRefreshLayout.removeCallbacks(showLoadingSpinner);
               mSwipeRefreshLayout.setRefreshing(false);
               if (data != null && data.second != null) {
                 boolean isPathLayoutGrid =
