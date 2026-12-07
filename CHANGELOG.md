@@ -5,6 +5,8 @@ All releases are betas based on Amaze File Manager 3.11.5. Each entry is compile
 ## v3.11.5.7 (not yet built)
 
 - The "Grant permission" screen for managing all files now says BS File Manager
+- Notifications, permission prompts, SSH warnings, encryption options and the text editor and database reader screens now say BS instead of Amaze
+- Removed the email report option from the error screen, along with the leftover feedback email code
 
 ## v3.11.5.6 (2026-12-07)
 

@@ -136,12 +136,6 @@
                 android:layout_height="wrap_content"
                 android:text="@string/error_report_button_telegram" />
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/errorReportEmailButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/error_report_button_text" />
-
             <androidx.appcompat.widget.AppCompatTextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
