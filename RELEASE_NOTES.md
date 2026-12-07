@@ -12,3 +12,4 @@ BS Files beta, based on Amaze File Manager 3.11.5.
 - With BS Black, Primary Color (Left Tab), Primary Color (Right Tab), Accent Color and Colored Navigation bar are greyed out, since BS Black sets them. Icon Color still works
 - Google Drive connection tooltip says BS File Manager
 - Copy/move paste bar is now the same gray as the toolbar instead of the accent color
+- Changing Icon Color while using BS Black no longer replaces your saved bar and accent colors with BS Black's
