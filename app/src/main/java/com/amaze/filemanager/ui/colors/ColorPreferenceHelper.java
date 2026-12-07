@@ -100,6 +100,13 @@ public class ColorPreferenceHelper {
     return currentColors;
   }
 
+  /** The user's saved colors, without BS Black's fixed bar and accent colors applied. */
+  public UserColorPreferences getSavedUserColorPreferences(
+      Context context, SharedPreferences prefs) {
+    if (currentColors == null) currentColors = getColorPreferences(context, prefs);
+    return currentColors;
+  }
+
   public void saveColorPreferences(SharedPreferences prefs, UserColorPreferences userPrefs) {
     SharedPreferences.Editor editor = prefs.edit();
     editor.putInt(PreferencesConstants.PREFERENCE_SKIN, userPrefs.getPrimaryFirstTab());

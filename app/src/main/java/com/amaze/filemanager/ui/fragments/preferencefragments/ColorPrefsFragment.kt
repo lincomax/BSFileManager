@@ -116,7 +116,10 @@ class ColorPrefsFragment : BasePrefsFragment() {
     }
 
     private fun showColorChangeDialog(colorPrefKey: String) {
-        val currentColorPreference = activity.currentColorPreference ?: return
+        // Saved colors, so BS Black's fixed bar and accent colors don't get stored as the user's own
+        val currentColorPreference =
+            activity.colorPreference.getSavedUserColorPreferences(activity, activity.prefs)
+                ?: return
 
         @ColorInt val currentColor =
             when (colorPrefKey) {
