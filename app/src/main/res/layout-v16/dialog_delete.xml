@@ -67,11 +67,12 @@
     </TextView>
 
     <androidx.appcompat.widget.AppCompatCheckBox
-        android:id="@+id/delete_permanently_checkbox"
+        android:id="@+id/move_to_recycle_bin_checkbox"
+        android:checked="true"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/material_generic"
-        android:text="@string/delete_permanently_checkbox"
+        android:text="@string/move_to_recycle_bin_checkbox"
         android:textColor="?android:attr/textColorPrimary"
         android:textSize="@dimen/dialog_list"
         android:visibility="gone"
