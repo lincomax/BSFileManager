@@ -61,7 +61,7 @@ internal object FtpServerSslKeyStoreProvider {
 
     private const val FTPS_KEY_ALGORITHM = "RSA"
     private const val FTPS_KEY_SIZE = 2048
-    private const val FTPS_KEY_DN = "CN=ftpserver, OU=Amaze File Manager, O=Team Amaze"
+    private const val FTPS_KEY_DN = "CN=ftpserver, OU=BS File Manager, O=BS File Manager"
     private const val FTPS_CERT_VALIDITY_DAYS = 3650 // ~10 years
 
     private val strongBoxSupported
