@@ -32,6 +32,7 @@ import com.amaze.filemanager.databinding.DialogGridBinding
 import com.amaze.filemanager.ui.colors.ColorPreference
 import com.amaze.filemanager.ui.colors.UserColorPreferences
 import com.amaze.filemanager.ui.dialogs.ColorPickerDialog
+import com.amaze.filemanager.ui.theme.BsBlackTheme
 
 class ColorPrefsFragment : BasePrefsFragment() {
     override val title = R.string.color_title
@@ -72,6 +73,14 @@ class ColorPrefsFragment : BasePrefsFragment() {
             skinTwo?.onPreferenceClickListener = showColorChangeDialogListener
             accent?.onPreferenceClickListener = showColorChangeDialogListener
             icon?.onPreferenceClickListener = showColorChangeDialogListener
+        }
+
+        if (BsBlackTheme.isActive(requireContext())) {
+            // BS Black uses its own fixed bar and accent colors; only the icon color still applies
+            listOf(skin, skinTwo, accent).forEach {
+                it?.isEnabled = false
+                it?.setSummary(R.string.set_by_bs_black)
+            }
         }
     }
 

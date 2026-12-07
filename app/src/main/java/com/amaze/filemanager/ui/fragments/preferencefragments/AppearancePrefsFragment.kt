@@ -30,6 +30,7 @@ import com.amaze.filemanager.R
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_GRID_COLUMNS
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_GRID_COLUMNS_DEFAULT
 import com.amaze.filemanager.ui.theme.AppThemePreference
+import com.amaze.filemanager.ui.theme.BsBlackTheme
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.io.IOException
@@ -163,7 +164,10 @@ class AppearancePrefsFragment : BasePrefsFragment() {
 
         findPreference<Preference>(PreferencesConstants.PREFERENCE_COLORED_NAVIGATION)
             ?.let {
-                it.isEnabled = true
+                // BS Black always keeps the navigation bar black
+                val bsBlack = BsBlackTheme.isActive(requireContext())
+                it.isEnabled = !bsBlack
+                if (bsBlack) it.setSummary(R.string.set_by_bs_black)
                 it.onPreferenceClickListener =
                     Preference.OnPreferenceClickListener {
                         activity.invalidateNavBar()

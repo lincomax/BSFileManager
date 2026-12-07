@@ -125,6 +125,7 @@
     <string name="extract_legacy_icon_failed" translatable="false">Couldn\'t save the icon</string>
     <string name="drag_scroll_handle" translatable="false">Drag scroll handle</string>
     <string name="drag_scroll_handle_summary" translatable="false">Drag the handle on the right edge to jump through long lists</string>
+    <string name="set_by_bs_black" translatable="false">Set by the BS Black theme</string>
     <string name="system">System (follow system theme)</string>
     <!--Skin-->
     <!--DirectorySortMode-->
