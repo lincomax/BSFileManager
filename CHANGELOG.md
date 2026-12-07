@@ -2,7 +2,11 @@
 
 All releases are betas based on Amaze File Manager 3.11.5. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
 
-## v3.11.5.6 (not yet built)
+## v3.11.5.7 (not yet built)
+
+- The "Grant permission" screen for managing all files now says BS File Manager
+
+## v3.11.5.6 (2026-12-07)
 
 - Delete dialog: the checkbox is now "Move to Recycle Bin" and is checked by default. Checked moves items to the Recycle Bin ("Move to Recycle Bin"); unchecked deletes them permanently ("Delete Items Permanently"). The title and text change with the checkbox. Network files and the "Delete permanently" setting still always delete permanently.
 - Side menu header now starts below the status bar, with a smaller logo and the "BS File / Manager" title centered beside it with a shadow
