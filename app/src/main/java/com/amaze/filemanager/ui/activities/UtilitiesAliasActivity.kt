@@ -46,9 +46,9 @@ class UtilitiesAliasActivity : AppCompatActivity() {
         _binding.downloadButton.setOnClickListener {
             Utils.openURL(
                 if (BuildConfig.IS_VERSION_FDROID) {
-                    AboutActivity.URL_AMAZE_UTILS_FDROID
+                    URL_AMAZE_UTILS_FDROID
                 } else {
-                    AboutActivity.URL_AMAZE_UTILS
+                    URL_AMAZE_UTILS
                 },
                 this,
             )
@@ -58,14 +58,14 @@ class UtilitiesAliasActivity : AppCompatActivity() {
         }
         val isAUInstalled =
             PackageUtils.appInstalledOrNot(
-                AboutActivity.PACKAGE_AMAZE_UTILS,
+                PACKAGE_AMAZE_UTILS,
                 packageManager,
             )
         if (isAUInstalled) {
             AppConfig.toast(this, R.string.amaze_utils_installed_alias)
             val intent =
                 packageManager.getLaunchIntentForPackage(
-                    AboutActivity.PACKAGE_AMAZE_UTILS,
+                    PACKAGE_AMAZE_UTILS,
                 )
             try {
                 if (intent != null) {
@@ -77,5 +77,11 @@ class UtilitiesAliasActivity : AppCompatActivity() {
                 log.warn("Amaze utils not installed", e)
             }
         }
+    }
+
+    companion object {
+        const val PACKAGE_AMAZE_UTILS = "com.amaze.fileutilities"
+        const val URL_AMAZE_UTILS = "market://details?id=$PACKAGE_AMAZE_UTILS"
+        const val URL_AMAZE_UTILS_FDROID = "https://f-droid.org/en/packages/$PACKAGE_AMAZE_UTILS/"
     }
 }

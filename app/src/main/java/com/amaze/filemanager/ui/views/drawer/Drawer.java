@@ -47,7 +47,6 @@ import com.amaze.filemanager.filesystem.RootHelper;
 import com.amaze.filemanager.filesystem.cloud.CloudUtil;
 import com.amaze.filemanager.filesystem.files.FileUtils;
 import com.amaze.filemanager.ui.ExtensionsKt;
-import com.amaze.filemanager.ui.activities.AboutActivity;
 import com.amaze.filemanager.ui.activities.MainActivity;
 import com.amaze.filemanager.ui.activities.PreferencesActivity;
 import com.amaze.filemanager.ui.activities.UtilitiesAliasActivity;
@@ -86,13 +85,11 @@ import android.text.format.Formatter;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.TextAppearanceSpan;
 import android.view.Gravity;
-import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.LinearLayout;
-import android.widget.RelativeLayout;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
@@ -100,8 +97,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.widget.AppCompatImageButton;
-import androidx.appcompat.widget.AppCompatImageView;
-import androidx.appcompat.widget.AppCompatTextView;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.legacy.app.ActionBarDrawerToggle;
@@ -135,12 +130,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
   private DrawerLayout mDrawerLayout;
   private ActionBarDrawerToggle mDrawerToggle;
   private CustomNavigationView navView;
-  private RelativeLayout drawerHeaderParent;
-  private View drawerHeaderLayout, drawerHeaderView;
-  private AppCompatImageView donateImageView;
-  private AppCompatImageView telegramImageView;
-  private AppCompatImageView instagramImageView;
-  private AppCompatTextView appVersion;
+  private View drawerHeaderLayout;
 
   /** Tablet is defined as 'width > 720dp' */
   private boolean isOnTablet = false;
@@ -152,19 +142,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     dataUtils = DataUtils.getInstance();
 
     drawerHeaderLayout = mainActivity.getLayoutInflater().inflate(R.layout.drawerheader, null);
-    drawerHeaderParent = drawerHeaderLayout.findViewById(R.id.drawer_header_parent);
-    drawerHeaderView = drawerHeaderLayout.findViewById(R.id.drawer_header);
-    donateImageView = drawerHeaderLayout.findViewById(R.id.donate);
-    telegramImageView = drawerHeaderLayout.findViewById(R.id.telegram);
-    instagramImageView = drawerHeaderLayout.findViewById(R.id.instagram);
-    appVersion = drawerHeaderLayout.findViewById(R.id.app_version);
-    if (BuildConfig.DEBUG) {
-      appVersion.setVisibility(View.VISIBLE);
-    }
-    donateImageView.setOnClickListener(v -> new Billing(mainActivity));
-    telegramImageView.setOnClickListener(v -> Utils.openTelegramURL(mainActivity));
-    instagramImageView.setOnClickListener(v -> Utils.openInstagramURL(mainActivity));
-    initDrawerFocusItems();
+    addStatusBarPaddingToHeader();
     /*drawerHeaderView.setOnLongClickListener(
     v -> {
       Intent intent1;
@@ -229,7 +207,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     mDrawerLayout = mainActivity.findViewById(R.id.drawer_layout);
     // mDrawerLayout.setStatusBarBackgroundColor(Color.parseColor((currentTab==1 ? skinTwo :
     // skin)));
-    drawerHeaderView.setBackgroundResource(R.drawable.amaze_header);
     // drawerHeaderParent.setBackgroundColor(Color.parseColor((currentTab==1 ? skinTwo : skin)));
     if (mainActivity.findViewById(R.id.tab_frame) != null) {
       isOnTablet = true;
@@ -280,8 +257,8 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
       open();
       lock(DrawerLayout.LOCK_MODE_LOCKED_OPEN);
     } else {
+      // Keep the drawer as the user left it when coming back to the app
       unlockIfNotOnTablet();
-      close();
     }
   }
 
@@ -556,7 +533,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
             () -> {
               boolean isAUInstalled =
                   PackageUtils.Companion.appInstalledOrNot(
-                      AboutActivity.PACKAGE_AMAZE_UTILS, mainActivity.getPackageManager());
+                      UtilitiesAliasActivity.PACKAGE_AMAZE_UTILS, mainActivity.getPackageManager());
               if (isAUInstalled) {
                 try {
                   Utils.openURL("amaze://teamamaze.xyz/transfer", mainActivity);
@@ -580,7 +557,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
             () -> {
               boolean isAUInstalled =
                   PackageUtils.Companion.appInstalledOrNot(
-                      AboutActivity.PACKAGE_AMAZE_UTILS, mainActivity.getPackageManager());
+                      UtilitiesAliasActivity.PACKAGE_AMAZE_UTILS, mainActivity.getPackageManager());
               if (isAUInstalled) {
                 try {
                   Utils.openURL("amaze://teamamaze.xyz/analyse", mainActivity);
@@ -659,27 +636,26 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     }
   }
 
-  private void initDrawerFocusItems() {
-    donateImageView.setOnKeyListener(
-        (v, keyCode, event) -> {
-          if (event.getAction() == KeyEvent.ACTION_DOWN) {
-            if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT) {
-              mainActivity.getAppbar().getAppbarLayout().requestFocus();
-              mainActivity.getAppbar().getToolbar().requestFocus();
-            } else if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER) {
-              new Billing(mainActivity);
-            } else if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-              mainActivity.onBackPressed();
-            } else {
-              return false;
-            }
-          }
-          return true;
-        });
+  /** The header draws behind the status bar, so its content starts below it. */
+  private void addStatusBarPaddingToHeader() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+      return;
+    }
+    int statusBarHeightId =
+        mainActivity.getResources().getIdentifier("status_bar_height", "dimen", "android");
+    if (statusBarHeightId == 0) {
+      return;
+    }
+    View header = drawerHeaderLayout.findViewById(R.id.drawer_header_parent);
+    header.setPadding(
+        header.getPaddingLeft(),
+        mainActivity.getResources().getDimensionPixelSize(statusBarHeightId),
+        header.getPaddingRight(),
+        header.getPaddingBottom());
   }
 
-  public AppCompatImageView getDonateImageView() {
-    return this.donateImageView;
+  public void focusNavigationView() {
+    navView.requestFocus();
   }
 
   private void addNewItem(
@@ -916,13 +892,9 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     return phoneStorageCount;
   }
 
+  /** Drawer items aren't highlighted for the folder being browsed. */
   public void selectCorrectDrawerItemForPath(final String path) {
-    Integer id = dataUtils.findLongestContainingDrawerItem(path);
-
-    if (id == null) deselectEverything();
-    else {
-      selectCorrectDrawerItem(id);
-    }
+    deselectEverything();
   }
 
   /**
@@ -954,7 +926,6 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
 
   public void setBackgroundColor(@ColorInt int color) {
     mDrawerLayout.setStatusBarBackgroundColor(color);
-    drawerHeaderParent.setBackgroundColor(color);
   }
 
   public void resetPendingPath() {

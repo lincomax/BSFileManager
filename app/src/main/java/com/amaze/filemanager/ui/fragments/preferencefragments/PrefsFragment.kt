@@ -20,13 +20,10 @@
 
 package com.amaze.filemanager.ui.fragments.preferencefragments
 
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
-import android.widget.Toast
 import androidx.preference.Preference
+import com.amaze.filemanager.BuildConfig
 import com.amaze.filemanager.R
-import com.amaze.filemanager.ui.activities.AboutActivity
 import com.amaze.filemanager.utils.Utils
 
 class PrefsFragment : BasePrefsFragment() {
@@ -68,40 +65,17 @@ class PrefsFragment : BasePrefsFragment() {
                 true
             }
 
-        findPreference<Preference>("about")?.onPreferenceClickListener =
-            Preference.OnPreferenceClickListener {
-                startActivity(Intent(activity, AboutActivity::class.java))
-                false
-            }
-
-        findPreference<Preference>("feedback")
-            ?.onPreferenceClickListener =
-            Preference.OnPreferenceClickListener {
-                val emailIntent = Utils.buildEmailIntent(requireContext(), null, Utils.EMAIL_SUPPORT)
-
-                val activities =
-                    activity.packageManager.queryIntentActivities(
-                        emailIntent,
-                        PackageManager.MATCH_DEFAULT_ONLY,
-                    )
-
-                if (activities.isNotEmpty()) {
-                    startActivity(
-                        Intent.createChooser(
-                            emailIntent,
-                            resources.getString(R.string.feedback),
-                        ),
-                    )
-                } else {
-                    Toast.makeText(
-                        getActivity(),
-                        resources.getString(R.string.send_email_to) + " " + Utils.EMAIL_SUPPORT,
-                        Toast.LENGTH_LONG,
-                    )
-                        .show()
+        findPreference<Preference>("about")?.apply {
+            title = "v" + BuildConfig.VERSION_NAME
+            onPreferenceClickListener =
+                Preference.OnPreferenceClickListener {
+                    Utils.openURL(URL_REPO, requireActivity())
+                    true
                 }
+        }
+    }
 
-                false
-            }
+    companion object {
+        private const val URL_REPO = "https://github.com/lincomax/BSFileManager"
     }
 }
