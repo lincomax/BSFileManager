@@ -648,18 +648,16 @@ public class MainActivity extends PermissionsActivity
       }
 
     } else if (actionIntent.equals(Intent.ACTION_SEND)) {
-      if ("text/plain".equals(type)) {
+      Uri uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+      if (uri != null && uri.getScheme() != null) {
+        // save a single file to filesystem
+        List<Uri> uris = new ArrayList<>();
+        uris.add(uri);
+        showSaveSnackbar(uris);
+      } else if ("text/plain".equals(type)) {
         showSaveSnackbar(null);
       } else {
-        // save a single file to filesystem
-        Uri uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-        if (uri != null && uri.getScheme() != null) {
-          List<Uri> uris = new ArrayList<>();
-          uris.add(uri);
-          showSaveSnackbar(uris);
-        } else {
-          Toast.makeText(this, R.string.error_unsupported_or_null_uri, Toast.LENGTH_LONG).show();
-        }
+        Toast.makeText(this, R.string.error_unsupported_or_null_uri, Toast.LENGTH_LONG).show();
       }
       // disable screen rotation just for convenience purpose
       // TODO: Support screen rotation when saving a file
