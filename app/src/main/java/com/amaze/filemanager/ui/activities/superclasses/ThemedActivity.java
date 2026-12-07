@@ -46,6 +46,7 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
@@ -142,6 +143,16 @@ public class ThemedActivity extends PreferenceActivity {
       if (findViewById(R.id.tab_frame) != null || findViewById(R.id.drawer_layout) == null) {
         window.setStatusBarColor(PreferenceUtils.getStatusColor(getPrimary()));
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+      } else if (BsBlackTheme.isActive(this)) {
+        // Draw under a fully transparent status bar so the drawer's status bar background (the
+        // header color) shows without the system's translucent scrim darkening it
+        window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
+        window.setStatusBarColor(Color.TRANSPARENT);
+        View decorView = window.getDecorView();
+        decorView.setSystemUiVisibility(
+            decorView.getSystemUiVisibility()
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
       } else {
         window.addFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
       }
