@@ -24,6 +24,7 @@
     tools:ignore="MissingTranslation">
 
     <string-array name="theme">
+        <item>@string/bs_black</item>
         <item>@string/light</item>
         <item>@string/dark</item>
         <item>@string/daytime</item>

@@ -20,6 +20,10 @@
 <resources>
     <color name="safr">#5f777777</color>
     <color name="holo_dark_background">#303030</color>
+    <color name="bs_black_accent">#0582F4</color>
+    <color name="bs_black_text_secondary">#CCCCCC</color>
+    <color name="bs_black_divider">#141414</color>
+    <color name="bs_black_dialog">#222222</color>
     <color name="holo_dark_action_mode">#212121</color>
     <color name="divider">#e0e0e0</color>
     <color name="divider_dark_card">#575757</color>

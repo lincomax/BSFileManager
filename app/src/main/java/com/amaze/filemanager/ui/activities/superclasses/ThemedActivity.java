@@ -31,6 +31,7 @@ import com.amaze.filemanager.ui.dialogs.ColorPickerDialog;
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants;
 import com.amaze.filemanager.ui.theme.AppTheme;
 import com.amaze.filemanager.ui.theme.AppThemePreference;
+import com.amaze.filemanager.ui.theme.BsBlackTheme;
 import com.amaze.filemanager.utils.ContextCompatExtKt;
 import com.amaze.filemanager.utils.PreferenceUtils;
 import com.amaze.filemanager.utils.Utils;
@@ -80,7 +81,7 @@ public class ThemedActivity extends PreferenceActivity {
           AppThemePreference theme =
               AppThemePreference.getTheme(
                   Integer.parseInt(
-                      preferences.getString(PreferencesConstants.FRAGMENT_THEME, "4")));
+                      preferences.getString(PreferencesConstants.FRAGMENT_THEME, AppThemePreference.DEFAULT_ID)));
 
           if (followBatterySaver && theme.getCanBeLight()) {
             recreate();
@@ -172,7 +173,7 @@ public class ThemedActivity extends PreferenceActivity {
     if (uiModeNight != newUiModeNight) {
       uiModeNight = newUiModeNight;
 
-      if (getPrefs().getString(PreferencesConstants.FRAGMENT_THEME, "4").equals("4")) {
+      if (getPrefs().getString(PreferencesConstants.FRAGMENT_THEME, AppThemePreference.DEFAULT_ID).equals("4")) {
         getUtilsProvider().getThemeManager().setAppThemePreference(AppThemePreference.getTheme(4));
         // Recreate activity, handling saved state
         //
@@ -216,6 +217,11 @@ public class ThemedActivity extends PreferenceActivity {
   }
 
   void setTheme() {
+    if (BsBlackTheme.isActive(this)) {
+      setTheme(R.style.pref_bs_black);
+      return;
+    }
+
     AppTheme theme = getAppTheme();
     if (Build.VERSION.SDK_INT >= 21) {
 

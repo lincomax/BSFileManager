@@ -44,6 +44,7 @@ import static com.amaze.filemanager.ui.fragments.preferencefragments.Preferences
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_VIEW;
 
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants;
+import com.amaze.filemanager.ui.theme.BsBlackTheme;
 import com.amaze.filemanager.utils.PreferenceUtils;
 
 import android.content.SharedPreferences;
@@ -83,6 +84,11 @@ public class PreferenceActivity extends BasicActivity {
   }
 
   public boolean getBoolean(String key) {
+    if (PREFERENCE_COLORED_NAVIGATION.equals(key) && BsBlackTheme.isActive(this)) {
+      // BS Black keeps the navigation bar black like the background
+      return false;
+    }
+
     boolean defaultValue;
 
     switch (key) {

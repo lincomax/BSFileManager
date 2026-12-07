@@ -58,6 +58,7 @@ import com.amaze.filemanager.ui.fragments.FtpServerFragment;
 import com.amaze.filemanager.ui.fragments.MainFragment;
 import com.amaze.filemanager.ui.fragments.preferencefragments.QuickAccessesPrefsFragment;
 import com.amaze.filemanager.ui.theme.AppTheme;
+import com.amaze.filemanager.ui.theme.BsBlackTheme;
 import com.amaze.filemanager.utils.Billing;
 import com.amaze.filemanager.utils.BookSorter;
 import com.amaze.filemanager.utils.DataUtils;
@@ -190,8 +191,11 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
 
     int accentColor = mainActivity.getAccent(), idleColor;
 
+    boolean bsBlack = BsBlackTheme.isActive(mainActivity);
     if (mainActivity.getAppTheme().equals(AppTheme.LIGHT)) {
       idleColor = mainActivity.getResources().getColor(R.color.item_light_theme);
+    } else if (bsBlack) {
+      idleColor = BsBlackTheme.TEXT_SECONDARY;
     } else {
       idleColor = Color.WHITE;
     }
@@ -212,7 +216,9 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     navView.setItemTextColor(drawerColors);
     navView.setItemIconTintList(drawerColors);
 
-    if (mainActivity.getAppTheme().equals(AppTheme.DARK)) {
+    if (bsBlack) {
+      navView.setBackgroundColor(BsBlackTheme.DRAWER);
+    } else if (mainActivity.getAppTheme().equals(AppTheme.DARK)) {
       navView.setBackgroundColor(Utils.getColor(mainActivity, R.color.holo_dark_background));
     } else if (mainActivity.getAppTheme().equals(AppTheme.BLACK)) {
       navView.setBackgroundColor(Utils.getColor(mainActivity, android.R.color.black));

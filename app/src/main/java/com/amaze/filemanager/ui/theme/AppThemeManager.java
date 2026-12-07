@@ -34,7 +34,7 @@ public class AppThemeManager {
   public AppThemeManager(SharedPreferences preferences, Context context) {
     this.preferences = preferences;
     this.context = context;
-    String themeId = preferences.getString(PreferencesConstants.FRAGMENT_THEME, "4");
+    String themeId = preferences.getString(PreferencesConstants.FRAGMENT_THEME, AppThemePreference.DEFAULT_ID);
     appThemePreference = AppThemePreference.getTheme(Integer.parseInt(themeId));
   }
 
