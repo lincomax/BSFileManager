@@ -148,7 +148,6 @@
     <string name="miscellaneous">기타</string>
     <string name="root_pref_summary">파일이나 폴더의 권한을 보여줍니다.</string>
     <string name="root_pref">권한 보기</string>
-    <string name="about_amaze_file_manager_label">Amaze File Manager에 대한 정보</string>
     <string name="version">버전</string>
     <string name="rate">애플리케이션 평가하기</string>
     <string name="feedback">피드백 보내기</string>

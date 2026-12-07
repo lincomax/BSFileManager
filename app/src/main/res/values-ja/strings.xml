@@ -158,7 +158,6 @@
     <string name="miscellaneous">その他</string>
     <string name="root_pref_summary">ファイルとフォルダーのアクセス許可を表示します</string>
     <string name="root_pref">アクセス許可を表示</string>
-    <string name="about_amaze_file_manager_label">Amaze ファイルマネージャーについて</string>
     <string name="version">バージョン</string>
     <string name="rate">アプリを評価</string>
     <string name="feedback">フィードバックを送信</string>

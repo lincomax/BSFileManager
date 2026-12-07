@@ -160,7 +160,6 @@
     <string name="miscellaneous">其他</string>
     <string name="root_pref_summary">顯示檔案及資料夾的權限</string>
     <string name="root_pref">顯示許可權</string>
-    <string name="about_amaze_file_manager_label">關於</string>
     <string name="version">版本</string>
     <string name="rate">為本應用程式評分</string>
     <string name="feedback">反馈意见</string>

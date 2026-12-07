@@ -163,7 +163,6 @@
     <string name="miscellaneous">Verschiedenes</string>
     <string name="root_pref_summary">Berechtigungen der Dateien und Ordner anzeigen</string>
     <string name="root_pref">Dateiberechtigungen anzeigen</string>
-    <string name="about_amaze_file_manager_label">Über Amaze File Manager</string>
     <string name="version">Version</string>
     <string name="rate">Diese App bewerten</string>
     <string name="feedback">Feedback senden</string>
