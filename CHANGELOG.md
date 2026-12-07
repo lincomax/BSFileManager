@@ -1,0 +1,48 @@
+# BS Files changelog
+
+All releases are betas based on Amaze File Manager 3.11.5. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
+
+## v3.11.5.6 (not yet built)
+
+- Delete dialog: the checkbox is now "Move to Recycle Bin" and is checked by default. Checked moves items to the Recycle Bin ("Move to Recycle Bin"); unchecked deletes them permanently ("Delete Items Permanently"). The title and text change with the checkbox. Network files and the "Delete permanently" setting still always delete permanently.
+- Side menu header now starts below the status bar, with a smaller logo and the "BS File / Manager" title centered beside it with a shadow
+- Tapping a side menu item no longer flashes it blue
+- Quick access description reads "Files recently accessed in BS"
+
+## v3.11.5.5 (2026-12-06)
+
+- App icon shows the whole folder instead of being cropped to a circle
+- BS Black: status bar matches the header exactly
+- BS Black: + button uses the header color
+- BS Black: light gray scroll handle that only appears while scrolling
+- Selection toolbar (long press) is docked at the bottom
+- Side menu: new BS File Manager header, no highlight on the folder you're browsing, stays open when you leave and come back to the app
+- Side menu: "Analyze Storage" and "Recycle Bin"
+- Current path is left-aligned and a size smaller
+- Settings: Send Feedback and the About page are gone; the version entry links to the GitHub repo
+- Settings: backup is now "Import/Export Settings" and saves as BS_Files_Backup_YYYY-MM-DD.json
+
+## v3.11.5.4 (2026-12-06)
+
+- New BS Black theme, first in the theme list and the default for new installs: #333333 toolbar and status bar, black path bar, list and navigation bar, #2D2D2D drawer, light gray secondary text, darker dividers, #222222 dialogs and blue toggles and accent
+- List dividers leave the same small gap on the left as on the right
+- The loading circle no longer flashes on every folder change; it only shows when a folder takes a while to load
+- The side menu no longer slides closed while scrolling it; it needs a clear sideways swipe
+
+## v3.11.5.3 (2026-12-06)
+
+- New app icon that fills the whole launcher circle
+- Recent apps shows the app icon instead of a blue circle
+- Show headings is off by default
+
+## v3.11.5.2 (2026-12-06)
+
+- Removed the ACRA crash reporting library, so installers no longer flag a tracker
+
+## v3.11.5.1 (2026-12-06)
+
+- First BS Files release, based on Amaze File Manager 3.11.5
+- Renamed the app to BS Files
+- New package name com.bs.files, so it installs alongside Amaze
+- New BS folder icon
+- Home screen shortcuts open BS Files
