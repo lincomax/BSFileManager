@@ -108,18 +108,20 @@ public class ReadTextFileCallable implements Callable<ReturnedValueOnReadFile> {
 
     char[] buffer = new char[MAX_FILE_SIZE_CHARS];
 
-    final int readChars = inputStreamReader.read(buffer);
-    boolean tooLong = -1 != inputStream.read();
+    int readChars = 0;
+    while (readChars < buffer.length) {
+      final int read = inputStreamReader.read(buffer, readChars, buffer.length - readChars);
+      if (read == -1) break;
+      readChars += read;
+    }
+    // Check the reader, not the raw stream: the decoder reads bytes ahead into its own buffer
+    boolean tooLong = -1 != inputStreamReader.read();
 
     inputStreamReader.close();
 
     final String fileContents;
 
-    if (readChars == -1) {
-      fileContents = "";
-    } else {
-      fileContents = String.valueOf(buffer, 0, readChars);
-    }
+    fileContents = String.valueOf(buffer, 0, readChars);
 
     return new ReturnedValueOnReadFile(fileContents, cachedFile, tooLong);
   }
