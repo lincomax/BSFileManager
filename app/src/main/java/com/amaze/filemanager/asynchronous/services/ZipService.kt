@@ -47,6 +47,7 @@ import com.amaze.filemanager.asynchronous.management.ServiceWatcherUtil
 import com.amaze.filemanager.filesystem.ExternalSdCardOperation
 import com.amaze.filemanager.filesystem.FileUtil
 import com.amaze.filemanager.filesystem.HybridFileParcelable
+import com.amaze.filemanager.filesystem.compressed.sevenzip.SevenZipCompressor
 import com.amaze.filemanager.filesystem.files.FileUtils
 import com.amaze.filemanager.filesystem.files.GenericCopyUtil
 import com.amaze.filemanager.ui.activities.MainActivity
@@ -119,8 +120,11 @@ class ZipService : AbstractProgressiveService() {
                 intent.getParcelableArrayListExtra(KEY_COMPRESS_FILES)!!
             }
         val zipFile = File(mZipPath)
+        val sevenZipPassword = intent.getStringExtra(KEY_COMPRESS_PASSWORD)
+        val sevenZipHideNames = intent.getBooleanExtra(KEY_COMPRESS_HIDE_NAMES, true)
         mNotifyManager = NotificationManagerCompat.from(applicationContext)
-        if (!zipFile.exists()) {
+        // 7-Zip creates its archive itself and refuses to touch an existing file
+        if (!isSevenZip(zipFile.path) && !zipFile.exists()) {
             try {
                 zipFile.createNewFile()
             } catch (e: IOException) {
@@ -184,7 +188,8 @@ class ZipService : AbstractProgressiveService() {
         initNotificationViews()
         super.onStartCommand(intent, flags, startId)
         super.progressHalted()
-        val zipTask = CompressTask(this, baseFiles, zipFile.absolutePath)
+        val zipTask =
+            CompressTask(this, baseFiles, zipFile.absolutePath, sevenZipPassword, sevenZipHideNames)
         disposables.add(zipTask.compress())
         // If we get killed, after returning from here, restart
         return START_NOT_STICKY
@@ -219,6 +224,8 @@ class ZipService : AbstractProgressiveService() {
         private val zipService: ZipService,
         private val baseFiles: ArrayList<HybridFileParcelable>,
         private val zipPath: String,
+        private val sevenZipPassword: String? = null,
+        private val sevenZipHideNames: Boolean = true,
     ) {
         private lateinit var zos: ZipOutputStream
         private lateinit var watcherUtil: ServiceWatcherUtil
@@ -286,6 +293,10 @@ class ZipService : AbstractProgressiveService() {
             baseFiles: ArrayList<File>,
             zipPath: String,
         ) {
+            if (isSevenZip(zipPath)) {
+                executeSevenZip(context, baseFiles, zipPath)
+                return
+            }
             val out: OutputStream?
             val zipDirectory = File(zipPath)
             var failed = false
@@ -326,6 +337,45 @@ class ZipService : AbstractProgressiveService() {
                             .setData(Uri.fromFile(zipDirectory)),
                     )
                 }
+            }
+        }
+
+        /**
+         * Compresses with the bundled 7-Zip program, which also checks the finished archive.
+         * The archive is deleted if anything fails.
+         */
+        private fun executeSevenZip(
+            context: Context,
+            baseFiles: ArrayList<File>,
+            zipPath: String,
+        ) {
+            watcherUtil = ServiceWatcherUtil(progressHandler)
+            watcherUtil.watch(this@ZipService)
+            val archive = File(zipPath)
+            val outcome =
+                try {
+                    SevenZipCompressor(context, baseFiles, archive, sevenZipPassword, sevenZipHideNames)
+                        .compress(
+                            onPercent = { percent ->
+                                ServiceWatcherUtil.position = progressHandler.totalSize * percent / 100
+                            },
+                            isCancelled = { progressHandler.cancelled },
+                        )
+                } catch (e: Exception) {
+                    log.warn("7z compression failed", e)
+                    if (archive.exists()) archive.delete()
+                    SevenZipCompressor.Outcome.Failure(e.message ?: e.javaClass.simpleName)
+                }
+            when (outcome) {
+                is SevenZipCompressor.Outcome.Success ->
+                    context.sendBroadcast(
+                        Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE).setData(Uri.fromFile(archive)),
+                    )
+                is SevenZipCompressor.Outcome.Failure -> {
+                    log.warn("7z compression failed: {}", outcome.message)
+                    AppConfig.toast(context, context.getString(R.string.compress_7z_failed, outcome.message))
+                }
+                is SevenZipCompressor.Outcome.Cancelled -> Unit
             }
         }
 
@@ -418,5 +468,10 @@ class ZipService : AbstractProgressiveService() {
         const val KEY_COMPRESS_PATH = "zip_path"
         const val KEY_COMPRESS_FILES = "zip_files"
         const val KEY_COMPRESS_BROADCAST_CANCEL = "zip_cancel"
+        const val KEY_COMPRESS_PASSWORD = "zip_password"
+        const val KEY_COMPRESS_HIDE_NAMES = "zip_hide_names"
+
+        @JvmStatic
+        fun isSevenZip(path: String): Boolean = path.endsWith(".7z", ignoreCase = true)
     }
 }

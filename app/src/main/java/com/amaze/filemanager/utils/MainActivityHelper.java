@@ -79,6 +79,7 @@ import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.widget.AppCompatEditText;
 import androidx.appcompat.widget.AppCompatImageView;
@@ -492,7 +493,30 @@ public class MainActivityHelper {
    * @param baseFiles list of {@link HybridFileParcelable} to be compressed
    */
   public void compressFiles(File file, ArrayList<HybridFileParcelable> baseFiles) {
+    compressFiles(file, baseFiles, null, true);
+  }
+
+  /** [password] and [hideNames] are only used for 7z archives. */
+  public void compressFiles(
+      File file,
+      ArrayList<HybridFileParcelable> baseFiles,
+      @Nullable String password,
+      boolean hideNames) {
     int mode = checkFolder(file.getParentFile(), mainActivity);
+    if (ZipService.isSevenZip(file.getPath())) {
+      if (mode == 1) {
+        Intent intent = new Intent(mainActivity, ZipService.class);
+        intent.putExtra(ZipService.KEY_COMPRESS_PATH, file.getPath());
+        intent.putExtra(ZipService.KEY_COMPRESS_FILES, baseFiles);
+        intent.putExtra(ZipService.KEY_COMPRESS_PASSWORD, password);
+        intent.putExtra(ZipService.KEY_COMPRESS_HIDE_NAMES, hideNames);
+        ServiceWatcherUtil.runService(mainActivity, intent);
+      } else {
+        Toast.makeText(mainActivity, R.string.compress_7z_location_unsupported, Toast.LENGTH_LONG)
+            .show();
+      }
+      return;
+    }
     if (mode == 2) {
       mainActivity.oppathe = (file.getPath());
       mainActivity.operation = COMPRESS;

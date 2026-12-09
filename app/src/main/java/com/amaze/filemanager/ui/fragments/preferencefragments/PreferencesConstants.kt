@@ -85,6 +85,9 @@ object PreferencesConstants {
     const val PREFERENCE_TRASH_BIN_RETENTION_DAYS = "retention_days"
     const val PREFERENCE_TRASH_BIN_RETENTION_BYTES = "retention_bytes"
     const val PREFERENCE_TRASH_BIN_CLEANUP_INTERVAL = "cleanup_interval"
+    const val PREFERENCE_COMPRESS_FORMAT = "compress_format"
+    const val PREFERENCE_COMPRESS_FORMAT_ZIP = "zip"
+    const val PREFERENCE_COMPRESS_FORMAT_7Z = "7z"
     const val PREFERENCE_REGEX = "regex"
     const val PREFERENCE_REGEX_MATCHES = "matches"
 
