@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/md_dialog_frame_margin"
+    android:paddingRight="@dimen/md_dialog_frame_margin">
+
+    <com.amaze.filemanager.ui.views.WarnableTextInputLayout
+        android:id="@+id/compress_name_layout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <androidx.appcompat.widget.AppCompatEditText
+            android:id="@+id/compress_name_input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ems="10"
+            android:inputType="textCapSentences" />
+    </com.amaze.filemanager.ui.views.WarnableTextInputLayout>
+
+    <RadioGroup
+        android:id="@+id/compress_format_group"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <androidx.appcompat.widget.AppCompatRadioButton
+            android:id="@+id/compress_format_zip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="24dp"
+            android:text="@string/compress_format_zip" />
+
+        <androidx.appcompat.widget.AppCompatRadioButton
+            android:id="@+id/compress_format_7z"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/compress_format_7z" />
+    </RadioGroup>
+
+    <LinearLayout
+        android:id="@+id/compress_7z_options"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <com.amaze.filemanager.ui.views.WarnableTextInputLayout
+            android:id="@+id/compress_password_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:endIconMode="password_toggle">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/compress_password"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ems="10"
+                android:hint="@string/compress_password_optional"
+                android:inputType="textPassword" />
+        </com.amaze.filemanager.ui.views.WarnableTextInputLayout>
+
+        <com.amaze.filemanager.ui.views.WarnableTextInputLayout
+            android:id="@+id/compress_password_confirm_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:endIconMode="password_toggle"
+            app:errorEnabled="true">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/compress_password_confirm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ems="10"
+                android:hint="@string/password_repeat"
+                android:inputType="textPassword" />
+        </com.amaze.filemanager.ui.views.WarnableTextInputLayout>
+
+        <androidx.appcompat.widget.AppCompatCheckBox
+            android:id="@+id/compress_hide_names"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="@string/compress_hide_names" />
+    </LinearLayout>
+
+</LinearLayout>

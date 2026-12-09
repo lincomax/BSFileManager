@@ -22,6 +22,9 @@ package com.amaze.filemanager.ui.dialogs;
 
 import static android.os.Build.VERSION.SDK_INT;
 import static androidx.core.text.HtmlCompat.FROM_HTML_MODE_COMPACT;
+import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_COMPRESS_FORMAT;
+import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_COMPRESS_FORMAT_7Z;
+import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_COMPRESS_FORMAT_ZIP;
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_SORTBY_ONLY_THIS;
 
 import java.io.File;
@@ -59,6 +62,7 @@ import com.amaze.filemanager.filesystem.HybridFile;
 import com.amaze.filemanager.filesystem.HybridFileParcelable;
 import com.amaze.filemanager.filesystem.RootHelper;
 import com.amaze.filemanager.filesystem.compressed.CompressedHelper;
+import com.amaze.filemanager.filesystem.compressed.sevenzip.SevenZipCli;
 import com.amaze.filemanager.filesystem.files.EncryptDecryptUtils;
 import com.amaze.filemanager.filesystem.files.FileUtils;
 import com.amaze.filemanager.filesystem.files.sort.SortBy;
@@ -73,6 +77,7 @@ import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstan
 import com.amaze.filemanager.ui.theme.AppTheme;
 import com.amaze.filemanager.ui.views.WarnableTextInputLayout;
 import com.amaze.filemanager.ui.views.WarnableTextInputValidator;
+import com.amaze.filemanager.utils.SimpleTextWatcher;
 import com.amaze.filemanager.utils.Utils;
 import com.github.mikephil.charting.charts.PieChart;
 import com.github.mikephil.charting.components.Legend;
@@ -86,6 +91,7 @@ import com.github.mikephil.charting.utils.ViewPortHandler;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -94,13 +100,16 @@ import android.os.Build;
 import android.text.InputType;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.Editable;
 import android.text.TextUtils;
 import android.text.format.Formatter;
 import android.text.method.LinkMovementMethod;
 import android.text.util.Linkify;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -114,6 +123,7 @@ import androidx.appcompat.widget.AppCompatTextView;
 import androidx.core.text.HtmlCompat;
 import androidx.core.text.TextUtilsCompat;
 import androidx.core.view.ViewCompat;
+import androidx.core.widget.CompoundButtonCompat;
 import androidx.preference.PreferenceManager;
 
 /**
@@ -1174,35 +1184,110 @@ public class GeneralDialogCreation {
       final String current) {
     int accentColor = mainActivity.getAccent();
     MaterialDialog.Builder a = new MaterialDialog.Builder(mainActivity);
+    SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(mainActivity);
 
-    View dialogView =
-        mainActivity.getLayoutInflater().inflate(R.layout.dialog_singleedittext, null);
-    AppCompatEditText etFilename = dialogView.findViewById(R.id.singleedittext_input);
+    View dialogView = mainActivity.getLayoutInflater().inflate(R.layout.dialog_compress, null);
+    AppCompatEditText etFilename = dialogView.findViewById(R.id.compress_name_input);
+    WarnableTextInputLayout tilFilename = dialogView.findViewById(R.id.compress_name_layout);
+    RadioGroup formatGroup = dialogView.findViewById(R.id.compress_format_group);
+    View sevenZipOptions = dialogView.findViewById(R.id.compress_7z_options);
+    EditText etPassword = dialogView.findViewById(R.id.compress_password);
+    EditText etPasswordConfirm = dialogView.findViewById(R.id.compress_password_confirm);
+    WarnableTextInputLayout tilPasswordConfirm =
+        dialogView.findViewById(R.id.compress_password_confirm_layout);
+    AppCompatCheckBox hideNames = dialogView.findViewById(R.id.compress_hide_names);
+
+    final boolean[] sevenZip = {
+      PREFERENCE_COMPRESS_FORMAT_7Z.equals(
+          prefs.getString(PREFERENCE_COMPRESS_FORMAT, PREFERENCE_COMPRESS_FORMAT_ZIP))
+    };
+    formatGroup.check(sevenZip[0] ? R.id.compress_format_7z : R.id.compress_format_zip);
+    sevenZipOptions.setVisibility(sevenZip[0] ? View.VISIBLE : View.GONE);
     etFilename.setHint(R.string.enterzipname);
-    etFilename.setText(".zip"); // TODO: Put the file/folder name here
+    etFilename.setText(sevenZip[0] ? ".7z" : ".zip"); // TODO: Put the file/folder name here
     etFilename.setInputType(InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
     etFilename.setSingleLine();
-    WarnableTextInputLayout tilFilename =
-        dialogView.findViewById(R.id.singleedittext_warnabletextinputlayout);
+
+    formatGroup.setOnCheckedChangeListener(
+        (group, checkedId) -> {
+          sevenZip[0] = checkedId == R.id.compress_format_7z;
+          sevenZipOptions.setVisibility(sevenZip[0] ? View.VISIBLE : View.GONE);
+          prefs
+              .edit()
+              .putString(
+                  PREFERENCE_COMPRESS_FORMAT,
+                  sevenZip[0] ? PREFERENCE_COMPRESS_FORMAT_7Z : PREFERENCE_COMPRESS_FORMAT_ZIP)
+              .apply();
+          String text = etFilename.getText() == null ? "" : etFilename.getText().toString();
+          String from = sevenZip[0] ? ".zip" : ".7z";
+          if (text.toLowerCase().endsWith(from)) {
+            String to = sevenZip[0] ? ".7z" : ".zip";
+            etFilename.setText(text.substring(0, text.length() - from.length()) + to);
+          }
+        });
 
     dialogView.post(
         () -> ExtensionsKt.openKeyboard(etFilename, mainActivity.getApplicationContext()));
 
-    a.customView(dialogView, false)
+    a.customView(dialogView, true)
         .widgetColor(accentColor)
         .theme(mainActivity.getAppTheme().getMaterialDialogTheme())
         .title(mainActivity.getResources().getString(R.string.enterzipname))
         .positiveText(R.string.create)
         .positiveColor(accentColor)
+        .autoDismiss(false)
         .onPositive(
             (materialDialog, dialogAction) -> {
               String name = current + "/" + etFilename.getText().toString();
-              mainActivity.mainActivityHelper.compressFiles(new File(name), baseFiles);
+              if (!sevenZip[0]) {
+                materialDialog.dismiss();
+                mainActivity.mainActivityHelper.compressFiles(new File(name), baseFiles);
+                return;
+              }
+              if (!SevenZipCli.isAvailable(mainActivity)) {
+                Toast.makeText(mainActivity, R.string.compress_7z_missing, Toast.LENGTH_LONG).show();
+                return;
+              }
+              if (new File(name).exists()) {
+                tilFilename.setError(mainActivity.getString(R.string.fileexist));
+                return;
+              }
+              String password = etPassword.getText().toString();
+              if (!password.equals(etPasswordConfirm.getText().toString())) {
+                tilPasswordConfirm.setError(mainActivity.getString(R.string.password_no_match));
+                return;
+              }
+              materialDialog.dismiss();
+              mainActivity.mainActivityHelper.compressFiles(
+                  new File(name),
+                  baseFiles,
+                  password.isEmpty() ? null : password,
+                  hideNames.isChecked());
             })
         .negativeText(mainActivity.getResources().getString(R.string.cancel))
-        .negativeColor(accentColor);
+        .negativeColor(accentColor)
+        .onNegative((materialDialog, dialogAction) -> materialDialog.dismiss());
 
     final MaterialDialog materialDialog = a.build();
+
+    ColorStateList accentTint =
+        new ColorStateList(
+            new int[][] {
+              new int[] {-android.R.attr.state_checked}, new int[] {android.R.attr.state_checked}
+            },
+            new int[] {Utils.getColor(mainActivity, R.color.grey), accentColor});
+    CompoundButtonCompat.setButtonTintList(hideNames, accentTint);
+    CompoundButtonCompat.setButtonTintList(
+        dialogView.findViewById(R.id.compress_format_zip), accentTint);
+    CompoundButtonCompat.setButtonTintList(
+        dialogView.findViewById(R.id.compress_format_7z), accentTint);
+    etPasswordConfirm.addTextChangedListener(
+        new SimpleTextWatcher() {
+          @Override
+          public void afterTextChanged(@NonNull Editable s) {
+            tilPasswordConfirm.setError(null);
+          }
+        });
 
     new WarnableTextInputValidator(
         a.getContext(),
@@ -1211,11 +1296,14 @@ public class GeneralDialogCreation {
         materialDialog.getActionButton(DialogAction.POSITIVE),
         (text) -> {
           boolean isValidFilename = FileProperties.isValidFilename(text);
+          String extension = sevenZip[0] ? ".7z" : ".zip";
 
-          if (isValidFilename && text.length() > 0 && !text.toLowerCase().endsWith(".zip")) {
+          if (isValidFilename && text.length() > 0 && !text.toLowerCase().endsWith(extension)) {
             return new WarnableTextInputValidator.ReturnState(
                 WarnableTextInputValidator.ReturnState.STATE_WARNING,
-                R.string.compress_file_suggest_zip_extension);
+                sevenZip[0]
+                    ? R.string.compress_file_suggest_7z_extension
+                    : R.string.compress_file_suggest_zip_extension);
           } else {
             if (!isValidFilename) {
               return new WarnableTextInputValidator.ReturnState(

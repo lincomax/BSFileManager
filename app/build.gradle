@@ -10,6 +10,10 @@ android {
     namespace "com.amaze.filemanager"
     compileSdkVersion libs.versions.compileSdk.get().toInteger()
     packagingOptions {
+        // Installs native libraries as files, so the bundled 7-Zip program (lib7zz.so) can run
+        jniLibs {
+            useLegacyPackaging = true
+        }
         resources {
             excludes += [
                 'proguard-project.txt',

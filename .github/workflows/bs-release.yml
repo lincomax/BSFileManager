@@ -39,6 +39,10 @@ jobs:
           cd file_operations
           chmod +x setup_rust_android.sh
           ./setup_rust_android.sh
+      - name: Build 7-Zip
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: sevenzip/build-7zz-android.sh arm64-v8a armeabi-v7a
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
       - name: Write signing config
