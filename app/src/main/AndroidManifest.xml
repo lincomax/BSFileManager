@@ -155,7 +155,11 @@
             android:label="@string/textreader"
             android:name=".ui.activities.texteditor.TextEditorActivity"
             android:configChanges="uiMode"
-            android:theme="@style/appCompatBlack">
+            android:theme="@style/appCompatBlack" />
+        <activity-alias android:name="texteditoralias"
+            android:targetActivity=".ui.activities.texteditor.TextEditorActivity"
+            android:exported="true"
+            android:enabled="true">
             <intent-filter
                 tools:ignore="AppLinkUrlError"
                 android:label="BS Text Editor">
@@ -166,8 +170,7 @@
                 <data android:mimeType="application/json" />
                 <data android:mimeType="application/xml" />
             </intent-filter>
-
-        </activity>
+        </activity-alias>
         <activity
             android:exported="false"
             android:label="@string/databasereader"

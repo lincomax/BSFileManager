@@ -853,6 +853,8 @@ You only need to do this once, until the next time you select a new location for
     <string name="free_of">%s\n%s free of %s</string>
     <string name="cloud_error_fdroid">Amaze Cloud Plugin not supported with F-Droid version. Please use Play Store version of Amaze.</string>
     <string name="disable_player_intent_filters">Disable player intent filters</string>
+    <string name="disable_text_editor_intent_filter">Disable text editor intent filter</string>
+    <string name="disable_text_editor_intent_filter_summary">Hides BS Text Editor from other apps\' Open with lists. It still shows in BS</string>
     <string name="disable_player_intent_filters_summary">Disables Amaze inbuilt media players from file chooser</string>
     <string name="no_app_found_intent">No app found to handle this intent. Do you have DocumentsUI installed?</string>
     <string name="cloud_connection_credentials_cleared">Cloud Connection credentials cleared</string>

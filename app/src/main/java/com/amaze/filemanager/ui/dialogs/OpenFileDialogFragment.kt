@@ -47,9 +47,12 @@ import com.amaze.filemanager.ui.activities.MainActivity
 import com.amaze.filemanager.ui.activities.superclasses.BasicActivity
 import com.amaze.filemanager.ui.activities.superclasses.PreferenceActivity
 import com.amaze.filemanager.ui.activities.superclasses.ThemedActivity
+import com.amaze.filemanager.ui.activities.texteditor.TextEditorActivity
 import com.amaze.filemanager.ui.base.BaseBottomSheetFragment
 import com.amaze.filemanager.ui.fragments.AdjustListViewForTv
 import com.amaze.filemanager.ui.icons.MimeTypes
+import com.amaze.filemanager.ui.isTextEditorAliasDisabled
+import com.amaze.filemanager.ui.isTextEditorMimeType
 import com.amaze.filemanager.ui.provider.UtilitiesProvider
 import com.amaze.filemanager.ui.startActivityCatchingSecurityException
 import com.amaze.filemanager.ui.views.ThemedTextView
@@ -408,13 +411,27 @@ class OpenFileDialogFragment : BaseBottomSheetFragment(), AdjustListViewForTv<Ap
     private fun initAppDataParcelableList(intent: Intent): MutableList<AppDataParcelable> {
         val packageManager = requireContext().packageManager
         val appDataParcelableList: MutableList<AppDataParcelable> = ArrayList()
-        packageManager.queryIntentActivities(intent, PackageManager.MATCH_ALL).forEach {
+        val resolveInfos = packageManager.queryIntentActivities(intent, PackageManager.MATCH_ALL)
+        // The text editor's entry can be hidden from other apps; keep it in BS's own list
+        if (isTextEditorMimeType(mimeType) && requireContext().isTextEditorAliasDisabled()) {
+            packageManager.resolveActivity(
+                Intent(intent).setClass(requireContext(), TextEditorActivity::class.java),
+                0,
+            )?.let {
+                it.nonLocalizedLabel = "BS Text Editor"
+                resolveInfos.add(it)
+            }
+        }
+        resolveInfos.forEach {
+            val ownAliasTarget =
+                it.activityInfo.targetActivity
+                    ?.takeIf { _ -> it.activityInfo.packageName == requireContext().packageName }
             val openFileParcelable =
                 OpenFileParcelable(
                     uri,
                     mimeType,
                     useNewStack,
-                    it.activityInfo.name,
+                    ownAliasTarget ?: it.activityInfo.name,
                     it.activityInfo.packageName,
                 )
             val label = it.loadLabel(packageManager).toString()

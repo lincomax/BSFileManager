@@ -49,9 +49,11 @@ import com.amaze.filemanager.filesystem.RootHelper;
 import com.amaze.filemanager.filesystem.cloud.CloudUtil;
 import com.amaze.filemanager.filesystem.compressed.CompressedHelper;
 import com.amaze.filemanager.ui.activities.DatabaseViewerActivity;
+import com.amaze.filemanager.ui.ExtensionsKt;
 import com.amaze.filemanager.ui.activities.MainActivity;
 import com.amaze.filemanager.ui.activities.superclasses.PermissionsActivity;
 import com.amaze.filemanager.ui.activities.superclasses.PreferenceActivity;
+import com.amaze.filemanager.ui.activities.texteditor.TextEditorActivity;
 import com.amaze.filemanager.ui.dialogs.GeneralDialogCreation;
 import com.amaze.filemanager.ui.dialogs.OpenFileDialogFragment;
 import com.amaze.filemanager.ui.dialogs.share.ShareTask;
@@ -414,6 +416,11 @@ public class FileUtils {
       if (forcechooser) {
         if (useNewStack) applyNewDocFlag(chooserIntent);
         activityIntent = Intent.createChooser(chooserIntent, c.getString(R.string.open_with));
+        if (ExtensionsKt.isTextEditorMimeType(type) && ExtensionsKt.isTextEditorAliasDisabled(c)) {
+          activityIntent.putExtra(
+              Intent.EXTRA_INITIAL_INTENTS,
+              new Intent[] {new Intent(chooserIntent).setClass(c, TextEditorActivity.class)});
+        }
       } else {
         activityIntent = chooserIntent;
         if (useNewStack) applyNewDocFlag(chooserIntent);

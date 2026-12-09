@@ -79,6 +79,37 @@ fun Context.updateAUAlias(shouldEnable: Boolean) {
     }
 }
 
+private const val TEXT_EDITOR_ALIAS = "com.amaze.filemanager.texteditoralias"
+private val textEditorMimeTypes = listOf("application/javascript", "application/json", "application/xml")
+
+/**
+ * Shows or hides BS Text Editor in other apps' Open with lists
+ */
+fun Context.updateTextEditorAlias(shouldEnable: Boolean) {
+    packageManager.setComponentEnabledSetting(
+        ComponentName(this, TEXT_EDITOR_ALIAS),
+        if (shouldEnable) {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+        } else {
+            PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        },
+        PackageManager.DONT_KILL_APP,
+    )
+}
+
+/**
+ * Whether BS Text Editor is hidden from Open with lists, so BS has to add it to its own
+ */
+fun Context.isTextEditorAliasDisabled(): Boolean =
+    packageManager.getComponentEnabledSetting(ComponentName(this, TEXT_EDITOR_ALIAS)) ==
+        PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+
+/**
+ * Mime types the text editor's Open with entry covers
+ */
+fun isTextEditorMimeType(mimeType: String?): Boolean =
+    mimeType != null && (mimeType.startsWith("text/") || mimeType in textEditorMimeTypes)
+
 /**
  * Force keyboard pop up on focus
  */
