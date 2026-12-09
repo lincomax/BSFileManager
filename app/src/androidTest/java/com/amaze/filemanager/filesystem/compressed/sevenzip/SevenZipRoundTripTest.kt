@@ -20,6 +20,7 @@ package com.amaze.filemanager.filesystem.compressed.sevenzip
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.amaze.filemanager.filesystem.compressed.sevenz.SevenZFile
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -30,7 +31,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.util.Random
 
 /**
@@ -104,6 +107,44 @@ class SevenZipRoundTripTest {
         assertTrue(listed!!.any { it.path == "single file.txt" })
         assertFalse(SevenZipCli.test(context, archive, "wrong", { false }).isOk)
         assertExtractsIdentical(archive, password)
+    }
+
+    @Test
+    fun builtInReaderOpensPasswordArchive() {
+        // BS's own 7z viewer and extractor must be able to open what 7-Zip creates
+        val password = "built-in reader"
+        val archive = File(root, "reader.7z")
+        assertSuccess(SevenZipCompressor(context, sources, archive, password, true).compress({}, { false }))
+
+        var failedWithoutPassword = false
+        try {
+            SevenZFile(archive).use { it.nextEntry }
+        } catch (e: IOException) {
+            failedWithoutPassword = true
+        }
+        assertTrue("opened without a password", failedWithoutPassword)
+
+        var files = 0
+        SevenZFile(archive, password.toCharArray()).use { sevenZ ->
+            while (true) {
+                val entry = sevenZ.nextEntry ?: break
+                val source = File(sourceDir, entry.name)
+                assertTrue(entry.name, source.exists())
+                assertEquals(entry.name, source.isDirectory, entry.isDirectory)
+                if (!entry.isDirectory) {
+                    val content = ByteArrayOutputStream()
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val count = sevenZ.read(buffer)
+                        if (count < 0) break
+                        content.write(buffer, 0, count)
+                    }
+                    assertArrayEquals(entry.name, source.readBytes(), content.toByteArray())
+                    files++
+                }
+            }
+        }
+        assertEquals(sourceDir.walkTopDown().count { it.isFile }, files)
     }
 
     @Test
