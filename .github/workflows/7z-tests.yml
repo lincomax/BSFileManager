@@ -50,7 +50,7 @@ jobs:
       - name: Build test APKs
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
-        run: ./gradlew assembleFdroidDebug assembleFdroidDebugAndroidTest --stacktrace
+        run: ./gradlew :app:assembleFdroidDebug :app:assembleFdroidDebugAndroidTest --stacktrace
       - name: Run round-trip tests on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:
@@ -60,7 +60,7 @@ jobs:
           arch: x86_64
           target: default
           disk-size: 4096M
-          script: ./gradlew connectedFdroidDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.amaze.filemanager.filesystem.compressed.sevenzip.SevenZipRoundTripTest --stacktrace
+          script: ./gradlew :app:connectedFdroidDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.amaze.filemanager.filesystem.compressed.sevenzip.SevenZipRoundTripTest --stacktrace
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v4
