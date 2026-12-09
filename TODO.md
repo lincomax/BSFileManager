@@ -24,6 +24,10 @@ Not part of the app. Notes on things to come back to.
 - `.aze` encrypted files and saved passwords all use the same fixed IV (upstream TODO).
 - Minor: process viewer shows a move as a copy; APK install opens the installer before "allow installs" is granted; extensionless names ending in tar/zip/rar/gz (like "guitar") are treated as archives; restarting the FTP server can freeze the screen up to 10 s.
 
+### Path bar height
+
+- Make the path bar (path and "folders and files" line under the top bar) shorter. The layout that's actually used is `layout-v21/layout_appbar.xml` (the base `layout/` copy is dead): `buttonbarframe` has a fixed `layout_height="72dp"`. The text inside needs about 60dp (16sp path + 5dp top padding, 12sp count + 5dp top and 8dp bottom padding), so going below that means trimming the padding or text sizes too. The file list moves to fit on its own.
+
 ## Possible
 
 - "Open with Amaze": the label (`open_with_amaze` string) on the `teamamaze.xyz/open_file` link handler in `AndroidManifest.xml`. Amaze File Utilities uses these links to jump to a file in the file manager, so the label only shows up if you use that app. Change it to "Open with BS Files" if you start using File Utilities.

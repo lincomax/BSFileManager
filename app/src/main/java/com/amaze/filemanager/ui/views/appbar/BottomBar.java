@@ -104,6 +104,8 @@ public class BottomBar implements View.OnTouchListener {
     this.appbar = appbar;
 
     frame = a.findViewById(R.id.buttonbarframe);
+    // BS Black: path bar is always black; don't wait for updateViews(), which can be skipped
+    if (BsBlackTheme.isActive(a)) frame.setBackgroundColor(BsBlackTheme.BACKGROUND);
 
     scroll = a.findViewById(R.id.scroll);
     buttons = a.findViewById(R.id.buttons);
