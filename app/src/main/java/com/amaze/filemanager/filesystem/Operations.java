@@ -798,7 +798,14 @@ public class Operations {
    * @return true when copy loop is possible
    */
   public static boolean isCopyLoopPossible(HybridFileParcelable sourceFile, HybridFile targetFile) {
-    return targetFile.getPath().contains(sourceFile.getPath());
+    String source = trimTrailingSlashes(sourceFile.getPath());
+    String target = trimTrailingSlashes(targetFile.getPath());
+    return target.equals(source) || target.startsWith(source + "/");
+  }
+
+  private static String trimTrailingSlashes(String path) {
+    while (path.length() > 1 && path.endsWith("/")) path = path.substring(0, path.length() - 1);
+    return path;
   }
 
   /**
