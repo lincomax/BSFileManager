@@ -467,6 +467,7 @@
     <string name="extract_complete">Extraction complete</string>
     <string name="compression_complete">Compression Complete</string>
     <string name="compressing">Compressing</string>
+    <string name="compress_failed">Compression failed. The incomplete zip was deleted.</string>
     <string name="cancelled">Cancelled</string>
     <!-- reference to - 'Written #bytes out of #bytes' in process viewer -->
     <string name="written">Written</string>

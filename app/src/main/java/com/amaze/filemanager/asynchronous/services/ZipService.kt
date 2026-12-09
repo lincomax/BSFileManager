@@ -44,6 +44,7 @@ import androidx.preference.PreferenceManager
 import com.amaze.filemanager.R
 import com.amaze.filemanager.application.AppConfig
 import com.amaze.filemanager.asynchronous.management.ServiceWatcherUtil
+import com.amaze.filemanager.filesystem.ExternalSdCardOperation
 import com.amaze.filemanager.filesystem.FileUtil
 import com.amaze.filemanager.filesystem.HybridFileParcelable
 import com.amaze.filemanager.filesystem.files.FileUtils
@@ -287,10 +288,13 @@ class ZipService : AbstractProgressiveService() {
         ) {
             val out: OutputStream?
             val zipDirectory = File(zipPath)
+            var failed = false
             watcherUtil = ServiceWatcherUtil(progressHandler)
             watcherUtil.watch(this@ZipService)
             try {
-                out = FileUtil.getOutputStream(zipDirectory, context)
+                out =
+                    FileUtil.getOutputStream(zipDirectory, context)
+                        ?: throw IOException("Can't open $zipPath for writing")
                 zos = ZipOutputStream(BufferedOutputStream(out))
                 for ((fileProgress, file) in baseFiles.withIndex()) {
                     if (emitter.isDisposed) return
@@ -298,19 +302,39 @@ class ZipService : AbstractProgressiveService() {
                     progressHandler.sourceFilesProcessed = fileProgress + 1
                     compressFile(file, "")
                 }
-            } catch (e: IOException) {
+            } catch (e: Exception) {
+                failed = true
                 log.warn("failed to zip file", e)
             } finally {
                 try {
-                    zos.flush()
-                    zos.close()
+                    if (::zos.isInitialized) {
+                        zos.flush()
+                        zos.close()
+                    }
+                } catch (e: IOException) {
+                    failed = true
+                    log.warn("failed to close zip streams", e)
+                }
+                if (failed) {
+                    if (!progressHandler.cancelled) {
+                        deletePartialZip(zipDirectory, context)
+                        AppConfig.toast(context, R.string.compress_failed)
+                    }
+                } else {
                     context.sendBroadcast(
                         Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE)
                             .setData(Uri.fromFile(zipDirectory)),
                     )
-                } catch (e: IOException) {
-                    log.warn("failed to close zip streams", e)
                 }
+            }
+        }
+
+        private fun deletePartialZip(
+            zip: File,
+            context: Context,
+        ) {
+            if (zip.exists() && !zip.delete()) {
+                ExternalSdCardOperation.getDocumentFile(zip, false, context)?.delete()
             }
         }
 
