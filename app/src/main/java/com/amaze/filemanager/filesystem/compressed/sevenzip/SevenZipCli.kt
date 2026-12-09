@@ -197,31 +197,10 @@ object SevenZipCli {
         val output = StringBuilder()
         val reader =
             Thread {
-                InputStreamReader(process.inputStream, Charsets.UTF_8).use { stream ->
-                    val buffer = CharArray(4096)
-                    var digits = StringBuilder()
-                    while (true) {
-                        val count = stream.read(buffer)
-                        if (count < 0) break
-                        for (i in 0 until count) {
-                            val c = buffer[i]
-                            // Progress looks like " 37% 12 + name", redrawn with backspaces
-                            if (c.isDigit()) {
-                                digits.append(c)
-                            } else {
-                                if (c == '%' && digits.isNotEmpty() && digits.length <= 3) {
-                                    digits.toString().toIntOrNull()?.let(onPercent)
-                                }
-                                digits = StringBuilder()
-                            }
-                        }
-                        synchronized(output) {
-                            output.append(buffer, 0, count)
-                            if (!keepAllOutput && output.length > MAX_OUTPUT_CHARS) {
-                                output.delete(0, output.length - MAX_OUTPUT_CHARS)
-                            }
-                        }
-                    }
+                try {
+                    readOutput(process, output, onPercent, keepAllOutput)
+                } catch (e: IOException) {
+                    // The stream closes this way when a cancelled 7-Zip is stopped
                 }
             }
         reader.start()
@@ -243,6 +222,40 @@ object SevenZipCli {
                 process.destroy()
             }
             Thread.sleep(POLL_MS)
+        }
+    }
+
+    private fun readOutput(
+        process: Process,
+        output: StringBuilder,
+        onPercent: (Int) -> Unit,
+        keepAllOutput: Boolean,
+    ) {
+        InputStreamReader(process.inputStream, Charsets.UTF_8).use { stream ->
+            val buffer = CharArray(4096)
+            var digits = StringBuilder()
+            while (true) {
+                val count = stream.read(buffer)
+                if (count < 0) break
+                for (i in 0 until count) {
+                    val c = buffer[i]
+                    // Progress looks like " 37% 12 + name", redrawn with backspaces
+                    if (c.isDigit()) {
+                        digits.append(c)
+                    } else {
+                        if (c == '%' && digits.isNotEmpty() && digits.length <= 3) {
+                            digits.toString().toIntOrNull()?.let(onPercent)
+                        }
+                        digits = StringBuilder()
+                    }
+                }
+                synchronized(output) {
+                    output.append(buffer, 0, count)
+                    if (!keepAllOutput && output.length > MAX_OUTPUT_CHARS) {
+                        output.delete(0, output.length - MAX_OUTPUT_CHARS)
+                    }
+                }
+            }
         }
     }
 
