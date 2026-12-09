@@ -33,8 +33,6 @@ import java.util.Collections;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.afollestad.materialdialogs.DialogAction;
-import com.afollestad.materialdialogs.MaterialDialog;
 import com.amaze.filemanager.BuildConfig;
 import com.amaze.filemanager.R;
 import com.amaze.filemanager.adapters.data.StorageDirectoryParcelable;
@@ -46,7 +44,6 @@ import com.amaze.filemanager.filesystem.HybridFile;
 import com.amaze.filemanager.filesystem.RootHelper;
 import com.amaze.filemanager.filesystem.cloud.CloudUtil;
 import com.amaze.filemanager.filesystem.files.FileUtils;
-import com.amaze.filemanager.ui.ExtensionsKt;
 import com.amaze.filemanager.ui.activities.MainActivity;
 import com.amaze.filemanager.ui.activities.PreferencesActivity;
 import com.amaze.filemanager.ui.activities.UtilitiesAliasActivity;
@@ -64,6 +61,7 @@ import com.amaze.filemanager.utils.OTGUtil;
 import com.amaze.filemanager.utils.PackageUtils;
 import com.amaze.filemanager.utils.ScreenUtils;
 import com.amaze.filemanager.utils.TinyDB;
+import com.amaze.filemanager.utils.UsbDrive;
 import com.amaze.filemanager.utils.Utils;
 import com.cloudrail.si.interfaces.CloudStorage;
 import com.cloudrail.si.services.Box;
@@ -261,6 +259,16 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     }
   }
 
+  /** BS Files: "USB" until the drive is opened, then the name the drive reports. */
+  private String usbDriveLabel() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N
+        && SingletonUsbOtg.getInstance().getUsbOtgRoot() != null) {
+      String deviceName = UsbDrive.deviceName(mainActivity);
+      if (!TextUtils.isEmpty(deviceName)) return deviceName;
+    }
+    return "USB";
+  }
+
   public void refreshDrawer() {
     Menu menu = navView.getMenu();
     menu.clear();
@@ -289,7 +297,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
             menu,
             STORAGES_GROUP,
             order++,
-            "OTG",
+            usbDriveLabel(),
             new MenuMetadata(file, false),
             R.drawable.ic_usb_white_24dp,
             R.drawable.ic_show_chart_black_24dp,
@@ -808,23 +816,8 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
             && (meta.path.contains(OTGUtil.PREFIX_OTG)
                 || meta.path.startsWith(OTGUtil.PREFIX_MEDIA_REMOVABLE))
             && SingletonUsbOtg.getInstance().getUsbOtgRoot() == null) {
-          MaterialDialog dialog = GeneralDialogCreation.showOtgSafExplanationDialog(mainActivity);
-          dialog
-              .getActionButton(DialogAction.POSITIVE)
-              .setOnClickListener(
-                  (v) -> {
-                    Intent safIntent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-
-                    ExtensionsKt.runIfDocumentsUIExists(
-                        safIntent,
-                        mainActivity,
-                        () ->
-                            mainActivity.startActivityForResult(
-                                safIntent, MainActivity.REQUEST_CODE_SAF));
-
-                    dialog.dismiss();
-                  });
-          dialog.show();
+          // BS Files: reuse kept access or open the picker at the drive's root
+          mainActivity.openUsbDrive();
         } else {
           pendingPath = new PendingPath(meta.path, meta.hideFabInMainFragment);
           closeIfNotLocked();

@@ -27,6 +27,7 @@ import static android.os.Build.VERSION_CODES.KITKAT_WATCH;
 import static android.os.Build.VERSION_CODES.LOLLIPOP;
 import static android.os.Build.VERSION_CODES.M;
 import static android.os.Build.VERSION_CODES.N;
+import static android.os.Build.VERSION_CODES.Q;
 import static com.amaze.filemanager.fileoperations.filesystem.FolderStateKt.WRITABLE_OR_ON_SDCARD;
 import static com.amaze.filemanager.fileoperations.filesystem.OperationTypeKt.COMPRESS;
 import static com.amaze.filemanager.fileoperations.filesystem.OperationTypeKt.COPY;
@@ -147,6 +148,7 @@ import com.amaze.filemanager.utils.MainActivityHelper;
 import com.amaze.filemanager.utils.OTGUtil;
 import com.amaze.filemanager.utils.PackageUtils;
 import com.amaze.filemanager.utils.PreferenceUtils;
+import com.amaze.filemanager.utils.UsbDrive;
 import com.amaze.filemanager.utils.Utils;
 import com.cloudrail.si.CloudRail;
 import com.google.android.material.appbar.AppBarLayout;
@@ -450,6 +452,7 @@ public class MainActivity extends PermissionsActivity
               public void onComplete() {
                 drawer.refreshDrawer();
                 invalidateFragmentAndBundle(savedInstanceState, false);
+                if (savedInstanceState == null) openUsbDriveIfAttached(intent);
               }
 
               @Override
@@ -457,6 +460,7 @@ public class MainActivity extends PermissionsActivity
                 LOG.error("Error setting up DataUtils", e);
                 drawer.refreshDrawer();
                 invalidateFragmentAndBundle(savedInstanceState, false);
+                if (savedInstanceState == null) openUsbDriveIfAttached(intent);
               }
             });
     initStatusBarResources(findViewById(R.id.drawer_layout));
@@ -1717,6 +1721,9 @@ public class MainActivity extends PermissionsActivity
               // otg access
               Uri usbOtgRoot = intent.getData();
               SingletonUsbOtg.getInstance().setUsbOtgRoot(usbOtgRoot);
+              // keep the access so this drive opens without the picker next time
+              if (SDK_INT >= N) UsbDrive.saveRoot(this, usbOtgRoot);
+              drawer.refreshDrawer();
               mainFragment.loadlist(OTGUtil.PREFIX_OTG, false, OpenMode.OTG, true);
               drawer.closeIfNotLocked();
               if (drawer.isLocked()) drawer.onDrawerClosed();
@@ -1733,6 +1740,85 @@ public class MainActivity extends PermissionsActivity
             return null;
           },
           true);
+    }
+  }
+
+  /**
+   * BS Files: when Android's "Open BS Files to handle this USB drive?" prompt started the app,
+   * opens the drive once Android has mounted it.
+   *
+   * @return whether the intent was a USB drive being plugged in
+   */
+  private boolean openUsbDriveIfAttached(@Nullable Intent i) {
+    if (i == null || !UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(i.getAction())) return false;
+    openUsbDriveWhenReady(20);
+    return true;
+  }
+
+  /** Waits up to 10 s for the drive to mount and the file list to be ready. */
+  private void openUsbDriveWhenReady(int triesLeft) {
+    new Handler(getMainLooper())
+        .postDelayed(
+            () -> {
+              if (isFinishing()) return;
+              boolean listReady = getCurrentMainFragment() != null;
+              boolean mounted = SDK_INT < N || UsbDrive.findVolume(this) != null;
+              if (listReady && (mounted || triesLeft == 0)) {
+                openUsbDrive();
+              } else if (triesLeft > 0) {
+                openUsbDriveWhenReady(triesLeft - 1);
+              }
+            },
+            500);
+  }
+
+  /**
+   * BS Files: opens the plugged-in USB drive. Uses the access kept from an earlier visit if there
+   * is one; otherwise opens Android's folder picker right at the drive's root.
+   */
+  public void openUsbDrive() {
+    if (!SingletonUsbOtg.getInstance().isDeviceConnected()) {
+      List<UsbOtgRepresentation> devices = OTGUtil.getMassStorageDevicesConnected(this);
+      if (devices.isEmpty()) return;
+      SingletonUsbOtg.getInstance().setConnectedDevice(devices.get(0));
+    }
+
+    StorageVolume volume = SDK_INT >= N ? UsbDrive.findVolume(this) : null;
+    Uri savedRoot =
+        SDK_INT >= N && volume != null ? UsbDrive.findSavedRoot(this, volume) : null;
+    if (savedRoot != null) {
+      SingletonUsbOtg.getInstance().setUsbOtgRoot(savedRoot);
+      drawer.refreshDrawer();
+      executeWithMainFragment(
+          mainFragment -> {
+            mainFragment.loadlist(OTGUtil.PREFIX_OTG, false, OpenMode.OTG, true);
+            return null;
+          },
+          true);
+      drawer.closeIfNotLocked();
+      return;
+    }
+
+    Intent safIntent =
+        SDK_INT >= N ? UsbDrive.pickerIntent(volume) : new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+    Runnable openPicker =
+        () ->
+            ExtensionsKt.runIfDocumentsUIExists(
+                safIntent, this, () -> startActivityForResult(safIntent, REQUEST_CODE_SAF));
+
+    if (volume != null && SDK_INT >= Q) {
+      // the picker opens at the drive's root, so no need to explain which folder to pick
+      openPicker.run();
+    } else {
+      MaterialDialog dialog = GeneralDialogCreation.showOtgSafExplanationDialog(this);
+      dialog
+          .getActionButton(DialogAction.POSITIVE)
+          .setOnClickListener(
+              (v) -> {
+                openPicker.run();
+                dialog.dismiss();
+              });
+      dialog.show();
     }
   }
 
@@ -2036,6 +2122,8 @@ public class MainActivity extends PermissionsActivity
     super.onNewIntent(i);
     intent = i;
     path = i.getStringExtra("path");
+
+    if (openUsbDriveIfAttached(i)) return;
 
     if (path != null) {
       if (new File(path).isDirectory()) {
