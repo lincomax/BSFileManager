@@ -435,6 +435,9 @@ public class MainActivity extends PermissionsActivity
                           UtilitiesAliasActivity.PACKAGE_AMAZE_UTILS, mainActivity.getPackageManager())
                       && !getBoolean(
                           PreferencesConstants.PREFERENCE_DISABLE_PLAYER_INTENT_FILTERS));
+              ExtensionsKt.updateTextEditorAlias(
+                  this,
+                  !getBoolean(PreferencesConstants.PREFERENCE_DISABLE_TEXT_EDITOR_INTENT_FILTER));
             })
         .subscribeOn(Schedulers.io())
         .observeOn(AndroidSchedulers.mainThread())

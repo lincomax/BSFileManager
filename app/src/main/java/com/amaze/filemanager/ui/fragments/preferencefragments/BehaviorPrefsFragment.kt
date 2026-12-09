@@ -30,6 +30,7 @@ import com.afollestad.materialdialogs.folderselector.FolderChooserDialog
 import com.amaze.filemanager.R
 import com.amaze.filemanager.application.AppConfig
 import com.amaze.filemanager.ui.dialogs.OpenFileDialogFragment.Companion.clearPreferences
+import com.amaze.filemanager.ui.updateTextEditorAlias
 import com.amaze.trashbin.TrashBinConfig
 import java.io.File
 
@@ -46,6 +47,13 @@ class BehaviorPrefsFragment : BasePrefsFragment(), FolderChooserDialog.FolderCal
             Preference.OnPreferenceClickListener {
                 clearPreferences(activity.prefs)
                 AppConfig.toast(getActivity(), activity.getString(R.string.done))
+                true
+            }
+
+        findPreference<Preference>(PreferencesConstants.PREFERENCE_DISABLE_TEXT_EDITOR_INTENT_FILTER)
+            ?.onPreferenceChangeListener =
+            Preference.OnPreferenceChangeListener { _, newValue ->
+                requireContext().updateTextEditorAlias(newValue != true)
                 true
             }
 

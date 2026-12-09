@@ -35,6 +35,13 @@
         app:key="disable_player_intent_filters"
         app:summary="@string/disable_player_intent_filters_summary"
         app:title="@string/disable_player_intent_filters" />
+    <com.amaze.filemanager.ui.views.preference.CheckBox
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:defaultValue="false"
+        app:key="disable_text_editor_intent_filter"
+        app:summary="@string/disable_text_editor_intent_filter_summary"
+        app:title="@string/disable_text_editor_intent_filter" />
     <Preference
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
