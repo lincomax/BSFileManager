@@ -15,12 +15,10 @@ Not part of the app. Notes on things to come back to.
 
 ### Amaze bugs (from 3.11.5)
 
-- Text editor cuts off files of about 51–57 KB: they open editable but only the first 51,200 characters load, and saving deletes the rest. The "too long" check in `ReadTextFileCallable` misses these sizes.
 - Sorting can crash: "None on top" with sort by Size or Type mixes name and size comparisons in `FileListSorter` ("Comparison method violates its general contract").
-- Copy/move of a folder fails when the destination path starts with the same text (Music into Music2). `Operations.isCopyLoopPossible` only checks whether one path contains the other. Leaves an empty folder behind; moves fall back to slow copy-and-delete.
 - `ExtractService`: busy-waits on a full CPU core while the password prompt is open; an unexpected error restarts extraction over and over, one folder level deeper each time; extracted folder name is always lowercase (`CompressedHelper.getFileName`).
 - `DeleteTask`: each deleted file rescans the whole selection (500 files = 250,000 rescans).
-- `ZipService`: empty folders are left out of the zip; a failure keeps the half-written zip with no error shown.
+- `ZipService`: empty folders are left out of the zip.
 - RAR files get the archive icon, Extract option and "Open with" entry, but the fdroid flavor can't decompress them.
 - FTP server: if the saved password can't be decrypted it starts with anonymous read-write access; anonymous read-write is also the default before a password is set.
 - `.aze` encrypted files and saved passwords all use the same fixed IV (upstream TODO).
