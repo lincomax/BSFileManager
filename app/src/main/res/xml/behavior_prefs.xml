@@ -42,6 +42,13 @@
         app:key="disable_text_editor_intent_filter"
         app:summary="@string/disable_text_editor_intent_filter_summary"
         app:title="@string/disable_text_editor_intent_filter" />
+    <com.amaze.filemanager.ui.views.preference.CheckBox
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:defaultValue="true"
+        app:key="hide_shares_from_recents"
+        app:summary="@string/hide_shares_from_recents_summary"
+        app:title="@string/hide_shares_from_recents" />
     <Preference
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

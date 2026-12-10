@@ -27,6 +27,7 @@ import static com.amaze.filemanager.ui.fragments.preferencefragments.Preferences
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_DISABLE_PLAYER_INTENT_FILTERS;
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_DISABLE_TEXT_EDITOR_INTENT_FILTER;
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_ENABLE_MARQUEE_FILENAME;
+import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_HIDE_SHARES_FROM_RECENTS;
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_NEED_TO_SET_HOME;
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_ROOTMODE;
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_ROOT_LEGACY_LISTING;
@@ -118,6 +119,7 @@ public class PreferenceActivity extends BasicActivity {
       case PREFERENCE_VIEW:
       case PREFERENCE_SHOW_LAST_MODIFIED:
       case PREFERENCE_ENABLE_MARQUEE_FILENAME:
+      case PREFERENCE_HIDE_SHARES_FROM_RECENTS:
         defaultValue = true;
         break;
       default:

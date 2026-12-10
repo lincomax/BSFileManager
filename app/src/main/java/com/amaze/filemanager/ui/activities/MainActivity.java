@@ -57,6 +57,7 @@ import static com.amaze.filemanager.ui.dialogs.SftpConnectDialog.ARG_USERNAME;
 import static com.amaze.filemanager.ui.fragments.FtpServerFragment.REQUEST_CODE_SAF_FTP;
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_BOOKMARKS_ADDED;
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_COLORED_NAVIGATION;
+import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_HIDE_SHARES_FROM_RECENTS;
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_NEED_TO_SET_HOME;
 import static com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_VIEW;
 
@@ -148,6 +149,7 @@ import com.amaze.filemanager.utils.MainActivityHelper;
 import com.amaze.filemanager.utils.OTGUtil;
 import com.amaze.filemanager.utils.PackageUtils;
 import com.amaze.filemanager.utils.PreferenceUtils;
+import com.amaze.filemanager.utils.SharedTextType;
 import com.amaze.filemanager.utils.UsbDrive;
 import com.amaze.filemanager.utils.Utils;
 import com.cloudrail.si.CloudRail;
@@ -164,12 +166,14 @@ import com.topjohnwu.superuser.Shell;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.content.BroadcastReceiver;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Color;
@@ -185,6 +189,7 @@ import android.os.Handler;
 import android.os.storage.StorageManager;
 import android.os.storage.StorageVolume;
 import android.service.quicksettings.TileService;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -192,8 +197,14 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
@@ -206,6 +217,7 @@ import androidx.appcompat.view.ActionMode;
 import androidx.arch.core.util.Function;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import androidx.core.content.ContextCompat;
+import androidx.documentfile.provider.DocumentFile;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.loader.app.LoaderManager;
@@ -262,6 +274,9 @@ public class MainActivity extends PermissionsActivity
 
   // This holds the Uris to be written at initFabToSave()
   private List<Uri> urisToBeSaved;
+  private String nameToBeSaved;
+  /** BS Files: this activity was started by a share, not already open */
+  private boolean createdForShare = false;
 
   public static final String PASTEHELPER_BUNDLE = "pasteHelper";
 
@@ -406,6 +421,7 @@ public class MainActivity extends PermissionsActivity
       }
     }
 
+    createdForShare = isShareIntent(intent);
     checkForExternalIntent(intent);
 
     initialiseFabConfirmSelection();
@@ -661,11 +677,12 @@ public class MainActivity extends PermissionsActivity
         List<Uri> uris = new ArrayList<>();
         uris.add(uri);
         showSaveSnackbar(uris);
-      } else if ("text/plain".equals(type)) {
+      } else if ("text/plain".equals(type) || sharedText() != null) {
         showSaveSnackbar(null);
       } else {
         Toast.makeText(this, R.string.error_unsupported_or_null_uri, Toast.LENGTH_LONG).show();
       }
+      hideShareFromRecents();
       // disable screen rotation just for convenience purpose
       // TODO: Support screen rotation when saving a file
       Utils.disableScreenRotation(this);
@@ -675,6 +692,7 @@ public class MainActivity extends PermissionsActivity
 
       ArrayList<Uri> arrayList = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
       showSaveSnackbar(arrayList);
+      hideShareFromRecents();
 
       // disable screen rotation just for convenience purpose
       // TODO: Support screen rotation when saving a file
@@ -684,37 +702,165 @@ public class MainActivity extends PermissionsActivity
 
   /** Initializes the floating action button to act as to save data from an external intent */
   private void showSaveSnackbar(final List<Uri> uris) {
-    Utils.showThemedSnackbar(
-        this,
-        getString(R.string.select_save_location),
-        BaseTransientBottomBar.LENGTH_INDEFINITE,
-        R.string.save,
-        () -> saveExternalIntent(uris));
+    showSaveSnackbar(uris, null);
   }
 
-  private void saveExternalIntent(final List<Uri> uris) {
+  /**
+   * BS Files: a single file or shared text gets an editable file name in place of the "Select
+   * location to save" text
+   */
+  private void showSaveSnackbar(final List<Uri> uris, @Nullable final String name) {
+    final boolean single = uris == null || uris.size() == 1;
+    final String tentative = name != null ? name : single ? tentativeShareName(uris) : null;
+    final EditText nameBox = single ? new EditText(this) : null;
+    Snackbar snackbar =
+        Utils.showThemedSnackbar(
+            this,
+            getString(R.string.select_save_location),
+            BaseTransientBottomBar.LENGTH_INDEFINITE,
+            R.string.save,
+            () ->
+                saveExternalIntent(
+                    uris,
+                    nameBox == null ? null : cleanShareName(nameBox.getText().toString(), tentative)));
+    // same color as the file list's names
+    snackbar.setActionTextColor(getAppTheme().equals(AppTheme.LIGHT) ? Color.BLACK : Color.WHITE);
+    if (nameBox == null) return;
+
+    TextView message = snackbar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
+    ViewGroup row = (ViewGroup) message.getParent();
+    int textColor = message.getCurrentTextColor();
+    message.setText("");
+    message.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0f));
+
+    nameBox.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+    nameBox.setSingleLine(true);
+    nameBox.setImeOptions(EditorInfo.IME_ACTION_DONE);
+    nameBox.setText(tentative);
+    nameBox.setHint(R.string.shared_file_name);
+    nameBox.setTextColor(textColor);
+    nameBox.setHintTextColor((textColor & 0x00ffffff) | 0x80000000);
+    nameBox.setBackgroundTintList(ColorStateList.valueOf(textColor));
+    nameBox.setOnEditorActionListener(
+        (v, actionId, event) -> {
+          InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+          if (imm != null) imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
+          v.clearFocus();
+          return true;
+        });
+    LinearLayout.LayoutParams params =
+        new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+    params.gravity = Gravity.CENTER_VERTICAL;
+    params.setMarginStart(message.getPaddingStart());
+    row.addView(nameBox, 0, params);
+  }
+
+  /** BS Files: shared file's own name, or a timestamp with an extension that fits shared text */
+  private String tentativeShareName(@Nullable final List<Uri> uris) {
+    String timestamp = Long.toString(System.currentTimeMillis());
+    if (uris == null) {
+      String text = sharedText();
+      return timestamp
+          + "."
+          + (text == null ? SharedTextType.TXT : SharedTextType.extensionFor(text, intent.getType()));
+    }
+    Uri uri = uris.get(0);
+    String name = null;
+    try {
+      DocumentFile documentFile = DocumentFile.fromSingleUri(this, uri);
+      if (documentFile != null) name = documentFile.getName();
+    } catch (Exception e) {
+      LOG.warn("Couldn't read shared file name", e);
+    }
+    if (name == null) name = uri.getLastPathSegment();
+    if (name != null && name.contains("/")) name = name.substring(name.lastIndexOf('/') + 1);
+    return Utils.isNullOrEmpty(name) ? timestamp : name;
+  }
+
+  private static String cleanShareName(String typed, String fallback) {
+    String name = typed.trim().replace('/', '_');
+    return name.isEmpty() ? fallback : name;
+  }
+
+  @Nullable
+  private String sharedText() {
+    CharSequence text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
+    return text == null ? null : text.toString();
+  }
+
+  private static boolean isShareIntent(@Nullable Intent i) {
+    return i != null
+        && (Intent.ACTION_SEND.equals(i.getAction())
+            || Intent.ACTION_SEND_MULTIPLE.equals(i.getAction()));
+  }
+
+  private boolean hidesSharesFromRecents() {
+    return createdForShare && getBoolean(PREFERENCE_HIDE_SHARES_FROM_RECENTS);
+  }
+
+  /** BS Files: keep a share's save screen out of recent apps */
+  private void hideShareFromRecents() {
+    if (hidesSharesFromRecents()) setExcludedFromRecents(true);
+  }
+
+  private void setExcludedFromRecents(boolean exclude) {
+    ActivityManager activityManager = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+    if (activityManager == null) return;
+    for (ActivityManager.AppTask task : activityManager.getAppTasks()) {
+      try {
+        ActivityManager.RecentTaskInfo info = task.getTaskInfo();
+        int id = SDK_INT >= Build.VERSION_CODES.Q ? info.taskId : info.persistentId;
+        if (id == getTaskId()) task.setExcludeFromRecents(exclude);
+      } catch (IllegalArgumentException e) {
+        // task already gone
+      }
+    }
+  }
+
+  /** BS Files: after saving a share, also drop its recent apps entry when the setting is on */
+  private void finishShare() {
+    if (hidesSharesFromRecents()) finishAndRemoveTask();
+    else finish();
+  }
+
+  private void saveExternalIntent(final List<Uri> uris, @Nullable final String name) {
     executeWithMainFragment(
         mainFragment -> {
+          if (name != null && new File(mainFragment.getCurrentPath(), name).exists()) {
+            Toast.makeText(MainActivity.this, R.string.fileexist, Toast.LENGTH_SHORT).show();
+            showSaveSnackbar(uris, name);
+            return null;
+          }
           if (uris != null && uris.size() > 0) {
             if (SDK_INT >= LOLLIPOP) {
               File folder = new File(mainFragment.getCurrentPath());
               int result = mainActivityHelper.checkFolder(folder, MainActivity.this);
               if (result == WRITABLE_OR_ON_SDCARD) {
                 FileUtil.writeUriToStorage(
-                    MainActivity.this, uris, getContentResolver(), mainFragment.getCurrentPath());
-                finish();
+                    MainActivity.this,
+                    uris,
+                    getContentResolver(),
+                    mainFragment.getCurrentPath(),
+                    name);
               } else {
                 // Trigger SAF intent, keep uri until finish
                 operation = SAVE_FILE;
                 urisToBeSaved = uris;
+                nameToBeSaved = name;
                 mainActivityHelper.checkFolder(folder, MainActivity.this);
+                // finishes once the folder access result comes back
+                return null;
               }
             } else {
               FileUtil.writeUriToStorage(
-                  MainActivity.this, uris, getContentResolver(), mainFragment.getCurrentPath());
+                  MainActivity.this,
+                  uris,
+                  getContentResolver(),
+                  mainFragment.getCurrentPath(),
+                  name);
             }
           } else {
-            saveExternalIntentExtras();
+            saveExternalIntentExtras(name);
           }
           Toast.makeText(
                   MainActivity.this,
@@ -723,27 +869,33 @@ public class MainActivity extends PermissionsActivity
                       + mainFragment.getCurrentPath(),
                   Toast.LENGTH_LONG)
               .show();
-          finish();
+          finishShare();
           return null;
         });
   }
 
-  private void saveExternalIntentExtras() {
+  private void saveExternalIntentExtras(@Nullable final String name) {
     executeWithMainFragment(
         mainFragment -> {
-          Bundle extras = intent.getExtras();
+          String subject = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+          String text = sharedText();
+          String fileName = name != null ? name : tentativeShareName(null);
           StringBuilder data = new StringBuilder();
-          if (!Utils.isNullOrEmpty(extras.getString(Intent.EXTRA_SUBJECT))) {
-            data.append(extras.getString(Intent.EXTRA_SUBJECT));
+          boolean plainText =
+              text == null
+                  || SharedTextType.TXT.equals(SharedTextType.extensionFor(text, intent.getType()));
+          // the subject only goes into plain text files, it would break html, json and the like
+          if (plainText && !Utils.isNullOrEmpty(subject)) {
+            data.append(subject);
           }
-          if (!Utils.isNullOrEmpty(extras.getString(Intent.EXTRA_TEXT))) {
-            data.append(AppConstants.NEW_LINE).append(extras.getString(Intent.EXTRA_TEXT));
+          if (!Utils.isNullOrEmpty(text)) {
+            if (data.length() > 0) data.append(AppConstants.NEW_LINE);
+            data.append(text);
           }
-          String fileName = Long.toString(System.currentTimeMillis());
           AppConfig.getInstance()
               .runInBackground(
                   () ->
-                      MakeFileOperation.mktextfile(
+                      MakeFileOperation.mkNamedTextFile(
                           data.toString(), mainFragment.getCurrentPath(), fileName));
           return null;
         });
@@ -1703,9 +1855,14 @@ public class MainActivity extends PermissionsActivity
                 break;
               case SAVE_FILE:
                 FileUtil.writeUriToStorage(
-                    this, urisToBeSaved, getContentResolver(), mainFragment.getCurrentPath());
+                    this,
+                    urisToBeSaved,
+                    getContentResolver(),
+                    mainFragment.getCurrentPath(),
+                    nameToBeSaved);
                 urisToBeSaved = null;
-                finish();
+                nameToBeSaved = null;
+                finishShare();
                 break;
               default:
                 LogHelper.logOnProductionOrCrash("Incorrect value for switch");
@@ -2121,6 +2278,11 @@ public class MainActivity extends PermissionsActivity
   public void onNewIntent(Intent i) {
     super.onNewIntent(i);
     intent = i;
+    if (createdForShare && Intent.ACTION_MAIN.equals(i.getAction())) {
+      // opened from the launcher while a share's save screen was up: show in recents again
+      createdForShare = false;
+      setExcludedFromRecents(false);
+    }
     path = i.getStringExtra("path");
 
     if (openUsbDriveIfAttached(i)) return;

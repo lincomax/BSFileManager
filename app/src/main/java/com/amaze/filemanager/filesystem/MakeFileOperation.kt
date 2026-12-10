@@ -115,12 +115,21 @@ object MakeFileOperation {
         data: String?,
         path: String?,
         fileName: String,
+    ): Boolean =
+        mkNamedTextFile(
+            data,
+            path,
+            "$fileName${AppConstants.NEW_FILE_DELIMITER}${AppConstants.NEW_FILE_EXTENSION_TXT}",
+        )
+
+    /** Make text file with [fullName] used as is, extension included */
+    @JvmStatic
+    fun mkNamedTextFile(
+        data: String?,
+        path: String?,
+        fullName: String,
     ): Boolean {
-        val f =
-            File(
-                path,
-                "$fileName${AppConstants.NEW_FILE_DELIMITER}${AppConstants.NEW_FILE_EXTENSION_TXT}",
-            )
+        val f = File(path, fullName)
         var out: FileOutputStream? = null
         var outputWriter: OutputStreamWriter? = null
         return try {

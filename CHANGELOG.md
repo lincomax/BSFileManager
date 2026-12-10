@@ -2,6 +2,19 @@
 
 All releases are betas based on Amaze File Manager 3.11.5. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
 
+## v3.11.5.10
+
+- Saving something shared to BS: the save bar now shows the file name in an editable box instead of "Select location to save", and its Save button is the same color as the file list's text. If the folder already has a file with that name, BS says so and keeps the bar up so you can change it. Sharing several files at once still shows "Select location to save"
+- Shared text gets a fitting extension instead of always .txt: .html when it starts with <!DOCTYPE html> or <html>, and .json, .xml, .svg, .vcf, .ics, .m3u, .vtt, .srt, .asc, .sh, .py or .js when the text clearly is one of those. Text that another app shares as a specific type (like text/html) now saves too, with that type's extension
+- Shared text files no longer start with an empty line when there's no subject, and the subject is only added to .txt files
+- Settings > Behavior: new "Hide shares from recents" option, on by default. When another app shares to BS, the save screen stays out of recent apps and closes fully after saving. It doesn't apply when BS was already open
+
+## v3.11.5.9 (2026-12-10)
+
+- Plugging in a USB drive now offers to open it in BS Files. It opens the drive straight away: the first time, Android's folder picker opens right at the drive (tap "Use this folder" and "Allow"), and after that the same drive opens with no picker. Tapping the drive in the side menu works the same way
+- The side menu shows a USB drive as "USB" instead of "OTG", and as the drive's own name (like "SanDisk 3.2Gen1") once it's open
+- BS Black: the path bar no longer turns gray after ejecting a USB drive
+
 ## v3.11.5.8 (2026-12-08)
 
 - Files shared to BS as plain text (like MacroDroid .macro files) now save as the actual file with its name and contents, instead of an empty timestamped .txt

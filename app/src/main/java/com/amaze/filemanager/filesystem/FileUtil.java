@@ -108,6 +108,19 @@ public abstract class FileUtil {
       @NonNull final List<Uri> uris,
       @NonNull final ContentResolver contentResolver,
       @NonNull final String currentPath) {
+    writeUriToStorage(mainActivity, uris, contentResolver, currentPath, null);
+  }
+
+  /**
+   * Writes uri stream from external application to the specified path. A non-null {@code
+   * fileNameOverride} replaces the name of a single shared file.
+   */
+  public static final void writeUriToStorage(
+      @NonNull final MainActivity mainActivity,
+      @NonNull final List<Uri> uris,
+      @NonNull final ContentResolver contentResolver,
+      @NonNull final String currentPath,
+      @Nullable final String fileNameOverride) {
 
     MaybeOnSubscribe<List<String>> writeUri =
         (MaybeOnSubscribe<List<String>>)
@@ -138,6 +151,7 @@ public abstract class FileUtil {
                     if (filename.contains("/"))
                       filename = filename.substring(filename.lastIndexOf('/') + 1);
                   }
+                  if (fileNameOverride != null && uris.size() == 1) filename = fileNameOverride;
 
                   String finalFilePath = currentPath + "/" + filename;
                   DataUtils dataUtils = DataUtils.getInstance();
