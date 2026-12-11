@@ -25,13 +25,13 @@ import android.util.TypedValue
 import android.widget.TextView
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_FILE_LIST_TEXT_SIZE
 
-/** File list text size, set in Settings > Appearance. The info line is 3sp smaller than the name. */
+/** File list text size, set in Settings > Appearance. The info line is 4sp smaller than the name. */
 object FileListTextSize {
-    const val DEFAULT = 15
+    const val DEFAULT = 17
 
     /** Name sizes in sp, in the order of R.array.file_list_text_sizes */
     @JvmField
-    val SIZES = intArrayOf(13, 14, 15, 16, 17, 19)
+    val SIZES = intArrayOf(13, 15, 17, 19, 21)
 
     @JvmStatic
     fun get(prefs: SharedPreferences): Int =
@@ -44,7 +44,7 @@ object FileListTextSize {
         vararg info: TextView,
     ) {
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, nameSp.toFloat())
-        val infoSp = maxOf(10, nameSp - 3).toFloat()
+        val infoSp = maxOf(10, nameSp - 4).toFloat()
         for (view in info) view.setTextSize(TypedValue.COMPLEX_UNIT_SP, infoSp)
     }
 }
