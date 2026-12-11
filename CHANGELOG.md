@@ -2,6 +2,15 @@
 
 All releases are betas based on Amaze File Manager 3.11.5. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
 
+## v3.11.5.11 (2026-12-11)
+
+- File list: rows are more compact, with icons and names further left, less space between the name and the line under it, and the ⋮ buttons lined up with the one in the top bar. The top bar is slightly shorter, and the path bar is shorter and no longer shows the folder and file count
+- The line under each name now shows the item count for folders (like "3 items") or the size for files on the left, the permissions (if turned on) in a column that lines up on every row, and the date on the right. Folders that can't be counted, like network folders, show "Folder". Archive contents use the same layout
+- Dates are shown as numbers with the full year (like 12/25/2026 | 8:11 PM), in the phone's date order
+- Settings > Appearance: new "File list text size" option, from Extra small to Extra large. Default keeps the usual size
+- Compress: keyboard autocorrect now works in the archive name box
+- Tapping Android's "USB drive" notification now lists BS Files as a way to open the drive
+
 ## v3.11.5.10 (2026-12-10)
 
 - Saving something shared to BS: the save bar now shows the file name in an editable box instead of "Select location to save", and its Save button is the same color as the file list's text. If the folder already has a file with that name, BS says so and keeps the bar up so you can change it. Sharing several files at once still shows "Select location to save"

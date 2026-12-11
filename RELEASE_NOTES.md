@@ -1,7 +1,8 @@
 BS Files beta, based on Amaze File Manager 3.11.5.
 
-- Saving something shared to BS: the save bar now shows the file name in an editable box instead of "Select location to save", and its Save button is the same color as the file list's text. If the folder already has a file with that name, BS says so and keeps the bar up so you can change it. Sharing several files at once still shows "Select location to save"
-- Shared text gets a fitting extension instead of always .txt: .html when it starts with <!DOCTYPE html> or <html>, and .json, .xml, .svg, .vcf, .ics, .m3u, .vtt, .srt, .asc, .sh, .py or .js when the text clearly is one of those. Text that another app shares as a specific type (like text/html) now saves too, with that type's extension
-- Shared text files no longer start with an empty line when there's no subject, and the subject is only added to .txt files
-- Settings > Behavior: new "Hide shares from recents" option, on by default. When another app shares to BS, the save screen stays out of recent apps and closes fully after saving. It doesn't apply when BS was already open
+- File list: rows are more compact, with icons and names further left, less space between the name and the line under it, and the ⋮ buttons lined up with the one in the top bar. The top bar is slightly shorter, and the path bar is shorter and no longer shows the folder and file count
+- The line under each name now shows the item count for folders (like "3 items") or the size for files on the left, the permissions (if turned on) in a column that lines up on every row, and the date on the right. Folders that can't be counted, like network folders, show "Folder". Archive contents use the same layout
+- Dates are shown as numbers with the full year (like 12/25/2026 | 8:11 PM), in the phone's date order
+- Settings > Appearance: new "File list text size" option, from Extra small to Extra large. Default keeps the usual size
+- Compress: keyboard autocorrect now works in the archive name box
 - Tapping Android's "USB drive" notification now lists BS Files as a way to open the drive
