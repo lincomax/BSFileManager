@@ -1205,7 +1205,10 @@ public class GeneralDialogCreation {
     sevenZipOptions.setVisibility(sevenZip[0] ? View.VISIBLE : View.GONE);
     etFilename.setHint(R.string.enterzipname);
     etFilename.setText(sevenZip[0] ? ".7z" : ".zip"); // TODO: Put the file/folder name here
-    etFilename.setInputType(InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+    etFilename.setInputType(
+        InputType.TYPE_CLASS_TEXT
+            | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            | InputType.TYPE_TEXT_FLAG_AUTO_CORRECT);
     etFilename.setSingleLine();
 
     formatGroup.setOnCheckedChangeListener(

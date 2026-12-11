@@ -13,9 +13,9 @@
         xmlns:app="http://schemas.android.com/apk/res-auto"
         xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@+id/action_bar"
-        android:layout_height="?attr/actionBarSize"
+        android:layout_height="@dimen/bs_toolbar_height"
         android:layout_width="match_parent"
-        android:minHeight="?attr/actionBarSize"
+        android:minHeight="@dimen/bs_toolbar_height"
         android:theme="?attr/toolbar_theme"
         app:popupTheme="?attr/popup"
         app:contentInsetLeft="72dp"
@@ -28,7 +28,7 @@
 
     <FrameLayout
         android:id="@+id/buttonbarframe"
-        android:layout_height="72dp"
+        android:layout_height="@dimen/bs_path_bar_height"
         android:layout_width="match_parent"
         android:layout_below="@id/action_bar"
         >
@@ -36,6 +36,7 @@
         <HorizontalScrollView
             android:scrollbars="none"
             android:id="@+id/scroll"
+            android:layout_gravity="center_vertical"
             android:paddingRight="16dp"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content">
@@ -66,7 +67,6 @@
                 android:layout_height="wrap_content"
                 android:clickable="false"
                 android:paddingLeft="16dp"
-                android:paddingTop="5dp"
                 android:focusable="true"
                 >
 
@@ -105,6 +105,7 @@
                 android:textColor="@android:color/white"
                 android:layout_height="wrap_content"
                 android:layout_gravity="start"
+                android:visibility="gone"
                 android:id="@+id/pathname" />
 
         </LinearLayout>

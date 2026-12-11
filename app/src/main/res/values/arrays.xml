@@ -79,4 +79,13 @@
         <item>@string/protocol_ftps</item>
     </string-array>
 
+    <!-- file list text size; order matches FileListTextSize.SIZES -->
+    <string-array name="file_list_text_sizes" translatable="false">
+        <item>Extra small</item>
+        <item>Small</item>
+        <item>Default</item>
+        <item>Medium</item>
+        <item>Large</item>
+        <item>Extra large</item>
+    </string-array>
 </resources>

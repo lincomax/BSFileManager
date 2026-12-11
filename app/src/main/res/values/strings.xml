@@ -866,6 +866,7 @@ You only need to do this once, until the next time you select a new location for
     <string name="hide_shares_from_recents">Hide shares from recents</string>
     <string name="hide_shares_from_recents_summary">When another app shares to BS, the save screen stays out of recent apps and closes fully after saving. Doesn\'t apply if BS was already open</string>
     <string name="shared_file_name">File name</string>
+    <string name="file_list_text_size">File list text size</string>
     <string name="disable_player_intent_filters_summary">Disables Amaze inbuilt media players from file chooser</string>
     <string name="no_app_found_intent">No app found to handle this intent. Do you have DocumentsUI installed?</string>
     <string name="cloud_connection_credentials_cleared">Cloud Connection credentials cleared</string>

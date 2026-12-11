@@ -31,6 +31,7 @@ import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstan
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants.PREFERENCE_GRID_COLUMNS_DEFAULT
 import com.amaze.filemanager.ui.theme.AppThemePreference
 import com.amaze.filemanager.ui.theme.BsBlackTheme
+import com.amaze.filemanager.ui.theme.FileListTextSize
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import java.io.IOException
@@ -185,6 +186,31 @@ class AppearancePrefsFragment : BasePrefsFragment() {
                 true
             }
 
+        findPreference<Preference>(PreferencesConstants.PREFERENCE_FILE_LIST_TEXT_SIZE)?.let { pref ->
+            updateTextSizeSummary(pref)
+            pref.onPreferenceClickListener =
+                Preference.OnPreferenceClickListener {
+                    val current = FileListTextSize.SIZES.indexOf(FileListTextSize.get(activity.prefs))
+                    MaterialDialog.Builder(activity)
+                        .theme(activity.utilsProvider.appTheme.getMaterialDialogTheme())
+                        .title(R.string.file_list_text_size)
+                        .items(R.array.file_list_text_sizes)
+                        .itemsCallbackSingleChoice(current) { dialog, _, which, _ ->
+                            activity.prefs.edit()
+                                .putString(
+                                    PreferencesConstants.PREFERENCE_FILE_LIST_TEXT_SIZE,
+                                    FileListTextSize.SIZES[which].toString(),
+                                ).apply()
+                            dialog.dismiss()
+                            updateTextSizeSummary(pref)
+                            true
+                        }
+                        .build()
+                        .show()
+                    true
+                }
+        }
+
         gridColumnPref = findPreference(PREFERENCE_GRID_COLUMNS)
         updateGridColumnSummary()
         gridColumnPref?.onPreferenceClickListener = onClickGridColumn
@@ -216,6 +242,11 @@ class AppearancePrefsFragment : BasePrefsFragment() {
             if (saved) R.string.extract_legacy_icon_saved else R.string.extract_legacy_icon_failed,
             Toast.LENGTH_SHORT,
         ).show()
+    }
+
+    private fun updateTextSizeSummary(pref: Preference) {
+        val index = FileListTextSize.SIZES.indexOf(FileListTextSize.get(activity.prefs))
+        pref.summary = resources.getStringArray(R.array.file_list_text_sizes).getOrNull(index)
     }
 
     private fun updateGridColumnSummary() {

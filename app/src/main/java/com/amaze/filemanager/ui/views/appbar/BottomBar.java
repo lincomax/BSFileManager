@@ -346,6 +346,9 @@ public class BottomBar implements View.OnTouchListener {
       button = new AppCompatButton(mainActivity);
       button.setTextColor(Utils.getColor(mainActivity, android.R.color.white));
       button.setTextSize(13);
+      // fit the shorter path bar
+      button.setMinHeight(0);
+      button.setMinimumHeight(0);
       button.setLayoutParams(buttonParams);
       button.setBackgroundResource(0);
       folderButtons.add(button);

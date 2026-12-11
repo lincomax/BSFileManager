@@ -21,6 +21,9 @@
         app:summary="@string/intellihide_toolbar_summary"
         app:title="@string/intellihide_toolbar_title" />
     <Preference
+        app:key="fileListTextSize"
+        app:title="@string/file_list_text_size" />
+    <Preference
         app:key="columnsGrid"
         app:title="@string/gridcolumnno" />
     <com.amaze.filemanager.ui.views.preference.CheckBox

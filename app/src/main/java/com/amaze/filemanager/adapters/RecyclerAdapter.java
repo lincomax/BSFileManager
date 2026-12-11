@@ -79,6 +79,7 @@ import com.amaze.filemanager.ui.icons.MimeTypes;
 import com.amaze.filemanager.ui.provider.UtilitiesProvider;
 import com.amaze.filemanager.ui.selection.SelectionPopupMenu;
 import com.amaze.filemanager.ui.theme.AppTheme;
+import com.amaze.filemanager.ui.theme.FileListTextSize;
 import com.amaze.filemanager.ui.views.CircleGradientDrawable;
 import com.amaze.filemanager.utils.AnimUtils;
 import com.amaze.filemanager.utils.GlideConstants;
@@ -146,6 +147,7 @@ public class RecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
   @NonNull private final UtilitiesProvider utilsProvider;
   @NonNull private final MainFragment mainFragment;
   @NonNull private final SharedPreferences sharedPrefs;
+  private final int textSize;
   private RecyclerViewPreloader<IconDataParcelable> preloader;
   private RecyclerPreloadSizeProvider sizeProvider;
   private RecyclerPreloadModelProvider modelProvider;
@@ -198,6 +200,7 @@ public class RecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             PreferencesConstants.PREFERENCE_DRAG_AND_DROP_PREFERENCE,
             PreferencesConstants.PREFERENCE_DRAG_DEFAULT);
     this.isGrid = isGrid;
+    this.textSize = FileListTextSize.get(sharedPrefs);
 
     mInflater = (LayoutInflater) context.getSystemService(Activity.LAYOUT_INFLATER_SERVICE);
     accentColor = mainFragment.getMainActivity().getAccent();
@@ -728,7 +731,7 @@ public class RecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
       case TYPE_BACK:
         if (mainFragment.getMainFragmentViewModel() != null
             && mainFragment.getMainFragmentViewModel().isList()) {
-          view = mInflater.inflate(R.layout.rowlayout, parent, false);
+          view = mInflater.inflate(R.layout.rowlayout_file, parent, false);
           sizeProvider.addView(VIEW_GENERIC, view.findViewById(R.id.generic_icon));
           sizeProvider.addView(VIEW_PICTURE, view.findViewById(R.id.picture_icon));
           sizeProvider.addView(VIEW_APK, view.findViewById(R.id.apk_icon));
@@ -1001,17 +1004,19 @@ public class RecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         }
       }
     }
-    if (getBoolean(PREFERENCE_SHOW_PERMISSIONS)) {
-      holder.perm.setText(rowItem.permissions);
-    }
+    FileListTextSize.apply(textSize, holder.txtTitle, holder.txtDesc, holder.perm, holder.date);
+    holder.perm.setText(getBoolean(PREFERENCE_SHOW_PERMISSIONS) ? rowItem.permissions : "");
     if (getBoolean(PREFERENCE_SHOW_LAST_MODIFIED)) {
       holder.date.setText(rowItem.dateModification);
     } else {
       holder.date.setVisibility(View.GONE);
     }
+    holder.txtDesc.setText("");
     if (isBackButton) {
-      holder.date.setText(rowItem.size);
-      holder.txtDesc.setText("");
+      // "Go back" goes on the left, where sizes and item counts are
+      holder.txtDesc.setText(rowItem.size);
+      holder.date.setText("");
+      holder.perm.setText("");
     } else if (getBoolean(PREFERENCE_SHOW_FILE_SIZE)) {
       holder.txtDesc.setText(rowItem.size);
     }

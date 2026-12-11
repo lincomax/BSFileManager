@@ -35,6 +35,7 @@ import com.amaze.filemanager.ui.fragments.CompressedExplorerFragment;
 import com.amaze.filemanager.ui.fragments.preferencefragments.PreferencesConstants;
 import com.amaze.filemanager.ui.provider.UtilitiesProvider;
 import com.amaze.filemanager.ui.theme.AppTheme;
+import com.amaze.filemanager.ui.theme.FileListTextSize;
 import com.amaze.filemanager.ui.views.CircleGradientDrawable;
 import com.amaze.filemanager.utils.AnimUtils;
 import com.amaze.filemanager.utils.Utils;
@@ -198,11 +199,11 @@ public class CompressedExplorerAdapter extends RecyclerView.Adapter<CompressedIt
   @Override
   public CompressedItemViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
     if (viewType == TYPE_HEADER) {
-      View v = mInflater.inflate(R.layout.rowlayout, parent, false);
+      View v = mInflater.inflate(R.layout.rowlayout_file, parent, false);
       v.findViewById(R.id.picture_icon).setVisibility(View.INVISIBLE);
       return new CompressedItemViewHolder(v);
     } else if (viewType == TYPE_ITEM) {
-      View v = mInflater.inflate(R.layout.rowlayout, parent, false);
+      View v = mInflater.inflate(R.layout.rowlayout_file, parent, false);
       CompressedItemViewHolder vh = new CompressedItemViewHolder(v);
       AppCompatImageButton about = v.findViewById(R.id.properties);
       about.setVisibility(View.INVISIBLE);
@@ -222,6 +223,9 @@ public class CompressedExplorerAdapter extends RecyclerView.Adapter<CompressedIt
         sharedPrefs.getBoolean(PreferencesConstants.PREFERENCE_ENABLE_MARQUEE_FILENAME, true);
     holder.txtTitle.setEllipsize(
         enableMarquee ? TextUtils.TruncateAt.MARQUEE : TextUtils.TruncateAt.MIDDLE);
+
+    int textSize = FileListTextSize.get(sharedPrefs);
+    FileListTextSize.apply(textSize, holder.txtTitle, holder.txtDesc, holder.perm, holder.date);
 
     final CompressedObjectParcelable rowItem = items.get(position);
     GradientDrawable gradientDrawable = (GradientDrawable) holder.genericIcon.getBackground();
@@ -245,10 +249,11 @@ public class CompressedExplorerAdapter extends RecyclerView.Adapter<CompressedIt
           .into(holder.genericIcon);
       gradientDrawable.setColor(Utils.getColor(context, R.color.goback_item));
       holder.txtTitle.setText("..");
-      holder.txtDesc.setText("");
-      holder.date.setText(R.string.goback);
+      holder.txtDesc.setText(R.string.goback);
+      holder.date.setText("");
     } else {
       Glide.with(compressedExplorerFragment).load(rowItem.iconData.image).into(holder.genericIcon);
+      holder.txtDesc.setText("");
 
       if (compressedExplorerFragment.showLastModified)
         holder.date.setText(Utils.getDate(context, rowItem.date));

@@ -82,6 +82,7 @@ object PreferencesConstants {
     const val PREFERENCE_DISABLE_PLAYER_INTENT_FILTERS = "disable_player_intent_filters"
     const val PREFERENCE_DISABLE_TEXT_EDITOR_INTENT_FILTER = "disable_text_editor_intent_filter"
     const val PREFERENCE_HIDE_SHARES_FROM_RECENTS = "hide_shares_from_recents"
+    const val PREFERENCE_FILE_LIST_TEXT_SIZE = "fileListTextSize"
     const val PREFERENCE_TRASH_BIN_RETENTION_NUM_OF_FILES = "retention_num_of_files"
     const val PREFERENCE_TRASH_BIN_RETENTION_DAYS = "retention_days"
     const val PREFERENCE_TRASH_BIN_RETENTION_BYTES = "retention_bytes"

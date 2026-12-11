@@ -355,6 +355,8 @@ public class LoadFilesListTask
           LOG.warn("failed to create list parcelables", e);
         }
       }
+    } else if (baseFile.getMode() == OpenMode.FILE) {
+      size = folderItemCount(context, baseFile.getPath());
     }
 
     LayoutElementParcelable layoutElement =
@@ -372,6 +374,17 @@ public class LoadFilesListTask
             showThumbs,
             baseFile.getMode());
     return layoutElement;
+  }
+
+  /** Number of items in a local folder, shown under it in the list; "" if it can't be read */
+  private String folderItemCount(Context context, String path) {
+    String[] names = new File(path).list();
+    if (names == null) return "";
+    int count = 0;
+    for (String name : names) {
+      if (showHiddenFiles || !name.startsWith(".")) count++;
+    }
+    return context.getResources().getQuantityString(R.plurals.folder_item_count, count, count);
   }
 
   private List<LayoutElementParcelable> listImages() {
