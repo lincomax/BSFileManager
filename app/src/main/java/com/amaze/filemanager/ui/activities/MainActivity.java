@@ -610,7 +610,7 @@ public class MainActivity extends PermissionsActivity
   /** Checks for the action to take when Amaze receives an intent from external source */
   private void checkForExternalIntent(Intent intent) {
     final String actionIntent = intent.getAction();
-    if (actionIntent == null) {
+    if (actionIntent == null || isStorageRootIntent(intent)) {
       return;
     }
 
@@ -1907,9 +1907,25 @@ public class MainActivity extends PermissionsActivity
    * @return whether the intent was a USB drive being plugged in
    */
   private boolean openUsbDriveIfAttached(@Nullable Intent i) {
-    if (i == null || !UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(i.getAction())) return false;
-    openUsbDriveWhenReady(20);
-    return true;
+    if (i == null) return false;
+    if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(i.getAction())) {
+      openUsbDriveWhenReady(20);
+      return true;
+    }
+    if (isStorageRootIntent(i)) {
+      // Android's "USB drive" notification; for internal storage just bring BS up
+      String rootId = i.getData().getLastPathSegment();
+      if (!"primary".equals(rootId)) openUsbDriveWhenReady(20);
+      return true;
+    }
+    return false;
+  }
+
+  /** BS Files: a request to open a storage device's root, like from the USB drive notification. */
+  private static boolean isStorageRootIntent(@NonNull Intent i) {
+    return Intent.ACTION_VIEW.equals(i.getAction())
+        && i.getData() != null
+        && "vnd.android.document/root".equals(i.getType());
   }
 
   /** Waits up to 10 s for the drive to mount and the file list to be ready. */
