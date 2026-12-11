@@ -27,8 +27,8 @@
     android:focusable="true"
     android:paddingLeft="@dimen/bs_row_padding_start"
     android:paddingStart="@dimen/bs_row_padding_start"
-    android:paddingRight="@dimen/minimal_material_padding"
-    android:paddingEnd="@dimen/minimal_material_padding"
+    android:paddingRight="@dimen/bs_row_padding_end"
+    android:paddingEnd="@dimen/bs_row_padding_end"
     android:nextFocusRight="@id/properties">
     <RelativeLayout
         android:id="@+id/icon_frame_grid"
@@ -101,8 +101,6 @@
         android:layout_alignParentRight="true"
         android:layout_alignParentEnd="true"
         android:layout_centerVertical="true"
-        android:layout_marginLeft="16dp"
-        android:layout_marginStart="16dp"
         android:padding="8dp"
         android:clickable="true"
         app:srcCompat="@drawable/ic_more_vert_black_48dp"

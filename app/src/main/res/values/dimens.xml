@@ -18,6 +18,8 @@
     <dimen name="bs_path_bar_height">38dp</dimen>
     <dimen name="bs_row_height">56dp</dimen>
     <dimen name="bs_row_padding_start">12dp</dimen>
+    <!-- lines the row menu dots up with the top bar menu dots -->
+    <dimen name="bs_row_padding_end">2dp</dimen>
     <dimen name="bs_icon_parent_width">48dp</dimen>
     <dimen name="bs_row_line_gap">1dp</dimen>
     <dimen name="check_icon_margin_bottom_right">10dp</dimen>
