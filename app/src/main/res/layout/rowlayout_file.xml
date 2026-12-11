@@ -135,7 +135,7 @@
             android:textSize="15sp" />
 
         <!-- size or item count on the left, permissions in the middle, date on the right -->
-        <RelativeLayout
+        <com.amaze.filemanager.ui.views.FileInfoLineLayout
             android:id="@+id/summary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -173,7 +173,7 @@
                 android:textSize="12sp"
                 android:textColor="?android:attr/textColorTertiary"
                 />
-        </RelativeLayout>
+        </com.amaze.filemanager.ui.views.FileInfoLineLayout>
     </RelativeLayout>
     <View
         android:id="@+id/dummy_view"
