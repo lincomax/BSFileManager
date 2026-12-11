@@ -24,6 +24,7 @@ import java.io.File;
 import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
@@ -128,7 +129,10 @@ public class Utils {
   public static String getDate(@NonNull Context c, long f) {
     return String.format(
         DATE_TIME_FORMAT,
-        DateUtils.formatDateTime(c, f, DateUtils.FORMAT_ABBREV_MONTH),
+        // numeric date with the full year, in the phone's date order (e.g. 12/25/2026)
+        android.text.format.DateFormat.format(
+            android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "Mdyyyy"),
+            f),
         DateUtils.formatDateTime(c, f, DateUtils.FORMAT_SHOW_TIME));
   }
 
