@@ -23,11 +23,19 @@ package com.amaze.filemanager.ui.views
 import android.content.Context
 import android.util.AttributeSet
 import android.widget.RelativeLayout
+import android.widget.TextView
 import com.amaze.filemanager.R
+import com.amaze.filemanager.utils.Utils
+import java.util.Calendar
+import kotlin.math.ceil
 
 /**
- * Info line under a file name: size or item count on the left, permissions in the middle and the
- * date on the right. When a long date would run into the permissions, they move left just enough.
+ * Info line under a file name: size or item count on the left, permissions in a fixed column and
+ * the date on the right.
+ *
+ * The permissions column is centered on the screen, the same on every row. If the widest date
+ * wouldn't fit to the right of it (bigger text sizes), the whole column sits further left so it
+ * still lines up from row to row.
  */
 class FileInfoLineLayout
     @JvmOverloads
@@ -35,7 +43,8 @@ class FileInfoLineLayout
         context: Context,
         attrs: AttributeSet? = null,
     ) : RelativeLayout(context, attrs) {
-        private val gap = (8 * resources.displayMetrics.density).toInt()
+        private val gap = (6 * resources.displayMetrics.density).toInt()
+        private val location = IntArray(2)
 
         override fun onLayout(
             changed: Boolean,
@@ -45,13 +54,28 @@ class FileInfoLineLayout
             b: Int,
         ) {
             super.onLayout(changed, l, t, r, b)
-            val perm = findViewById<android.view.View>(R.id.permis) ?: return
-            val date = findViewById<android.view.View>(R.id.date) ?: return
+            val perm = findViewById<TextView>(R.id.permis) ?: return
+            val date = findViewById<TextView>(R.id.date) ?: return
             if (perm.visibility != VISIBLE || perm.width == 0) return
-            if (date.visibility != VISIBLE || date.width == 0) return
-            val overlap = perm.right + gap - date.left
-            if (overlap > 0) {
-                perm.layout(perm.left - overlap, perm.top, perm.right - overlap, perm.bottom)
+
+            getLocationInWindow(location)
+            var center = rootView.width / 2 - location[0]
+            if (date.visibility != GONE) {
+                val widestDate = ceil(date.paint.measureText(sampleDate(context))).toInt()
+                center = minOf(center, width - widestDate - gap - perm.width / 2)
             }
+            val left = center - perm.width / 2
+            perm.layout(left, perm.top, left + perm.width, perm.bottom)
+        }
+
+        private companion object {
+            private var sample: String? = null
+
+            /** A date as wide as dates get (two-digit month and day, two-digit hour) */
+            fun sampleDate(context: Context): String =
+                sample ?: Calendar.getInstance().run {
+                    set(2026, Calendar.DECEMBER, 28, 22, 28)
+                    Utils.getDate(context, timeInMillis)
+                }.also { sample = it }
         }
     }
