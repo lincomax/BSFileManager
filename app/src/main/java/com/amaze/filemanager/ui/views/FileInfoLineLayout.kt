@@ -33,7 +33,7 @@ import kotlin.math.ceil
  * Info line under a file name: size or item count on the left, permissions in a fixed column and
  * the date on the right.
  *
- * The permissions column is centered on the screen, the same on every row. If the widest date
+ * The permissions column sits a little left of the screen's center, the same on every row. If the widest date
  * wouldn't fit to the right of it (bigger text sizes), the whole column sits further left so it
  * still lines up from row to row.
  */
@@ -59,7 +59,7 @@ class FileInfoLineLayout
             if (perm.visibility != VISIBLE || perm.width == 0) return
 
             getLocationInWindow(location)
-            var center = rootView.width / 2 - location[0]
+            var center = (rootView.width * COLUMN_POSITION).toInt() - location[0]
             if (date.visibility != GONE) {
                 val widestDate = ceil(date.paint.measureText(sampleDate(context))).toInt()
                 center = minOf(center, width - widestDate - gap - perm.width / 2)
@@ -69,6 +69,9 @@ class FileInfoLineLayout
         }
 
         private companion object {
+            /** Where the permissions column is centered, as a fraction of the screen width */
+            const val COLUMN_POSITION = 0.42f
+
             private var sample: String? = null
 
             /** A date as wide as dates get (two-digit month and day, two-digit hour) */
