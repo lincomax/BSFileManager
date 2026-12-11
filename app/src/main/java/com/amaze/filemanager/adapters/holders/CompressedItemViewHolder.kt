@@ -47,6 +47,7 @@ class CompressedItemViewHolder(view: View) : RecyclerView.ViewHolder(view) {
     @JvmField
     val date: AppCompatTextView = view.findViewById(R.id.date)
 
+    @JvmField
     val perm: AppCompatTextView = view.findViewById(R.id.permis)
 
     @JvmField
