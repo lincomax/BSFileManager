@@ -357,6 +357,9 @@ public class LoadFilesListTask
       }
     } else if (baseFile.getMode() == OpenMode.FILE) {
       size = folderItemCount(context, baseFile.getPath());
+    } else {
+      // network and other non-local folders: no item count
+      size = context.getString(R.string.folder);
     }
 
     LayoutElementParcelable layoutElement =
@@ -376,10 +379,10 @@ public class LoadFilesListTask
     return layoutElement;
   }
 
-  /** Number of items in a local folder, shown under it in the list; "" if it can't be read */
+  /** Number of items in a local folder, shown under it in the list; "Folder" if it can't be read */
   private String folderItemCount(Context context, String path) {
     String[] names = new File(path).list();
-    if (names == null) return "";
+    if (names == null) return context.getString(R.string.folder);
     int count = 0;
     for (String name : names) {
       if (showHiddenFiles || !name.startsWith(".")) count++;
@@ -667,7 +670,7 @@ public class LoadFilesListTask
                   dir.getAbsolutePath(),
                   "",
                   "",
-                  Long.toString(dir.length()),
+                  ctx.getString(R.string.folder),
                   dir.length(),
                   false,
                   Long.toString(dir.lastModified()),
