@@ -30,10 +30,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.afollestad.materialdialogs.MaterialDialog
 import com.amaze.filemanager.R
 import com.amaze.filemanager.adapters.holders.HiddenViewHolder
-import com.amaze.filemanager.asynchronous.asynctasks.DeleteTask
 import com.amaze.filemanager.fileoperations.filesystem.OpenMode
 import com.amaze.filemanager.filesystem.HybridFile
-import com.amaze.filemanager.filesystem.HybridFileParcelable
 import com.amaze.filemanager.filesystem.files.FileUtils
 import com.amaze.filemanager.ui.activities.MainActivity
 import com.amaze.filemanager.ui.fragments.MainFragment
@@ -81,19 +79,6 @@ class HiddenAdapter(
         }
         holder.deleteButton.setOnClickListener {
             // if the user taps on the delete button, un-hide the file.
-            // TODO: the "hide files" feature just hide files from view in Amaze and not create
-            // .nomedia
-            if (!file.isSmb && file.isDirectory(context)) {
-                val nomediaFile =
-                    HybridFileParcelable(
-                        hiddenFiles[position].path + "/" + FileUtils.NOMEDIA_FILE,
-                    )
-                nomediaFile.mode = OpenMode.FILE
-                val filesToDelete = ArrayList<HybridFileParcelable>()
-                filesToDelete.add(nomediaFile)
-                val task = DeleteTask(context, false)
-                task.execute(filesToDelete)
-            }
             DataUtils.getInstance().removeHiddenFile(hiddenFiles[position].path)
             hiddenFiles.remove(hiddenFiles[position])
             notifyItemRemoved(position)

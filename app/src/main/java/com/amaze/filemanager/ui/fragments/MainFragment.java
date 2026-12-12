@@ -62,7 +62,6 @@ import com.amaze.filemanager.filesystem.SafRootHolder;
 import com.amaze.filemanager.filesystem.files.CryptUtil;
 import com.amaze.filemanager.filesystem.files.EncryptDecryptUtils;
 import com.amaze.filemanager.filesystem.files.FileUtils;
-import com.amaze.filemanager.filesystem.files.MediaConnectionUtils;
 import com.amaze.filemanager.ui.ExtensionsKt;
 import com.amaze.filemanager.ui.activities.MainActivity;
 import com.amaze.filemanager.ui.activities.MainActivityViewModel;
@@ -1369,24 +1368,6 @@ public class MainFragment extends Fragment
 
   public void hide(String path) {
     DataUtils.getInstance().addHiddenFile(path);
-    File file = new File(path);
-    if (file.isDirectory()) {
-      File f1 = new File(path + "/" + ".nomedia");
-      if (!f1.exists()) {
-        try {
-          requireMainActivity()
-              .mainActivityHelper
-              .mkFile(
-                  new HybridFile(OpenMode.FILE, path),
-                  new HybridFile(OpenMode.FILE, f1.getPath()),
-                  this);
-        } catch (Exception e) {
-          LOG.warn("failure when hiding file", e);
-        }
-      }
-      MediaConnectionUtils.scanFile(
-          requireMainActivity(), new HybridFile[] {new HybridFile(OpenMode.FILE, path)});
-    }
   }
 
   public void addShortcut(LayoutElementParcelable path) {
