@@ -71,7 +71,8 @@ public abstract class CompressedHelper {
   public static final String fileExtensionZip = "zip",
       fileExtensionJar = "jar",
       fileExtensionApk = "apk",
-      fileExtensionApks = "apks";
+      fileExtensionApks = "apks",
+      fileExtensionApkm = "apkm";
   public static final String fileExtensionTar = "tar";
   public static final String fileExtensionGzipTarLong = "tar.gz", fileExtensionGzipTarShort = "tgz";
   public static final String fileExtensionBzip2TarLong = "tar.bz2",
@@ -251,7 +252,8 @@ public abstract class CompressedHelper {
     return type.endsWith(fileExtensionZip)
         || type.endsWith(fileExtensionJar)
         || type.endsWith(fileExtensionApk)
-        || type.endsWith(fileExtensionApks);
+        || type.endsWith(fileExtensionApks)
+        || type.endsWith(fileExtensionApkm);
   }
 
   private static boolean isTar(String type) {

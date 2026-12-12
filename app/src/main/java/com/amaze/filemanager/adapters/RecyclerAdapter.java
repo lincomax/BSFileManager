@@ -22,6 +22,7 @@ package com.amaze.filemanager.adapters;
 
 import static com.amaze.filemanager.filesystem.compressed.CompressedHelper.fileExtension7zip;
 import static com.amaze.filemanager.filesystem.compressed.CompressedHelper.fileExtensionApk;
+import static com.amaze.filemanager.filesystem.compressed.CompressedHelper.fileExtensionApkm;
 import static com.amaze.filemanager.filesystem.compressed.CompressedHelper.fileExtensionApks;
 import static com.amaze.filemanager.filesystem.compressed.CompressedHelper.fileExtensionBzip2;
 import static com.amaze.filemanager.filesystem.compressed.CompressedHelper.fileExtensionBzip2TarLong;
@@ -1454,6 +1455,7 @@ public class RecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
           || description.endsWith(fileExtensionJar)
           || description.endsWith(fileExtensionApk)
           || description.endsWith(fileExtensionApks)
+          || description.endsWith(fileExtensionApkm)
           || description.endsWith(fileExtensionRar)
           || description.endsWith(fileExtensionTar)
           || description.endsWith(fileExtensionGzipTarLong)
