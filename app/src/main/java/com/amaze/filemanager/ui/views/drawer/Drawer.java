@@ -70,6 +70,7 @@ import com.cloudrail.si.services.GoogleDrive;
 import com.cloudrail.si.services.OneDrive;
 import com.google.android.material.navigation.NavigationView;
 
+import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -94,11 +95,13 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.appcompat.view.menu.MenuView;
 import androidx.appcompat.widget.AppCompatImageButton;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.legacy.app.ActionBarDrawerToggle;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.RecyclerView;
 
 public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
 
@@ -163,6 +166,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     }*/
 
     navView.setNavigationItemSelectedListener(this);
+    setupEditLongPress();
 
     int accentColor = mainActivity.getAccent(), idleColor;
 
@@ -336,7 +340,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
               file[0],
               new MenuMetadata(file[1], false),
               R.drawable.ic_settings_remote_white_24dp,
-              R.drawable.ic_edit_24dp);
+              null);
         }
       }
     }
@@ -422,7 +426,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
                 file[0],
                 new MenuMetadata(file[1], false),
                 R.drawable.ic_folder_white_24dp,
-                R.drawable.ic_edit_24dp);
+                null);
           }
         }
       }
@@ -731,6 +735,39 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
       item.getActionView().setOnClickListener((view) -> onNavigationItemActionClick(finalItem));
     }
   }
+
+  /** Long-press a bookmark or server in the drawer to edit it. */
+  private void setupEditLongPress() {
+    for (int i = 0; i < navView.getChildCount(); i++) {
+      View child = navView.getChildAt(i);
+      if (child instanceof RecyclerView) {
+        ((RecyclerView) child)
+            .addOnChildAttachStateChangeListener(
+                new RecyclerView.OnChildAttachStateChangeListener() {
+                  @Override
+                  public void onChildViewAttachedToWindow(@NonNull View view) {
+                    if (view instanceof MenuView.ItemView) {
+                      view.setOnLongClickListener(editLongClickListener);
+                    }
+                  }
+
+                  @Override
+                  public void onChildViewDetachedFromWindow(@NonNull View view) {}
+                });
+      }
+    }
+  }
+
+  @SuppressLint("RestrictedApi")
+  private final View.OnLongClickListener editLongClickListener =
+      view -> {
+        MenuItem item = ((MenuView.ItemView) view).getItemData();
+        if (item == null) return false;
+        int group = item.getGroupId();
+        if (group != SERVERS_GROUP && group != FOLDERS_GROUP) return false;
+        onNavigationItemActionClick(item);
+        return true;
+      };
 
   public void closeIfNotLocked() {
     if (!isLocked()) {
