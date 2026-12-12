@@ -704,13 +704,7 @@ Bir dahaki sefere paylaşım için yeni bir konum seçene kadar bunu yalnızca b
     <string name="recent_desc">Yakın zamanda oluşturulan veya değiştirilen dosyalar</string>
     <string name="error_cannot_find_way_open">Dosyayı açmanın yolu bulunamadı</string>
     <string name="error_cant_decompress_that_file">İstenen arşiv işlenemiyor</string>
-    <string name="analyse_storage">Depolamayı Analiz Et</string>
     <string name="download">İndir</string>
-    <string name="wifip2p">Wi-Fi P2P</string>
-    <string name="amaze_utils_installed_alias">Amaze File Utilities\'i kurduğunuz için teşekkür ederiz. Uygulamaya yönlendiriliyorsunuz.</string>
-    <string name="image_viewer">Amaze Resim Görüntüleyici</string>
-    <string name="video_player">Amaze Video Oynatıcı</string>
-    <string name="amaze_audio_player">Amaze Müzik Çalar</string>
     <string name="share_logs">Sistem günlüklerini paylaş</string>
     <string name="share_logs_summary">Elde edilen sistem günlüklerini e-posta/Telegram yoluyla paylaşın</string>
     <string name="open_with_amaze">Amaze ile aç</string>
@@ -724,7 +718,6 @@ Bir dahaki sefere paylaşım için yeni bir konum seçene kadar bunu yalnızca b
     <string name="unavailable">Kullanılamıyor</string>
 
     <string name="cloud_error_fdroid">Amaze Cloud Eklentisi, F-Droid sürümüyle desteklenmez. Lütfen Amaze\'in Play Store sürümünü kullanın.</string>
-    <string name="disable_player_intent_filters_summary">Amaze dahili medya oynatıcılarını dosya seçiciden devre dışı bırakır</string>
     <string name="no_app_found_intent">Bu eylemi işleyecek uygulama bulunamadı. DocumentsUI yüklü mü?</string>
     </resources>
 

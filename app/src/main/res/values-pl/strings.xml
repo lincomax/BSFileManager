@@ -689,13 +689,7 @@
     <string name="recent_desc">Ostatnio utworzone lub zmodyfikowane pliki</string>
     <string name="error_cannot_find_way_open">Nie można znaleźć sposobu na otwarcie pliku</string>
     <string name="error_cant_decompress_that_file">Nie można przetworzyć żądanego archiwum</string>
-    <string name="analyse_storage">Przeanalizuj pamięć</string>
     <string name="download">Pobierz</string>
-    <string name="wifip2p">Wi-Fi P2P</string>
-    <string name="amaze_utils_installed_alias">Dziękujemy za zainstalowanie programu Amaze File Utilities. Zostaniesz przekierowany do aplikacji.</string>
-    <string name="image_viewer">Przeglądarka obrazów Amaze</string>
-    <string name="video_player">Odtwarzacz Video Amaze</string>
-    <string name="amaze_audio_player">Odtwarzacz muzyki Amaze</string>
     <string name="share_logs">Udostępnij logi</string>
     <string name="share_logs_summary">Udostępnij przechwycone logi za pośrednictwem emaila / Telegrama</string>
     <string name="open_with_amaze">Otwórz w Amaze</string>
@@ -710,8 +704,6 @@
 
     <string name="free_of">\"%s\n%s wolnych z %s</string>
     <string name="cloud_error_fdroid">Wtyczka Amaze Cloud nie jest obsługiwana w wersji aplikacji ze sklepu F-Droid. Użyj wersji Amaze z Sklepu Play.</string>
-    <string name="disable_player_intent_filters">Wyłącz filtry intencji odtwarzacza</string>
-    <string name="disable_player_intent_filters_summary">Wyłącza wbudowane odtwarzacze multimedialne Amaze w wyborze plików</string>
     <string name="no_app_found_intent">Nie znaleziono aplikacji obsługującej tej czynności. Czy masz zainstalowany DocumentsUI?</string>
     </resources>
 

@@ -147,7 +147,6 @@ import com.amaze.filemanager.utils.GenericExtKt;
 import com.amaze.filemanager.utils.MainActivityActionMode;
 import com.amaze.filemanager.utils.MainActivityHelper;
 import com.amaze.filemanager.utils.OTGUtil;
-import com.amaze.filemanager.utils.PackageUtils;
 import com.amaze.filemanager.utils.PreferenceUtils;
 import com.amaze.filemanager.utils.SharedTextType;
 import com.amaze.filemanager.utils.UsbDrive;
@@ -447,12 +446,6 @@ public class MainActivity extends PermissionsActivity
               servers.addAll(utilsHandler.getSftpList());
               dataUtils.setServers(servers);
 
-              ExtensionsKt.updateAUAlias(
-                  this,
-                  !PackageUtils.Companion.appInstalledOrNot(
-                          UtilitiesAliasActivity.PACKAGE_AMAZE_UTILS, mainActivity.getPackageManager())
-                      && !getBoolean(
-                          PreferencesConstants.PREFERENCE_DISABLE_PLAYER_INTENT_FILTERS));
               ExtensionsKt.updateTextEditorAlias(
                   this,
                   !getBoolean(PreferencesConstants.PREFERENCE_DISABLE_TEXT_EDITOR_INTENT_FILTER));

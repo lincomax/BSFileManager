@@ -705,16 +705,7 @@ Toto musíš udělat pouze jednou, dokud nevybereš novou lokaci pro sdílení.<
     <string name="recent_desc">Nedávno vytvořené nebo změněné soubory</string>
     <string name="error_cannot_find_way_open">Nepodařilo se najít způsob pro otevření souboru</string>
     <string name="error_cant_decompress_that_file">Nelze zpracovat žádaný archív</string>
-    <string name="analyse_storage">Analyzovat úložiště</string>
-    <string name="download_amaze_utils_text">Budete přesměrováni na Amaze File Utilities. Jedná se o naší aplikaci, která má vestavěné audio/video/obrázkové/dokumentové prohlížeče, umožňuje analyzovat úložiště pro rozmazané/tmavé obrázky, duplikátní soubory, rychlý přenos pomocí Wifi P2P a mnohem více.\nPodpořte nás prosím jejím vyzkoušením.</string>
     <string name="download">Stáhnout</string>
-    <string name="wifip2p">Wi-Fi P2P</string>
-    <string name="amaze_utils_installed_alias">Děkujeme vám že jste si nainstalovali Amaze File Utilities. Bude přesměrováni do aplikace.</string>
-    <string name="image_viewer">Prohlížeč obrázků Amaze</string>
-    <string name="video_player">Video přehrávač Amaze</string>
-    <string name="amaze_audio_player">Hudební přehrávač Amaze</string>
-    <string name="pdf_viewer">Prohlížeč dokumentů Amaze</string>
-    <string name="docx_viewer">Prohlížeč dokumentů Amaze</string>
     <string name="share_logs">Sdílet logy</string>
     <string name="share_logs_summary">Sdílet zachycené logy pomocí e-mailu / telegramu</string>
     <string name="open_with_amaze">Otevřít s Amaze</string>
@@ -734,8 +725,6 @@ Toto musíš udělat pouze jednou, dokud nevybereš novou lokaci pro sdílení.<
     <string name="import_failed_for">Import se nezdařil pro:</string>
     <string name="free_of">\"%s\n%s volné z %s</string>
     <string name="cloud_error_fdroid">Rozšíření Amaze Cloud není podporováno s verzí z F-Droid. Použijte prosím verzi Amaze z Obchodu Play.</string>
-    <string name="disable_player_intent_filters">Zakázat záměrové filtry přehrávače</string>
-    <string name="disable_player_intent_filters_summary">Zakáže vestavěné média přehrávače Amaze z výběru otevření souborů</string>
     <string name="no_app_found_intent">Nebyla nalezena aplikace pro tento záměr. Máte nainstalované DocumentsUI?</string>
     <string name="cloud_connection_credentials_cleared">Přihlašovací údaje pro připojení ke cloudu byly vymazány</string>
     <string name="cloud_connection_credentials_cleared_msg">Bohužel se nám nezdařilo migrovat vaše přihlašovací údaje pro Cloudové připojení do nového databázového schéma a museli jsme je z aplikace odstranit. Vytvořte prosím připojení ke cloudu znovu.</string>

@@ -716,16 +716,7 @@ Dovrai farlo solo questa volta, fino a quando non sceglierai un percorso diverso
     <string name="recent_desc">File creati o modificati di recente</string>
     <string name="error_cannot_find_way_open">Impossibile aprire il file</string>
     <string name="error_cant_decompress_that_file">Impossibile elaborare l\'archivio richiesto</string>
-    <string name="analyse_storage">Analizza memoria</string>
-    <string name="download_amaze_utils_text">Stai per essere reindirizzato alle Utilities di Amaze File. È la nostra applicazione open source che ha visualizzatori audio/video/immagini/documenti incorporati, ti permette di analizzare file inutili così da liberare spazio, trasferimenti veloci con P2P wifi e molto altro. \nPerfavore aiutaci utilizzandoli.</string>
     <string name="download">Scarica</string>
-    <string name="wifip2p">Wi-Fi P2P</string>
-    <string name="amaze_utils_installed_alias">Grazie per aver installato Amaze File Utilities. Stai per essere reindirizzato all\'app.</string>
-    <string name="image_viewer">Amaze Image Viewer</string>
-    <string name="video_player">Amaze Video Player</string>
-    <string name="amaze_audio_player">Amaze Music Player</string>
-    <string name="pdf_viewer">Visualizzatore Documento Amaze</string>
-    <string name="docx_viewer">Visualizzatore Documento Amaze</string>
     <string name="share_logs">Condividi i log</string>
     <string name="share_logs_summary">Condividi i log acquisiti via email / telegram</string>
     <string name="open_with_amaze">Apri con Amaze</string>
@@ -744,8 +735,6 @@ Dovrai farlo solo questa volta, fino a quando non sceglierai un percorso diverso
     <string name="import_failed_for">Importazione fallita per:</string>
     <string name="free_of">\"%s\n%s liberi di %s</string>
     <string name="cloud_error_fdroid">Il plugin Amaze Cloud non è supportato dalla versione F-Droid. Si prega di usare la versione di Amaze disponibile sul Play Store.</string>
-    <string name="disable_player_intent_filters">Disabilita i filtri intent del player</string>
-    <string name="disable_player_intent_filters_summary">Disabilita i filtri intent del player Amaze nel selettore dei file</string>
     <string name="no_app_found_intent">Nessuna app trovata per gestire questo intent. DocumentsUI è installato?</string>
     <string name="cloud_connection_credentials_cleared">Credenziali per la connessione cloud cancellate</string>
     <string name="cloud_connection_credentials_cleared_msg">Purtroppo non siamo riusciti a migrare le tue credenziali per la connessione cloud al nuovo database schema, e abbiamo dovuto rimuoverle dall\'applicazione. Per favore crea nuovamente la connessione cloud</string>

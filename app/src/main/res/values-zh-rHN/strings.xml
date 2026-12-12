@@ -701,13 +701,7 @@ Amaze文件管理器也需要该权限才能管理设备的所有文件。在此
     <string name="recent_desc">最近创建或修改的文件</string>
     <string name="error_cannot_find_way_open">找不到打开文件的方式</string>
     <string name="error_cant_decompress_that_file">您请求的压缩文件，无法处理</string>
-    <string name="analyse_storage">存储分析</string>
     <string name="download">下载</string>
-    <string name="wifip2p">点对点式无线局域网</string>
-    <string name="amaze_utils_installed_alias">感谢您安装Amaze系列文件工具。正将您重定向到指定应用。</string>
-    <string name="image_viewer">Amaze图像查看器</string>
-    <string name="video_player">Amaze视频播放器</string>
-    <string name="amaze_audio_player">Amaze音乐播放器</string>
     <string name="share_logs">分享日志</string>
     <string name="share_logs_summary">使用邮件或电报来分享已抓取的日志</string>
     <string name="open_with_amaze">使用Amaze打开</string>
@@ -734,8 +728,6 @@ Amaze文件管理器也需要该权限才能管理设备的所有文件。在此
     <string name="free_of">\"%s
 没有%s的%s</string>
     <string name="cloud_error_fdroid">在F-Droid版本的Amaze文件管理器上，不支持云插件功能。请使用谷歌应用商店版本的Amaze文件管理器</string>
-    <string name="disable_player_intent_filters">禁止应用来响应与播放器关联的打开方式</string>
-    <string name="disable_player_intent_filters_summary">Amaze内置的媒体播放器，禁止它出现在文件打开方式中</string>
     <string name="no_app_found_intent">未找到应用去处理此目标。您是否有安装安卓系统文件管理器？</string>
     </resources>
 

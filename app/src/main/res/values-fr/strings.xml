@@ -706,16 +706,7 @@
     <string name="recent_desc">Fichiers récemment créés ou modifiés</string>
     <string name="error_cannot_find_way_open">Impossible d\'ouvrir le fichier</string>
     <string name="error_cant_decompress_that_file">Impossible de traiter l\'archive demandée</string>
-    <string name="analyse_storage">Analyser l\'espace de stockage</string>
-    <string name="download_amaze_utils_text">Vous allez être redirigé vers Amaze File Utilities. Il s\'agit de notre application open source qui intègre des lecteurs audio/vidéo/image/document, vous permet d\'analyser les fichiers inutiles pour libérer de l\'espace de stockage, d\'effectuer des transferts rapides en utilisant le Wifi P2P et bien plus encore.\nSoutenez-nous en l\'essayant.</string>
     <string name="download">Télécharger</string>
-    <string name="wifip2p">Wi-Fi P2P</string>
-    <string name="amaze_utils_installed_alias">Merci d\'avoir installé Amaze File Utilities. Vous allez être redirigé vers l\'application.</string>
-    <string name="image_viewer">Visionneuse d\'images Amaze</string>
-    <string name="video_player">Lecteur vidéo Amaze</string>
-    <string name="amaze_audio_player">Lecteur audio Amaze</string>
-    <string name="pdf_viewer">Visionneuse de documents Amaze</string>
-    <string name="docx_viewer">Visionneuse de documents Amaze</string>
     <string name="share_logs">Partager les journaux</string>
     <string name="share_logs_summary">Partager les journaux capturés via email / Telegram</string>
     <string name="open_with_amaze">Ouvrir avec Amaze</string>
@@ -735,8 +726,6 @@
     <string name="import_failed_for">Importation échouée pour :</string>
     <string name="free_of">\"%s\n%s libres sur %s</string>
     <string name="cloud_error_fdroid">Amaze Cloud Plugin n\'est pas pris en charge par la version F-Droid. Veuillez utiliser la version Play Store d\'Amaze.</string>
-    <string name="disable_player_intent_filters">Désactiver les filtres d\'action du lecteur</string>
-    <string name="disable_player_intent_filters_summary">Désactive les lecteurs multimédias intégrés d\'Amaze dans le sélecteur de fichiers</string>
     <string name="no_app_found_intent">Aucune application n\'a été trouvée pour gérer cette action. Avez-vous installé DocumentsUI ?</string>
     <string name="cloud_connection_credentials_cleared">Identifiants de connexion au cloud effacées</string>
     <string name="cloud_connection_credentials_cleared_msg">Malheureusement, nous n\'avons pas pu migrer vos identifiants de connexion au cloud vers le nouveau schéma de base de données, et nous avons dû les supprimer de l\'application. Veuillez recréer la connexion au cloud.</string>

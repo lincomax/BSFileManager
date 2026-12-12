@@ -699,15 +699,7 @@ Anda hanya perlu melakukan ini sekali, sampai nanti jika Anda ingin memilih loka
     <string name="recent_desc">Berkas yang baru dibuat atau diubah</string>
     <string name="error_cannot_find_way_open">Tidak menemukan cara untuk membuka berkas</string>
     <string name="error_cant_decompress_that_file">Tidak bisa memproses arsip yang diminta</string>
-    <string name="analyse_storage">Analisa Penyimpanan</string>
     <string name="download">Unduh</string>
-    <string name="wifip2p">Wi-Fi P2P</string>
-    <string name="amaze_utils_installed_alias">Terima kasih telah memasang Amaze File Utilities. Anda akan dialihkan ke aplikasi tersebut.</string>
-    <string name="image_viewer">Penilik Gambar Amaze</string>
-    <string name="video_player">Pemutar Video Amaze</string>
-    <string name="amaze_audio_player">Pemutar Musik Amaze</string>
-    <string name="pdf_viewer">Penilik Dokumen Amaze</string>
-    <string name="docx_viewer">Penilik Dokumen Amaze</string>
     <string name="share_logs">Bagikan log</string>
     <string name="share_logs_summary">Bagikan catatan log melalui surel / telegram</string>
     <string name="open_with_amaze">Buka dengan Amaze</string>
@@ -728,7 +720,6 @@ Anda hanya perlu melakukan ini sekali, sampai nanti jika Anda ingin memilih loka
     <string name="free_of">\"%s\n%s bebas dari %s</string>
     <string name="cloud_error_fdroid">Amaze Cloud Plugin tidak didukung dengan versi F-Droid.
 Silakan gunakan Amaze versi Play Sore</string>
-    <string name="disable_player_intent_filters_summary">Nonaktifkan pemutar media bawaan Amaze dari pemilih berkas</string>
     <string name="cloud_connection_credentials_cleared">Kredensial Koneksi Awan dihapus</string>
     <string name="cloud_connection_credentials_cleared_msg">Sayangnya, kami tidak bisa memindahkan kredensial koneksi awan Anda ke skema basisdata yang baru, dan kami harus menghapusnya dari aplikasi. Silakan buat koneksi awan lagi.</string>
     <string name="not_finding_what_you_re_looking_for">Tidak menemukan apa yang Anda cari?</string>

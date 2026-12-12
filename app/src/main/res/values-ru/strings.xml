@@ -683,12 +683,7 @@
     <string name="recent_desc">Недавно созданные или измененные файлы</string>
     <string name="error_cannot_find_way_open">Не удалось найти способ открыть файл</string>
     <string name="error_cant_decompress_that_file">Не удается обработать запрошенный архив</string>
-    <string name="analyse_storage">Анализ хранилища</string>
     <string name="download">Скачать</string>
-    <string name="amaze_utils_installed_alias">Спасибо за установку Amaze File Utilities. Вы будете перенаправлены в приложение.</string>
-    <string name="image_viewer">Просмотрщик изображений Amaze</string>
-    <string name="video_player">Проигрыватель видео Amaze</string>
-    <string name="amaze_audio_player">Проигрыватель музыки Amaze</string>
     <string name="share_logs">Поделиться журналами</string>
     <string name="share_logs_summary">Поделиться захваченными журналами по почте/телеграмм</string>
     <string name="open_with_amaze">Открыть с помощью Amaze</string>
@@ -702,8 +697,6 @@
 
     <string name="free_of">\"%s\n%s свободно из %s</string>
     <string name="cloud_error_fdroid">Плагин Amaze Cloud не поддерживается версией F-Droid. Пожалуйста, используйте версию Amaze из Play Store.</string>
-    <string name="disable_player_intent_filters">Отключить фильтры намерений проигрывателя</string>
-    <string name="disable_player_intent_filters_summary">Отключить встроенный в Amaze проигрыватель из списка выбора</string>
     <string name="no_app_found_intent">Не найдено ни одного приложения для обработки этого намерения.  У вас установлен DocumentsUI?</string>
     </resources>
 

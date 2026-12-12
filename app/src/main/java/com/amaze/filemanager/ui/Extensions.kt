@@ -58,27 +58,6 @@ fun Context.startActivityCatchingSecurityException(intent: Intent) {
     }
 }
 
-/**
- * Update the alias, based on if Amaze Utils is installed, then we disable the alias intent-filters
- * if not installed then we enable the amaze utilities alias
- */
-fun Context.updateAUAlias(shouldEnable: Boolean) {
-    val component = ComponentName(this, "com.amaze.filemanager.amazeutilsalias")
-    if (!shouldEnable) {
-        packageManager.setComponentEnabledSetting(
-            component,
-            PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-            PackageManager.DONT_KILL_APP,
-        )
-    } else {
-        packageManager.setComponentEnabledSetting(
-            component,
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-            PackageManager.DONT_KILL_APP,
-        )
-    }
-}
-
 private const val TEXT_EDITOR_ALIAS = "com.amaze.filemanager.texteditoralias"
 private val textEditorMimeTypes = listOf("application/javascript", "application/json", "application/xml")
 

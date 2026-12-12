@@ -79,7 +79,6 @@ object PreferencesConstants {
     const val PREFERENCE_TEXTEDITOR_NEWSTACK = "texteditor_newstack"
     const val PREFERENCE_DELETE_CONFIRMATION = "delete_confirmation"
     const val PREFERENCE_DELETE_PERMANENTLY_WITHOUT_CONFIRMATION = "delete_permanently_without_confirmation"
-    const val PREFERENCE_DISABLE_PLAYER_INTENT_FILTERS = "disable_player_intent_filters"
     const val PREFERENCE_DISABLE_TEXT_EDITOR_INTENT_FILTER = "disable_text_editor_intent_filter"
     const val PREFERENCE_HIDE_SHARES_FROM_RECENTS = "hide_shares_from_recents"
     const val PREFERENCE_FILE_LIST_TEXT_SIZE = "fileListTextSize"

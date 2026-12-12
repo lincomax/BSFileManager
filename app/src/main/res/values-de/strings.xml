@@ -714,16 +714,7 @@ Sie müssen diesen Schritt nur einmalig ausführen, bis Sie einen neuen Ort für
     <string name="recent_desc">Kürzlich erstellte oder geänderte Dateien</string>
     <string name="error_cannot_find_way_open">Keine Möglichkeit gefunden, die Datei zu öffnen</string>
     <string name="error_cant_decompress_that_file">Angefragtes Archiv kann nicht bearbeitet werden</string>
-    <string name="analyse_storage">Speicher analysieren</string>
-    <string name="download_amaze_utils_text">Sie werden zu Amaze File Utilities weitergeleitet. Es handelt sich um unsere Open-Source-App, die über integrierte Audio-/Video-/Bild-/Dokumentbetrachter verfügt, die Analyse von Junk-Dateien ermöglicht, um Speicherplatz freizugeben, eine schnelle Übertragung per WLAN-P2P und vieles mehr.\nBitte unterstützen Sie uns, indem Sie es ausprobieren.</string>
     <string name="download">Download</string>
-    <string name="wifip2p">Wi-Fi P2P</string>
-    <string name="amaze_utils_installed_alias">Danke für die Installation der Amaze File Utilities. Sie werden zur App weitergeleitet.</string>
-    <string name="image_viewer">Amaze-Bildbetrachter</string>
-    <string name="video_player">Amaze-Videoplayer</string>
-    <string name="amaze_audio_player">Amaze-Musikplayer</string>
-    <string name="pdf_viewer">Amaze Document Viewer</string>
-    <string name="docx_viewer">Amaze Document Viewer</string>
     <string name="share_logs">Protokolle teilen</string>
     <string name="share_logs_summary">Erstellte Protokolle per E-Mail / Telegram teilen</string>
     <string name="open_with_amaze">Mit Amaze öffnen</string>
@@ -743,8 +734,6 @@ Sie müssen diesen Schritt nur einmalig ausführen, bis Sie einen neuen Ort für
     <string name="import_failed_for">Importieren fehlgeschlagen, für:</string>
     <string name="free_of">\"%s\n%s von %s frei</string>
     <string name="cloud_error_fdroid">Das Amaze Cloud-Plug-In wird von der F-Droid-Version nicht unterstützt. Bitte verwenden Sie die Play Store-Version von Amaze.</string>
-    <string name="disable_player_intent_filters">Aktionsfilter für Player deaktivieren</string>
-    <string name="disable_player_intent_filters_summary">In Amaze integrierten Mediaplayer für Dateiauswahl deaktivieren</string>
     <string name="no_app_found_intent">Keine App für diese Aktion gefunden. Haben Sie DocumentsUI installiert?</string>
     <string name="cloud_connection_credentials_cleared">Anmeldeinformationen für Cloud-Verbindung gelöscht</string>
     <string name="cloud_connection_credentials_cleared_msg">Leider konnten wir Ihre Anmeldeinformationen für die Cloud-Verbindung nicht auf das neue Datenbankschema migrieren und mussten sie aus der App entfernen. Bitte erstellen Sie die Cloud-Verbindung erneut.</string>

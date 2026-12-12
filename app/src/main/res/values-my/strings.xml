@@ -701,13 +701,7 @@ You only need to do this once, until the next time you select a new location for
     <string name="recent_desc">Recently created or modified files</string>
     <string name="error_cannot_find_way_open">Could not find way to open the file</string>
     <string name="error_cant_decompress_that_file">Cannot process the requested archive</string>
-    <string name="analyse_storage">Analyse Storage</string>
     <string name="download">Download</string>
-    <string name="wifip2p">Wi-Fi P2P</string>
-    <string name="amaze_utils_installed_alias">Thank you for installing Amaze File Utilities. You\'re being redirected to the app.</string>
-    <string name="image_viewer">Amaze Image Viewer</string>
-    <string name="video_player">Amaze Video Player</string>
-    <string name="amaze_audio_player">Amaze Music Player</string>
     <string name="share_logs">Share logs</string>
     <string name="share_logs_summary">Share captured logs via email / telegram</string>
     <string name="open_with_amaze">Open with Amaze</string>
@@ -722,8 +716,6 @@ You only need to do this once, until the next time you select a new location for
 
     <string name="free_of">\"%s\n%s free of %s</string>
     <string name="cloud_error_fdroid">Amaze Cloud Plugin not supported with F-Droid version. Please use Play Store version of Amaze.</string>
-    <string name="disable_player_intent_filters">Disable player intent filters</string>
-    <string name="disable_player_intent_filters_summary">Disables Amaze inbuilt media players from file chooser</string>
     <string name="no_app_found_intent">No app found to handle this intent. Do you have DocumentsUI installed?</string>
     </resources>
 
