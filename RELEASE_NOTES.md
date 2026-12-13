@@ -1,8 +1,12 @@
 BS Files beta, based on Amaze File Manager 3.11.5.
 
-- File list: rows are more compact, with icons and names further left, less space between the name and the line under it, and the ⋮ buttons lined up with the one in the top bar. The top bar is slightly shorter, and the path bar is shorter and no longer shows the folder and file count
-- The line under each name now shows the item count for folders (like "3 items") or the size for files on the left, the permissions (if turned on) in a column that lines up on every row, and the date on the right. Folders that can't be counted, like network folders, show "Folder". Archive contents use the same layout
-- Dates are shown as numbers with the full year (like 12/25/2026 | 8:11 PM), in the phone's date order
-- Settings > Appearance: new "File list text size" option, from Extra small to Extra large. Default keeps the usual size
-- Compress: keyboard autocorrect now works in the archive name box
-- Tapping Android's "USB drive" notification now lists BS Files as a way to open the drive
+- Side menu: the pencil buttons on bookmarks and servers are gone. Long-press a bookmark or server to edit it
+- Side menu: "Quick access" is now "History"
+- Side menu: Wi-Fi P2P and Analyze Storage are gone, since they only worked with the Amaze File Utilities app
+- BS no longer shows up as a music player, video player, image viewer or PDF/DOCX viewer in other apps' "Open with" lists, and the "Disable player intent filters" setting is gone
+- After file actions like delete, rename, new file or folder, copy, move, extract, compress and hide, the list updates without the loading spinner or the rows dropping in, and stays where you were scrolled. After creating, pasting, extracting or compressing, it scrolls to the new files (to whichever sorts first when there are several)
+- Settings > Interface: new "Animate file list" option, off by default, for the drop-in animation when a folder opens
+- .apkm files can be extracted, like .apks
+- Hiding a folder only hides it from BS's list. BS no longer adds or removes a .nomedia file in it
+- App manager: "Play store" in an app's ⋮ menu is now "App Store"
+- + button: "Cloud Connection" is now "Cloud"
