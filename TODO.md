@@ -13,6 +13,11 @@ Not part of the app. Notes on things to come back to.
   - Turning back to portrait probably leaves the side menu open. `Drawer.refactorDrawerLockMode()` no longer calls `close()`, and the menu restores the pinned-open state from landscape.
 - Decide whether to fix these or lock the app to portrait.
 
+### Branding
+
+- The Amaze logo still shows on the Android TV launcher banner: `about_header.png` (xxxhdpi), used by `android:banner` in `AndroidManifest.xml`. Kept for now. Replace it with a BS Files image.
+- The `amaze_header*.png` files were cleared to blank images. Replace them with BS Files art if they're ever used.
+
 ### Amaze bugs (from 3.11.5)
 
 - Sorting can crash: "None on top" with sort by Size or Type mixes name and size comparisons in `FileListSorter` ("Comparison method violates its general contract").
