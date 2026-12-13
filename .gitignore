@@ -331,6 +331,7 @@ captures
 
 # sign config
 signing.properties
+test-signing.properties
 
 # 7-Zip binary built by sevenzip/build-7zz-android.sh
 app/src/main/jniLibs/*/lib7zz.so

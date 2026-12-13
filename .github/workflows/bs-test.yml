@@ -1,0 +1,94 @@
+name: BS Files Test APK
+
+# Test APK for the side menu work: installs next to BS Files as "BS Files Test"
+on:
+  push:
+    branches:
+      - 'sidebar-categories'
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: bs-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: 21
+      - name: Set up NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779
+        with:
+          ndk-version: r30
+          link-to-sdk: true
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@1.98.1
+      - name: Setup Rust for Android
+        run: |
+          cd file_operations
+          chmod +x setup_rust_android.sh
+          ./setup_rust_android.sh
+      - name: Build 7-Zip
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: sevenzip/build-7zz-android.sh arm64-v8a armeabi-v7a
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+      # A key made only for test builds. It's kept in the Actions cache (not in the repo), so each
+      # test build can update the last one; if the cache has been cleared, a new key is made.
+      - name: Restore test signing key
+        id: test-key
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.bs-test-signing
+          key: bs-test-signing-key-v1
+      - name: Make test signing key
+        if: steps.test-key.outputs.cache-hit != 'true'
+        run: |
+          echo "::warning::No saved test signing key, making a new one. Uninstall the old BS Files Test before installing this build."
+          mkdir -p ~/.bs-test-signing
+          openssl rand -hex 24 > ~/.bs-test-signing/password
+          PASSWORD=$(cat ~/.bs-test-signing/password)
+          keytool -genkeypair -keystore ~/.bs-test-signing/bs-test.jks -storetype PKCS12 \
+            -storepass "$PASSWORD" -keypass "$PASSWORD" -alias bstest \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=BS Files Test"
+      - name: Save test signing key
+        if: steps.test-key.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.bs-test-signing
+          key: bs-test-signing-key-v1
+      - name: Write test signing config
+        run: |
+          PASSWORD=$(cat ~/.bs-test-signing/password)
+          echo "::add-mask::$PASSWORD"
+          {
+            echo "STORE_FILE=$HOME/.bs-test-signing/bs-test.jks"
+            echo "STORE_PASSWORD=$PASSWORD"
+            echo "KEY_ALIAS=bstest"
+            echo "KEY_PASSWORD=$PASSWORD"
+          } > test-signing.properties
+      - name: Build test APK
+        env:
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        run: ./gradlew assembleFdroidBstest --stacktrace
+      - name: Rename APK
+        run: |
+          VERSION=$(grep -m1 'versionName' app/build.gradle | sed 's/.*"\(.*\)".*/\1/')
+          NAME="BS-Files-Test-v$VERSION-${GITHUB_SHA::7}"
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/fdroid/bstest/*.apk "$NAME.apk"
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.apk
+          if-no-files-found: error

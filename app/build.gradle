@@ -53,6 +53,7 @@ android {
     signingConfigs {
         release
         config
+        bstest
     }
 
     buildTypes {
@@ -72,6 +73,14 @@ android {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard.cfg'
             buildConfigField "String", "CRYPTO_IV", "\"LxbHiJhhUXcj\""
+        }
+
+        // Test builds: like release, but install next to BS Files with their own ID, name and key
+        bstest {
+            initWith release
+            applicationIdSuffix ".test"
+            matchingFallbacks = ['release']
+            signingConfig signingConfigs.bstest
         }
     }
 
@@ -341,6 +350,19 @@ if (propFile.canRead()) {
 } else {
     println 'signing.properties not found'
     android.buildTypes.release.signingConfig = null
+}
+
+Properties testProps = new Properties()
+def testPropFile = new File('test-signing.properties')
+
+if (testPropFile.canRead()) {
+    testProps.load(new FileInputStream(testPropFile))
+    android.signingConfigs.bstest.storeFile = file(testProps['STORE_FILE'])
+    android.signingConfigs.bstest.storePassword = testProps['STORE_PASSWORD']
+    android.signingConfigs.bstest.keyAlias = testProps['KEY_ALIAS']
+    android.signingConfigs.bstest.keyPassword = testProps['KEY_PASSWORD']
+} else {
+    android.buildTypes.bstest.signingConfig = null
 }
 repositories {
     google()
