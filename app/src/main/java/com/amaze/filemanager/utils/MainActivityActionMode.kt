@@ -329,7 +329,7 @@ class MainActivityActionMode(private val mainActivityReference: WeakReference<Ma
                         mainActivity.currentMainFragment?.hide(checkedItems[i1].desc)
                         i1++
                     }
-                    mainActivity.currentMainFragment?.updateList(false)
+                    mainActivity.currentMainFragment?.updateListQuietly(false)
                     mode.finish()
                     true
                 }

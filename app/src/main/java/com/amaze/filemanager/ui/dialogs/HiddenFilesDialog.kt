@@ -24,7 +24,6 @@ import android.graphics.Color
 import com.afollestad.materialdialogs.MaterialDialog
 import com.amaze.filemanager.R
 import com.amaze.filemanager.adapters.HiddenAdapter
-import com.amaze.filemanager.fileoperations.filesystem.OpenMode
 import com.amaze.filemanager.filesystem.files.FileUtils
 import com.amaze.filemanager.ui.activities.MainActivity
 import com.amaze.filemanager.ui.fragments.MainFragment
@@ -65,7 +64,7 @@ object HiddenFilesDialog {
 
         adapter.materialDialog = materialDialog
         materialDialog.setOnDismissListener {
-            mainFragment.loadlist(mainFragment.currentPath, false, OpenMode.UNKNOWN, false)
+            mainFragment.updateListQuietly(false)
         }
         materialDialog.show()
     }

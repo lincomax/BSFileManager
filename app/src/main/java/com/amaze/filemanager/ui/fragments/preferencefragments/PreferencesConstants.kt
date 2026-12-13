@@ -55,6 +55,7 @@ object PreferencesConstants {
     const val PREFERENCE_DRAG_AND_DROP_PREFERENCE = "dragAndDropPreference"
     const val PREFERENCE_DRAG_AND_DROP_REMEMBERED = "dragOperationRemembered"
     const val PREFERENCE_DRAG_SCROLL_HANDLE = "dragScrollHandle"
+    const val PREFERENCE_ANIMATE_FILE_LIST = "animateFileList"
     const val PREFERENCE_LANGUAGE = "language"
 
     // drag and drop

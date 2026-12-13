@@ -36,6 +36,11 @@
         app:key="dragScrollHandle"
         app:summary="@string/drag_scroll_handle_summary"
         app:title="@string/drag_scroll_handle" />
+    <com.amaze.filemanager.ui.views.preference.CheckBox
+        app:defaultValue="false"
+        app:key="animateFileList"
+        app:summary="@string/animate_file_list_summary"
+        app:title="@string/animate_file_list" />
 
     <PreferenceCategory app:title="@string/sidebar_preferences">
         <Preference

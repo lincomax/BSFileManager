@@ -331,6 +331,9 @@ public class MainActivity extends PermissionsActivity
    */
   public static final String KEY_INTENT_LOAD_LIST_FILE = "loadlist_file";
 
+  /** Extra for the list loading intent: scroll to the first new item after the reload */
+  public static final String KEY_INTENT_LOAD_LIST_SCROLL_TO_NEW = "loadlist_scroll_to_new";
+
   /**
    * Mime type in intent that apps need to pass when trying to open file manager from a specific
    * directory Should be clubbed with {@link Intent#ACTION_VIEW} and send in path to open in intent
@@ -1832,7 +1835,7 @@ public class MainActivity extends PermissionsActivity
                     false,
                     mainActivity,
                     isRootExplorer());
-                mainFragment.updateList(false);
+                mainFragment.updateListQuietly(false);
                 break;
               case NEW_FILE:
                 mainActivityHelper.mkFile(

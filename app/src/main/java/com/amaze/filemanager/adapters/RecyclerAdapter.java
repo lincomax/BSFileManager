@@ -598,7 +598,9 @@ public class RecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     }
 
     offset = 0;
-    stoppedAnimation = false;
+    // rows only drop in when the Animate file list setting is on
+    stoppedAnimation =
+        !sharedPrefs.getBoolean(PreferencesConstants.PREFERENCE_ANIMATE_FILE_LIST, false);
 
     ArrayList<IconDataParcelable> uris = new ArrayList<>();
     ArrayList<ListItem> listItems = new ArrayList<>();

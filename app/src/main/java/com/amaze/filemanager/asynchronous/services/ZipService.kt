@@ -267,6 +267,7 @@ class ZipService : AbstractProgressiveService() {
                         val intent =
                             Intent(MainActivity.KEY_INTENT_LOAD_LIST)
                                 .putExtra(MainActivity.KEY_INTENT_LOAD_LIST_FILE, zipPath)
+                                .putExtra(MainActivity.KEY_INTENT_LOAD_LIST_SCROLL_TO_NEW, true)
                                 .setPackage(applicationContext.packageName)
                         zipService.sendBroadcast(intent)
                         zipService.stopSelf()

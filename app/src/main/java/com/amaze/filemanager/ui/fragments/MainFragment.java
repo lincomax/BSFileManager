@@ -170,6 +170,17 @@ public class MainFragment extends Fragment
   private RecyclerView listView;
   private UtilitiesProvider utilsProvider;
   private HashMap<String, Bundle> scrolls = new HashMap<>();
+
+  /** Set by {@link #updateListQuietly} for the next {@link #loadlist} call only */
+  private boolean quietLoadRequested = false;
+
+  private HashSet<String> pathsBeforeQuietLoad = null;
+
+  /** True while a quiet load's result is being shown */
+  private boolean applyingQuietLoad = false;
+
+  private HashSet<String> applyingPathsBefore = null;
+
   private View rootView;
   private FastScroller fastScroller;
   private CustomFileObserver customFileObserver;
@@ -417,10 +428,8 @@ public class MainFragment extends Fragment
           // load the list on a load broadcast
           // local file system don't need an explicit load, we've set an observer to
           // take actions on creation/moving/deletion/modification of file on current path
-          if (getCurrentPath() != null) {
-            mainActivityViewModel.evictPathFromListCache(getCurrentPath());
-          }
-          updateList(false);
+          updateListQuietly(
+              intent.getBooleanExtra(MainActivity.KEY_INTENT_LOAD_LIST_SCROLL_TO_NEW, false));
         }
       };
 
@@ -652,8 +661,15 @@ public class MainFragment extends Fragment
       getMainActivity().getActionModeHelper().getActionMode().finish();
     }
 
+    final boolean quiet = quietLoadRequested;
+    final HashSet<String> pathsBefore = pathsBeforeQuietLoad;
+    quietLoadRequested = false;
+    pathsBeforeQuietLoad = null;
+
     mSwipeRefreshLayout.removeCallbacks(showLoadingSpinner);
-    mSwipeRefreshLayout.postDelayed(showLoadingSpinner, LOADING_SPINNER_DELAY_MS);
+    if (!quiet) {
+      mSwipeRefreshLayout.postDelayed(showLoadingSpinner, LOADING_SPINNER_DELAY_MS);
+    }
 
     if (loadFilesListTask != null && loadFilesListTask.getStatus() == AsyncTask.Status.RUNNING) {
       LOG.warn("Existing load list task running, cancel current");
@@ -689,7 +705,14 @@ public class MainFragment extends Fragment
                 boolean isPathLayoutGrid =
                     DataUtils.getInstance().getListOrGridForPath(providedPath, DataUtils.LIST)
                         == DataUtils.GRID;
-                setListElements(data.second, back, providedPath, data.first, isPathLayoutGrid);
+                applyingQuietLoad = quiet;
+                applyingPathsBefore = pathsBefore;
+                try {
+                  setListElements(data.second, back, providedPath, data.first, isPathLayoutGrid);
+                } finally {
+                  applyingQuietLoad = false;
+                  applyingPathsBefore = null;
+                }
               } else {
                 LOG.warn("Load list operation cancelled");
               }
@@ -890,6 +913,11 @@ public class MainFragment extends Fragment
       adapter.setItems(listView, mainFragmentViewModel.getListElements());
     }
 
+    // a reload after a file action redraws in place, without the rows dropping in
+    final boolean quiet = applyingQuietLoad;
+    final HashSet<String> pathsBefore = applyingPathsBefore;
+    if (quiet) adapter.stoppedAnimation = true;
+
     mainFragmentViewModel.setStopAnims(true);
 
     if (mainFragmentViewModel.getOpenMode() != OpenMode.CUSTOM
@@ -924,7 +952,7 @@ public class MainFragment extends Fragment
 
     requireMainActivity().updatePaths(mainFragmentViewModel.getNo());
     requireMainActivity().showFab();
-    requireMainActivity().getAppbar().getAppbarLayout().setExpanded(true);
+    if (!quiet) requireMainActivity().getAppbar().getAppbarLayout().setExpanded(true);
     listView.stopScroll();
     fastScroller.setRecyclerView(
         listView,
@@ -946,6 +974,8 @@ public class MainFragment extends Fragment
         });
 
     startFileObserver();
+
+    if (quiet && pathsBefore != null) scrollToNewItem(pathsBefore);
 
     listView.post(
         () -> {
@@ -1252,6 +1282,61 @@ public class MainFragment extends Fragment
         true,
         mainFragmentViewModel.getOpenMode(),
         forceReload);
+  }
+
+  /**
+   * Reloads the current folder after a file action: no spinner, no rows dropping in, scroll
+   * position kept.
+   *
+   * @param scrollToNew scroll to the first item that wasn't in the list before, if it's off screen
+   */
+  public void updateListQuietly(boolean scrollToNew) {
+    if (mainFragmentViewModel == null) return;
+    if (getCurrentPath() != null && mainActivityViewModel != null) {
+      mainActivityViewModel.evictPathFromListCache(getCurrentPath());
+    }
+    HashSet<String> before = null;
+    if (scrollToNew) {
+      before = new HashSet<>();
+      for (LayoutElementParcelable element : mainFragmentViewModel.getListElements()) {
+        if (element != null) before.add(element.desc);
+      }
+    }
+    quietLoadRequested = true;
+    pathsBeforeQuietLoad = before;
+    updateList(false);
+  }
+
+  private void scrollToNewItem(HashSet<String> pathsBefore) {
+    List<RecyclerAdapter.ListItem> items = adapter.getItemsDigested();
+    if (items == null) return;
+    int target = -1;
+    for (int i = 0; i < items.size(); i++) {
+      LayoutElementParcelable element = items.get(i).getLayoutElementParcelable();
+      if (element != null && !element.isBack && !pathsBefore.contains(element.desc)) {
+        target = i;
+        break;
+      }
+    }
+    if (target == -1) return;
+    final int position = target;
+    final RecyclerView list = listView;
+    // check once the reloaded rows are laid out, so the visible range is current
+    list.getViewTreeObserver()
+        .addOnGlobalLayoutListener(
+            new ViewTreeObserver.OnGlobalLayoutListener() {
+              @Override
+              public void onGlobalLayout() {
+                list.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                if (!isAdded()) return;
+                LinearLayoutManager manager =
+                    mainFragmentViewModel.isList() ? mLayoutManager : mLayoutManagerGrid;
+                int first = manager.findFirstCompletelyVisibleItemPosition();
+                int last = manager.findLastCompletelyVisibleItemPosition();
+                if (first == RecyclerView.NO_POSITION) return;
+                if (position < first || position > last) list.scrollToPosition(position);
+              }
+            });
   }
 
   @Override

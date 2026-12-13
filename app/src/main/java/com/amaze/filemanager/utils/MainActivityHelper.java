@@ -582,7 +582,7 @@ public class MainActivityHelper {
                 .runOnUiThread(
                     () -> {
                       if (b) {
-                        ma.updateList(false);
+                        ma.updateListQuietly(true);
                       } else {
                         Toast.makeText(
                                 ma.getActivity(),
@@ -663,7 +663,7 @@ public class MainActivityHelper {
                 .runOnUiThread(
                     () -> {
                       if (b) {
-                        ma.updateList(false);
+                        ma.updateListQuietly(true);
                       } else {
                         Toast.makeText(
                                 ma.getActivity(),
