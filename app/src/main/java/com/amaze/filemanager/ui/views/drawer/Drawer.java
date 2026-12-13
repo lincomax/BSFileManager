@@ -66,34 +66,44 @@ import com.cloudrail.si.services.Box;
 import com.cloudrail.si.services.Dropbox;
 import com.cloudrail.si.services.GoogleDrive;
 import com.cloudrail.si.services.OneDrive;
+import com.google.android.material.internal.NavigationMenuItemView;
 import com.google.android.material.navigation.NavigationView;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.os.Build;
 import android.text.SpannableString;
 import android.text.TextUtils;
 import android.text.format.Formatter;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.TextAppearanceSpan;
+import android.util.SparseIntArray;
 import android.view.Gravity;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.appcompat.view.menu.MenuBuilder;
 import androidx.appcompat.view.menu.MenuView;
 import androidx.appcompat.widget.AppCompatImageButton;
+import androidx.core.graphics.ColorUtils;
+import androidx.core.widget.ImageViewCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.legacy.app.ActionBarDrawerToggle;
@@ -104,15 +114,28 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
 
   private static final Logger LOG = LoggerFactory.getLogger(Drawer.class);
 
-  public static final int STORAGES_GROUP = 0,
-      SERVERS_GROUP = 1,
-      CLOUDS_GROUP = 2,
-      FOLDERS_GROUP = 3,
-      QUICKACCESSES_GROUP = 4,
-      LASTGROUP = 5;
-  public static final int[] GROUPS = {
-    STORAGES_GROUP, SERVERS_GROUP, CLOUDS_GROUP, FOLDERS_GROUP, QUICKACCESSES_GROUP, LASTGROUP
-  };
+  /** BS Files: every row is in one menu group, so the menu adds no separators of its own. */
+  private static final int MENU_GROUP = 0;
+
+  /** BS Files: kinds of rows, which decide what a long-press or a row's button does. */
+  private static final int STORAGE_ROW = 0,
+      SERVER_ROW = 1,
+      CLOUD_ROW = 2,
+      BOOKMARK_ROW = 3,
+      OTHER_ROW = 4,
+      SECTION_TITLE_ROW = 5;
+
+  /** BS Files: the collapsible sections, in order. */
+  private static final int STORAGE_SECTION = 0,
+      NETWORK_SECTION = 1,
+      BOOKMARKS_SECTION = 2,
+      TYPE_SECTION = 3,
+      TOOLS_SECTION = 4;
+
+  /** Names the collapsed state of each section is saved under. */
+  private static final String[] SECTION_KEYS = {"storage", "network", "bookmarks", "type", "tools"};
+
+  private static final String PREFERENCE_SECTION_COLLAPSED = "drawer_section_collapsed_";
 
   @NonNull private final MainActivity mainActivity;
   private DataUtils dataUtils;
@@ -133,6 +156,21 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
   /** Tablet is defined as 'width > 720dp' */
   private boolean isOnTablet = false;
 
+  /** BS Files: kind and section of each row, by menu item id. */
+  private final SparseIntArray rowKinds = new SparseIntArray();
+
+  private final SparseIntArray rowSections = new SparseIntArray();
+
+  /** Section that rows added by {@link #addNewItem} go in. */
+  private int currentSection = STORAGE_SECTION;
+
+  @ColorInt private int idleColor;
+
+  /** Section names are white on dark themes; null keeps the usual row color. */
+  @Nullable private ColorStateList sectionTitleTextColor;
+
+  @ColorInt private int chevronColor;
+  private int sectionIconSize;
 
   public Drawer(MainActivity mainActivity) {
     this.mainActivity = mainActivity;
@@ -163,18 +201,19 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     }*/
 
     navView.setNavigationItemSelectedListener(this);
-    setupEditLongPress();
 
-    int accentColor = mainActivity.getAccent(), idleColor;
+    int accentColor = mainActivity.getAccent();
 
     boolean bsBlack = BsBlackTheme.isActive(mainActivity);
-    if (mainActivity.getAppTheme().equals(AppTheme.LIGHT)) {
+    boolean lightTheme = mainActivity.getAppTheme().equals(AppTheme.LIGHT);
+    if (lightTheme) {
       idleColor = mainActivity.getResources().getColor(R.color.item_light_theme);
     } else if (bsBlack) {
       idleColor = BsBlackTheme.TEXT_SECONDARY;
     } else {
       idleColor = Color.WHITE;
     }
+    if (!lightTheme) sectionTitleTextColor = ColorStateList.valueOf(Color.WHITE);
 
     actionViewStateManager = new ActionViewStateManager(idleColor, accentColor);
 
@@ -192,15 +231,35 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     navView.setItemTextColor(drawerColors);
     navView.setItemIconTintList(drawerColors);
 
+    @ColorInt int drawerBackground, sectionTitleColor, dividerColor;
     if (bsBlack) {
-      navView.setBackgroundColor(BsBlackTheme.DRAWER);
-    } else if (mainActivity.getAppTheme().equals(AppTheme.DARK)) {
-      navView.setBackgroundColor(Utils.getColor(mainActivity, R.color.holo_dark_background));
-    } else if (mainActivity.getAppTheme().equals(AppTheme.BLACK)) {
-      navView.setBackgroundColor(Utils.getColor(mainActivity, android.R.color.black));
+      drawerBackground = BsBlackTheme.DRAWER;
+      sectionTitleColor = BsBlackTheme.DRAWER_SECTION_TITLE;
+      dividerColor = BsBlackTheme.DRAWER_DIVIDER;
+      chevronColor = BsBlackTheme.DRAWER_CHEVRON;
     } else {
-      navView.setBackgroundColor(Color.WHITE);
+      if (mainActivity.getAppTheme().equals(AppTheme.DARK)) {
+        drawerBackground = Utils.getColor(mainActivity, R.color.holo_dark_background);
+      } else if (mainActivity.getAppTheme().equals(AppTheme.BLACK)) {
+        drawerBackground = Utils.getColor(mainActivity, android.R.color.black);
+      } else {
+        drawerBackground = Color.WHITE;
+      }
+      // Same steps as BS Black's: titles a shade lighter than the rows on dark themes, darker on
+      // light, and the lines a bit more
+      int shade = lightTheme ? Color.BLACK : Color.WHITE;
+      sectionTitleColor =
+          ColorUtils.compositeColors(ColorUtils.setAlphaComponent(shade, 0x07), drawerBackground);
+      dividerColor =
+          ColorUtils.compositeColors(ColorUtils.setAlphaComponent(shade, 0x15), drawerBackground);
+      chevronColor = idleColor;
     }
+    navView.setBackgroundColor(drawerBackground);
+    sectionIconSize =
+        mainActivity.getResources().getDimensionPixelSize(R.dimen.drawer_section_icon_size);
+
+    setupMenuList(sectionTitleColor, dividerColor);
+    setupFooter(sectionTitleColor, dividerColor);
 
     mDrawerLayout = mainActivity.findViewById(R.id.drawer_layout);
     // mDrawerLayout.setStatusBarBackgroundColor(Color.parseColor((currentTab==1 ? skinTwo :
@@ -270,12 +329,23 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     return "USB";
   }
 
+  @SuppressLint("RestrictedApi")
   public void refreshDrawer() {
-    Menu menu = navView.getMenu();
+    MenuBuilder menu = (MenuBuilder) navView.getMenu();
+    // Update the list once at the end instead of after every row
+    menu.stopDispatchingItemsChanged();
     menu.clear();
+    rowKinds.clear();
+    rowSections.clear();
     actionViewStateManager.deselectCurrentActionView();
 
     int order = 0;
+    addSectionTitle(
+        menu,
+        STORAGE_SECTION,
+        order++,
+        R.string.drawer_section_storage,
+        R.drawable.ic_section_storage_24dp);
     ArrayList<StorageDirectoryParcelable> storageDirectories = mainActivity.getStorageDirectories();
     ArrayList<String> storageDirectoryPaths = new ArrayList<>();
     phoneStorageCount = 0;
@@ -296,7 +366,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
       if (file.contains(OTGUtil.PREFIX_OTG) || file.startsWith(OTGUtil.PREFIX_MEDIA_REMOVABLE)) {
         addNewItem(
             menu,
-            STORAGES_GROUP,
+            STORAGE_ROW,
             order++,
             usbDriveLabel(),
             new MenuMetadata(file, false),
@@ -310,7 +380,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
       if (f.isDirectory() || f.canExecute()) {
         addNewItem(
             menu,
-            STORAGES_GROUP,
+            STORAGE_ROW,
             order++,
             name,
             new MenuMetadata(file, false),
@@ -326,17 +396,23 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     }
     dataUtils.setStorages(storageDirectoryPaths);
 
+    addSectionTitle(
+        menu,
+        NETWORK_SECTION,
+        order++,
+        R.string.drawer_section_network,
+        R.drawable.ic_section_network_24dp);
     if (dataUtils.getServers().size() > 0) {
       Collections.sort(dataUtils.getServers(), new BookSorter());
       synchronized (dataUtils.getServers()) {
         for (String[] file : dataUtils.getServers()) {
           addNewItem(
               menu,
-              SERVERS_GROUP,
+              SERVER_ROW,
               order++,
               file[0],
               new MenuMetadata(file[1], false),
-              R.drawable.ic_settings_remote_white_24dp,
+              R.drawable.ic_dns_white_24dp,
               null);
         }
       }
@@ -351,7 +427,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
         if (cloudStorage instanceof Dropbox) {
           addNewItem(
               menu,
-              CLOUDS_GROUP,
+              CLOUD_ROW,
               order++,
               CloudHandler.CLOUD_NAME_DROPBOX,
               new MenuMetadata(CloudHandler.CLOUD_PREFIX_DROPBOX + "/", false),
@@ -365,7 +441,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
         } else if (cloudStorage instanceof Box) {
           addNewItem(
               menu,
-              CLOUDS_GROUP,
+              CLOUD_ROW,
               order++,
               CloudHandler.CLOUD_NAME_BOX,
               new MenuMetadata(CloudHandler.CLOUD_PREFIX_BOX + "/", false),
@@ -379,7 +455,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
         } else if (cloudStorage instanceof OneDrive) {
           addNewItem(
               menu,
-              CLOUDS_GROUP,
+              CLOUD_ROW,
               order++,
               CloudHandler.CLOUD_NAME_ONE_DRIVE,
               new MenuMetadata(CloudHandler.CLOUD_PREFIX_ONE_DRIVE + "/", false),
@@ -393,7 +469,7 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
         } else if (cloudStorage instanceof GoogleDrive) {
           addNewItem(
               menu,
-              CLOUDS_GROUP,
+              CLOUD_ROW,
               order++,
               CloudHandler.CLOUD_NAME_GOOGLE_DRIVE,
               new MenuMetadata(CloudHandler.CLOUD_PREFIX_GOOGLE_DRIVE + "/", false),
@@ -409,108 +485,9 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
       Collections.sort(accountAuthenticationList, new BookSorter());
     }
 
-    if (mainActivity.getBoolean(PREFERENCE_SHOW_SIDEBAR_FOLDERS)) {
-      if (dataUtils.getBooks().size() > 0) {
-
-        Collections.sort(dataUtils.getBooks(), new BookSorter());
-
-        synchronized (dataUtils.getBooks()) {
-          for (String[] file : dataUtils.getBooks()) {
-            addNewItem(
-                menu,
-                FOLDERS_GROUP,
-                order++,
-                file[0],
-                new MenuMetadata(file[1], false),
-                R.drawable.ic_folder_white_24dp,
-                null);
-          }
-        }
-      }
-    }
-
-    Boolean[] quickAccessPref =
-        TinyDB.getBooleanArray(
-            mainActivity.getPrefs(),
-            QuickAccessesPrefsFragment.KEY,
-            QuickAccessesPrefsFragment.Companion.getDEFAULT());
-
-    if (mainActivity.getBoolean(PREFERENCE_SHOW_SIDEBAR_QUICKACCESSES)) {
-      if (quickAccessPref[0]) {
-        addNewItem(
-            menu,
-            QUICKACCESSES_GROUP,
-            order++,
-            R.string.quick,
-            new MenuMetadata("5", true),
-            R.drawable.ic_star_white_24dp,
-            null);
-      }
-      if (quickAccessPref[1]) {
-        addNewItem(
-            menu,
-            QUICKACCESSES_GROUP,
-            order++,
-            R.string.recent,
-            new MenuMetadata("6", true),
-            R.drawable.ic_history_white_24dp,
-            null);
-      }
-      if (quickAccessPref[2]) {
-        addNewItem(
-            menu,
-            QUICKACCESSES_GROUP,
-            order++,
-            R.string.images,
-            new MenuMetadata("0", true),
-            R.drawable.ic_photo_library_white_24dp,
-            null);
-      }
-      if (quickAccessPref[3]) {
-        addNewItem(
-            menu,
-            QUICKACCESSES_GROUP,
-            order++,
-            R.string.videos,
-            new MenuMetadata("1", true),
-            R.drawable.ic_video_library_white_24dp,
-            null);
-      }
-      if (quickAccessPref[4]) {
-        addNewItem(
-            menu,
-            QUICKACCESSES_GROUP,
-            order++,
-            R.string.audio,
-            new MenuMetadata("2", true),
-            R.drawable.ic_library_music_white_24dp,
-            null);
-      }
-      if (quickAccessPref[5]) {
-        addNewItem(
-            menu,
-            QUICKACCESSES_GROUP,
-            order++,
-            R.string.documents,
-            new MenuMetadata("3", true),
-            R.drawable.ic_library_books_white_24dp,
-            null);
-      }
-      if (quickAccessPref[6]) {
-        addNewItem(
-            menu,
-            QUICKACCESSES_GROUP,
-            order++,
-            R.string.apks,
-            new MenuMetadata("4", true),
-            R.drawable.ic_apk_library_white_24dp,
-            null);
-      }
-    }
-
     addNewItem(
         menu,
-        LASTGROUP,
+        OTHER_ROW,
         order++,
         R.string.ftp,
         new MenuMetadata(
@@ -532,11 +509,135 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
         R.drawable.ic_ftp_white_24dp,
         null);
 
+    if (mainActivity.getBoolean(PREFERENCE_SHOW_SIDEBAR_FOLDERS)) {
+      if (dataUtils.getBooks().size() > 0) {
+
+        Collections.sort(dataUtils.getBooks(), new BookSorter());
+
+        addSectionTitle(
+            menu,
+            BOOKMARKS_SECTION,
+            order++,
+            R.string.drawer_section_bookmarks,
+            R.drawable.ic_section_bookmarks_24dp);
+        synchronized (dataUtils.getBooks()) {
+          for (String[] file : dataUtils.getBooks()) {
+            addNewItem(
+                menu,
+                BOOKMARK_ROW,
+                order++,
+                file[0],
+                new MenuMetadata(file[1], false),
+                R.drawable.ic_folder_white_24dp,
+                null);
+          }
+        }
+      }
+    }
+
+    Boolean[] quickAccessPref =
+        TinyDB.getBooleanArray(
+            mainActivity.getPrefs(),
+            QuickAccessesPrefsFragment.KEY,
+            QuickAccessesPrefsFragment.Companion.getDEFAULT());
+    boolean showQuickAccesses = mainActivity.getBoolean(PREFERENCE_SHOW_SIDEBAR_QUICKACCESSES);
+
+    if (showQuickAccesses
+        && (quickAccessPref[2]
+            || quickAccessPref[3]
+            || quickAccessPref[4]
+            || quickAccessPref[5]
+            || quickAccessPref[6])) {
+      addSectionTitle(
+          menu,
+          TYPE_SECTION,
+          order++,
+          R.string.drawer_section_type,
+          R.drawable.ic_section_type_24dp);
+      if (quickAccessPref[2]) {
+        addNewItem(
+            menu,
+            OTHER_ROW,
+            order++,
+            R.string.images,
+            new MenuMetadata("0", true),
+            R.drawable.ic_photo_library_white_24dp,
+            null);
+      }
+      if (quickAccessPref[3]) {
+        addNewItem(
+            menu,
+            OTHER_ROW,
+            order++,
+            R.string.videos,
+            new MenuMetadata("1", true),
+            R.drawable.ic_video_library_white_24dp,
+            null);
+      }
+      if (quickAccessPref[4]) {
+        addNewItem(
+            menu,
+            OTHER_ROW,
+            order++,
+            R.string.audio,
+            new MenuMetadata("2", true),
+            R.drawable.ic_library_music_white_24dp,
+            null);
+      }
+      if (quickAccessPref[5]) {
+        addNewItem(
+            menu,
+            OTHER_ROW,
+            order++,
+            R.string.documents,
+            new MenuMetadata("3", true),
+            R.drawable.ic_library_books_white_24dp,
+            null);
+      }
+      if (quickAccessPref[6]) {
+        addNewItem(
+            menu,
+            OTHER_ROW,
+            order++,
+            R.string.apks,
+            new MenuMetadata("4", true),
+            R.drawable.ic_apk_library_white_24dp,
+            null);
+      }
+    }
+
+    addSectionTitle(
+        menu,
+        TOOLS_SECTION,
+        order++,
+        R.string.drawer_section_tools,
+        R.drawable.ic_section_tools_24dp);
+    if (showQuickAccesses && quickAccessPref[0]) {
+      addNewItem(
+          menu,
+          OTHER_ROW,
+          order++,
+          R.string.quick,
+          new MenuMetadata("5", true),
+          R.drawable.ic_history_white_24dp,
+          null);
+    }
+    if (showQuickAccesses && quickAccessPref[1]) {
+      addNewItem(
+          menu,
+          OTHER_ROW,
+          order++,
+          R.string.recent,
+          new MenuMetadata("6", true),
+          R.drawable.ic_hourglass_white_24dp,
+          null);
+    }
+
     // initially load trash bin items with "7" but ones listed they're referred as
     // @link{OpenMode.TRASH_BIN}
     addNewItem(
         menu,
-        LASTGROUP,
+        OTHER_ROW,
         order++,
         R.string.trash_bin,
         new MenuMetadata("7", true),
@@ -545,9 +646,9 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
 
     addNewItem(
         menu,
-        LASTGROUP,
+        OTHER_ROW,
         order++,
-        R.string.apps,
+        R.string.drawer_apps,
         new MenuMetadata(
             () -> {
               FragmentTransaction transaction2 =
@@ -564,36 +665,90 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
               if (!isDrawerLocked) close();
               else onDrawerClosed();
             }),
-        R.drawable.ic_android_white_24dp,
-        null);
-
-    addNewItem(
-        menu,
-        LASTGROUP,
-        order++,
-        R.string.setting,
-        new MenuMetadata(
-            () -> {
-              Intent in = new Intent(mainActivity, PreferencesActivity.class);
-              mainActivity.startActivity(in);
-              mainActivity.finish();
-            }),
-        R.drawable.ic_settings_white_24dp,
+        R.drawable.ic_apps_white_24dp,
         null);
 
     for (int i = 0; i < navView.getMenu().size(); i++) {
       navView.getMenu().getItem(i).setEnabled(true);
     }
 
-    for (int group : GROUPS) {
-      menu.setGroupCheckable(group, true, true);
-    }
+    menu.setGroupCheckable(MENU_GROUP, true, true);
 
     MenuItem item = navView.getSelected();
     if (item != null) {
       item.setChecked(true);
       actionViewStateManager.selectActionView(item);
     }
+    menu.startDispatchingItemsChanged();
+  }
+
+  /** BS Files: adds a section's title row. Tapping anywhere on it collapses or expands it. */
+  private void addSectionTitle(
+      @NonNull Menu menu, int section, int order, @StringRes int title, @DrawableRes int glyph) {
+    currentSection = section;
+
+    MenuItem item =
+        menu.add(MENU_GROUP, order, order, title)
+            .setIcon(new SectionIconDrawable(mainActivity, glyph, sectionIconSize));
+    rowKinds.put(order, SECTION_TITLE_ROW);
+    rowSections.put(order, section);
+
+    DrawerViewModel model = new ViewModelProvider(mainActivity).get(DrawerViewModel.class);
+    // The menu ignores list changes while a tap is handled, so toggle right after it
+    model.putDrawerMetadata(
+        item, new MenuMetadata(() -> navView.post(() -> toggleSection(section))));
+
+    item.setActionView(R.layout.layout_draweractionview);
+    AppCompatImageButton chevron = item.getActionView().findViewById(R.id.imageButton);
+    // Taps on the chevron go to the row
+    chevron.setClickable(false);
+    chevron.setFocusable(false);
+    chevron.setBackground(null);
+    chevron.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+    chevron.setColorFilter(chevronColor);
+    setChevron(chevron, isSectionCollapsed(section));
+  }
+
+  private static void setChevron(@NonNull AppCompatImageButton chevron, boolean collapsed) {
+    chevron.setImageResource(
+        collapsed
+            ? R.drawable.ic_keyboard_arrow_down_white
+            : R.drawable.ic_keyboard_arrow_up_white);
+  }
+
+  private boolean isSectionCollapsed(int section) {
+    return mainActivity
+        .getPrefs()
+        .getBoolean(PREFERENCE_SECTION_COLLAPSED + SECTION_KEYS[section], false);
+  }
+
+  /** BS Files: shows or hides a section's rows and remembers it across launches. */
+  @SuppressLint("RestrictedApi")
+  private void toggleSection(int section) {
+    boolean collapse = !isSectionCollapsed(section);
+    mainActivity
+        .getPrefs()
+        .edit()
+        .putBoolean(PREFERENCE_SECTION_COLLAPSED + SECTION_KEYS[section], collapse)
+        .apply();
+
+    MenuBuilder menu = (MenuBuilder) navView.getMenu();
+    menu.stopDispatchingItemsChanged();
+    for (int i = 0; i < menu.size(); i++) {
+      MenuItem item = menu.getItem(i);
+      int id = item.getItemId();
+      if (rowSections.get(id, -1) != section) continue;
+      if (isSectionTitle(item)) {
+        setChevron((AppCompatImageButton) item.getActionView(), collapse);
+      } else {
+        item.setVisible(!collapse);
+      }
+    }
+    menu.startDispatchingItemsChanged();
+  }
+
+  private boolean isSectionTitle(@NonNull MenuItem item) {
+    return rowKinds.get(item.getItemId(), OTHER_ROW) == SECTION_TITLE_ROW;
   }
 
   /** The drawer draws behind the status bar, so the header starts just below it. */
@@ -618,30 +773,34 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
 
   private void addNewItem(
       Menu menu,
-      int group,
+      int kind,
       int order,
       @StringRes int text,
       MenuMetadata meta,
       @DrawableRes int icon,
       @DrawableRes Integer actionViewIcon) {
     addNewItem(
-        menu, group, order, mainActivity.getString(text), meta, icon, actionViewIcon, null, null);
+        menu, kind, order, mainActivity.getString(text), meta, icon, actionViewIcon, null, null);
   }
 
   private void addNewItem(
       Menu menu,
-      int group,
+      int kind,
       int order,
       String text,
       MenuMetadata meta,
       @DrawableRes int icon,
       @DrawableRes Integer actionViewIcon) {
-    addNewItem(menu, group, order, text, meta, icon, actionViewIcon, null, null);
+    addNewItem(menu, kind, order, text, meta, icon, actionViewIcon, null, null);
   }
 
+  /**
+   * @param kind {@link #STORAGE_ROW}, {@link #SERVER_ROW}, {@link #CLOUD_ROW}, {@link
+   *     #BOOKMARK_ROW} or {@link #OTHER_ROW}. The row goes in the section of the last title added.
+   */
   private void addNewItem(
       @NonNull Menu menu,
-      int group,
+      int kind,
       int order,
       String text,
       @NonNull MenuMetadata meta,
@@ -656,9 +815,13 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
 
     if (freeSpace != null && totalSpace != null)
       item =
-          menu.add(group, order, order, getSpannableText(text, freeSpace, totalSpace))
+          menu.add(MENU_GROUP, order, order, getSpannableText(text, freeSpace, totalSpace))
               .setIcon(icon);
-    else item = menu.add(group, order, order, text).setIcon(icon);
+    else item = menu.add(MENU_GROUP, order, order, text).setIcon(icon);
+
+    rowKinds.put(order, kind);
+    rowSections.put(order, currentSection);
+    item.setVisible(!isSectionCollapsed(currentSection));
 
     if (TextUtils.isEmpty(meta.path)) {
       DrawerViewModel model = new ViewModelProvider(mainActivity).get(DrawerViewModel.class);
@@ -685,18 +848,42 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     }
   }
 
-  /** Long-press a bookmark or server in the drawer to edit it. */
-  private void setupEditLongPress() {
+  /**
+   * Long-press a bookmark or server in the drawer to edit it. BS Files: section title rows are
+   * shaded and their names sit closer to the icon.
+   */
+  private void setupMenuList(@ColorInt int sectionTitleColor, @ColorInt int dividerColor) {
+    int titleIconPadding =
+        mainActivity
+            .getResources()
+            .getDimensionPixelSize(R.dimen.drawer_section_title_icon_padding);
+    int dividerHeight =
+        mainActivity.getResources().getDimensionPixelSize(R.dimen.drawer_section_line_height);
     for (int i = 0; i < navView.getChildCount(); i++) {
       View child = navView.getChildAt(i);
       if (child instanceof RecyclerView) {
         ((RecyclerView) child)
+            .addItemDecoration(
+                new SectionTitleDecoration(sectionTitleColor, dividerColor, dividerHeight));
+        ((RecyclerView) child)
             .addOnChildAttachStateChangeListener(
                 new RecyclerView.OnChildAttachStateChangeListener() {
+                  @SuppressLint("RestrictedApi")
                   @Override
                   public void onChildViewAttachedToWindow(@NonNull View view) {
                     if (view instanceof MenuView.ItemView) {
                       view.setOnLongClickListener(editLongClickListener);
+                      // Rows are set up again each time they're shown, so redo this every time
+                      MenuItem item = ((MenuView.ItemView) view).getItemData();
+                      if (item != null
+                          && isSectionTitle(item)
+                          && view instanceof NavigationMenuItemView) {
+                        NavigationMenuItemView title = (NavigationMenuItemView) view;
+                        title.setIconPadding(titleIconPadding);
+                        if (sectionTitleTextColor != null) {
+                          title.setTextColor(sectionTitleTextColor);
+                        }
+                      }
                     }
                   }
 
@@ -712,11 +899,80 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
       view -> {
         MenuItem item = ((MenuView.ItemView) view).getItemData();
         if (item == null) return false;
-        int group = item.getGroupId();
-        if (group != SERVERS_GROUP && group != FOLDERS_GROUP) return false;
+        int kind = rowKinds.get(item.getItemId(), OTHER_ROW);
+        if (kind != SERVER_ROW && kind != BOOKMARK_ROW) return false;
         onNavigationItemActionClick(item);
         return true;
       };
+
+  /**
+   * BS Files: paints section title rows a lighter gray, with a line along their bottom that lines
+   * up with the blue circle's left edge and stops as far from the right.
+   */
+  private final class SectionTitleDecoration extends RecyclerView.ItemDecoration {
+    private final Paint titlePaint = new Paint();
+    private final Paint dividerPaint = new Paint();
+    private final int dividerHeight;
+
+    SectionTitleDecoration(
+        @ColorInt int sectionTitleColor, @ColorInt int dividerColor, int dividerHeight) {
+      titlePaint.setColor(sectionTitleColor);
+      dividerPaint.setColor(dividerColor);
+      this.dividerHeight = dividerHeight;
+    }
+
+    @SuppressLint("RestrictedApi")
+    @Override
+    public void onDraw(
+        @NonNull Canvas canvas, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+      for (int i = 0; i < parent.getChildCount(); i++) {
+        View child = parent.getChildAt(i);
+        if (!(child instanceof MenuView.ItemView)) continue;
+        MenuItem item = ((MenuView.ItemView) child).getItemData();
+        if (item == null || !isSectionTitle(item)) continue;
+        float top = child.getTop() + child.getTranslationY();
+        float bottom = child.getBottom() + child.getTranslationY();
+        canvas.drawRect(child.getLeft(), top, child.getRight(), bottom, titlePaint);
+        canvas.drawRect(
+            child.getLeft() + child.getPaddingLeft(),
+            bottom - dividerHeight,
+            child.getRight() - child.getPaddingRight(),
+            bottom,
+            dividerPaint);
+      }
+    }
+  }
+
+  /**
+   * BS Files: Settings is pinned under the list, which scrolls above it. It has the section titles'
+   * lighter gray.
+   */
+  private void setupFooter(@ColorInt int background, @ColorInt int dividerColor) {
+    Resources res = mainActivity.getResources();
+    View footer = mainActivity.getLayoutInflater().inflate(R.layout.drawer_footer, navView, false);
+
+    footer.setBackgroundColor(background);
+    footer.findViewById(R.id.drawer_footer_divider).setBackgroundColor(dividerColor);
+
+    ImageView icon = footer.findViewById(R.id.drawer_footer_settings_icon);
+    ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(idleColor));
+    TextView text = footer.findViewById(R.id.drawer_footer_settings_text);
+    text.setTextColor(idleColor);
+
+    footer
+        .findViewById(R.id.drawer_footer_settings)
+        .setOnClickListener(
+            v -> {
+              Intent in = new Intent(mainActivity, PreferencesActivity.class);
+              mainActivity.startActivity(in);
+              mainActivity.finish();
+            });
+
+    navView.setFooter(
+        footer,
+        res.getDimensionPixelSize(R.dimen.drawer_footer_line_height)
+            + res.getDimensionPixelSize(R.dimen.drawer_footer_row_height));
+  }
 
   public void closeIfNotLocked() {
     if (!isLocked()) {
@@ -827,8 +1083,8 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
     MenuMetadata meta = model.getDrawerMetadata(item);
     String path = meta.path;
 
-    switch (item.getGroupId()) {
-      case STORAGES_GROUP:
+    switch (rowKinds.get(item.getItemId(), OTHER_ROW)) {
+      case STORAGE_ROW:
         if (!path.equals("/")) {
           GeneralDialogCreation.showPropertiesDialogForStorage(
               RootHelper.generateBaseFile(new File(path), true),
@@ -837,9 +1093,9 @@ public class Drawer implements NavigationView.OnNavigationItemSelectedListener {
         }
         break;
         // not to remove the first bookmark (storage) and permanent bookmarks
-      case SERVERS_GROUP:
-      case CLOUDS_GROUP:
-      case FOLDERS_GROUP:
+      case SERVER_ROW:
+      case CLOUD_ROW:
+      case BOOKMARK_ROW:
         if (dataUtils.containsBooks(new String[] {title, path}) != -1) {
           mainActivity.renameBookmark(title, path);
         } else if (path.startsWith("smb:/")) {

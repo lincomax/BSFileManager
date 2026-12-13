@@ -21,13 +21,15 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:layout_width="@dimen/bs_header_logo_size"
             android:layout_height="@dimen/bs_header_logo_size"
+            android:layout_gravity="center_vertical"
             android:importantForAccessibility="no"
             app:srcCompat="@drawable/bs_header_logo" />
 
-        <!-- Same height as the logo so the two lines are centered on it -->
+        <!-- Centered top to bottom in the header -->
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/bs_header_logo_size"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:layout_marginStart="16dp"
             android:layout_marginLeft="16dp"
             android:fontFamily="sans-serif-medium"

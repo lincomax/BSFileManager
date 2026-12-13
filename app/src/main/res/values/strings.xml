@@ -128,6 +128,12 @@
     <string name="animate_file_list" translatable="false">Animate file list</string>
     <string name="animate_file_list_summary" translatable="false">Rows drop in when a folder opens</string>
     <string name="set_by_bs_black" translatable="false">Set by the BS Black theme</string>
+    <string name="drawer_section_storage" translatable="false">Storage</string>
+    <string name="drawer_section_network" translatable="false">Network</string>
+    <string name="drawer_section_bookmarks" translatable="false">Bookmarks</string>
+    <string name="drawer_section_type" translatable="false">Type</string>
+    <string name="drawer_section_tools" translatable="false">Tools</string>
+    <string name="drawer_apps" translatable="false">Apps</string>
     <string name="system">System (follow system theme)</string>
     <!--Skin-->
     <!--DirectorySortMode-->
@@ -286,7 +292,7 @@
     <string name="doit">Do it</string>
     <string name="want_help"><u>Need help?</u></string>
     <string name="quick">History</string>
-    <string name="recent">Recent files</string>
+    <string name="recent">Recent Files</string>
     <string name="edit">Edit</string>
     <string name="find">Find in page</string>
     <string name="grant">Grant</string>

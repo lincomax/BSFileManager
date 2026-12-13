@@ -30,6 +30,9 @@ object BsBlackTheme {
     const val TOOLBAR = 0xFF333333.toInt()
     const val BACKGROUND = Color.BLACK
     const val DRAWER = 0xFF2D2D2D.toInt()
+    const val DRAWER_SECTION_TITLE = 0xFF333333.toInt()
+    const val DRAWER_DIVIDER = 0xFF3E3E3E.toInt()
+    const val DRAWER_CHEVRON = 0xFF989898.toInt()
     const val TEXT_SECONDARY = 0xFFCCCCCC.toInt()
     const val ACCENT = 0xFF0582F4.toInt()
 

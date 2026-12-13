@@ -74,6 +74,13 @@
     <dimen name="twenty_four_sp">24sp</dimen>
     <dimen name="eight_dp">8dp</dimen>
     <dimen name="bs_header_logo_size">68dp</dimen>
-    <dimen name="bs_header_padding_top">10dp</dimen>
+    <dimen name="bs_header_padding_top">16dp</dimen>
     <dimen name="bs_header_padding_bottom">16dp</dimen>
+    <!-- Side menu section titles: blue circle, space between it and the name, line under the row -->
+    <dimen name="drawer_section_icon_size">28dp</dimen>
+    <dimen name="drawer_section_title_icon_padding">11dp</dimen>
+    <dimen name="drawer_section_line_height">1dp</dimen>
+    <!-- Pinned Settings row: hairline above it -->
+    <dimen name="drawer_footer_line_height">1px</dimen>
+    <dimen name="drawer_footer_row_height">48dp</dimen>
 </resources>

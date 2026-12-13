@@ -22,15 +22,22 @@ package com.amaze.filemanager.ui.views.drawer;
 
 import com.google.android.material.navigation.NavigationView;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.util.AttributeSet;
+import android.view.Gravity;
 import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.RecyclerView;
 
 /** This class if for intercepting item selections so that they can be saved and restored. */
 public class CustomNavigationView extends NavigationView
@@ -39,10 +46,56 @@ public class CustomNavigationView extends NavigationView
   private OnNavigationItemSelectedListener subclassListener;
   private int checkedId = -1;
 
+  private View footer;
+  private int footerListSpace;
+  private int bottomInset;
+
   public CustomNavigationView(Context context, AttributeSet attrs) {
     super(context, attrs);
 
     super.setNavigationItemSelectedListener(this);
+  }
+
+  /**
+   * BS Files: pins {@code footer} to the bottom, over the menu list. The list gets {@code
+   * listSpace} more room at its end, so its last row can scroll up above the footer.
+   */
+  public void setFooter(@NonNull View footer, int listSpace) {
+    this.footer = footer;
+    footerListSpace = listSpace;
+    addView(
+        footer,
+        new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM));
+    updateFooterSpace();
+  }
+
+  @SuppressLint("RestrictedApi")
+  @Override
+  protected void onInsetsChanged(@NonNull WindowInsetsCompat insets) {
+    // Gives the list bottom padding for the navigation bar when the menu is drawn behind it
+    super.onInsetsChanged(insets);
+    bottomInset = insets.getSystemWindowInsetBottom();
+    updateFooterSpace();
+  }
+
+  /** Keeps the footer above the navigation bar, and the list's end above the footer. */
+  private void updateFooterSpace() {
+    if (footer == null) return;
+    footer.setPadding(
+        footer.getPaddingLeft(), footer.getPaddingTop(), footer.getPaddingRight(), bottomInset);
+    for (int i = 0; i < getChildCount(); i++) {
+      View list = getChildAt(i);
+      if (list instanceof RecyclerView) {
+        list.setPadding(
+            list.getPaddingLeft(),
+            list.getPaddingTop(),
+            list.getPaddingRight(),
+            footerListSpace + bottomInset);
+      }
+    }
   }
 
   @Override
