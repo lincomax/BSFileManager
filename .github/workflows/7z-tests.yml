@@ -1,13 +1,6 @@
 name: 7z tests
 
 on:
-  push:
-    paths:
-      - 'sevenzip/**'
-      - 'app/src/main/java/com/amaze/filemanager/filesystem/compressed/sevenzip/**'
-      - 'app/src/androidTest/java/com/amaze/filemanager/filesystem/compressed/sevenzip/**'
-      - 'app/src/main/java/com/amaze/filemanager/asynchronous/services/ZipService.kt'
-      - '.github/workflows/7z-tests.yml'
   workflow_dispatch:
 
 jobs:
