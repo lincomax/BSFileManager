@@ -158,6 +158,9 @@ public class MainFragment extends Fragment
       };
 
   public RecyclerAdapter adapter;
+
+  /** The list's row animator, kept so it can be turned off while a reloaded list is drawn */
+  private RecyclerView.ItemAnimator listItemAnimator;
   private SharedPreferences sharedPref;
 
   // ATTRIBUTES FOR APPEARANCE AND COLORS
@@ -311,6 +314,7 @@ public class MainFragment extends Fragment
     mSwipeRefreshLayout.setColorSchemeColors(mainFragmentViewModel.getAccentColor());
     DefaultItemAnimator animator = new DefaultItemAnimator();
     listView.setItemAnimator(animator);
+    listItemAnimator = animator;
     mToolbarContainer.getViewTreeObserver().addOnGlobalLayoutListener(this);
     loadViews();
   }
@@ -925,7 +929,22 @@ public class MainFragment extends Fragment
       DataUtils.getInstance().addHistoryFile(mainFragmentViewModel.getCurrentPath());
     }
 
-    listView.setAdapter(adapter);
+    // with stable ids RecyclerView fades every row in after setAdapter, so the list blanks for a
+    // moment. Draw the reloaded list without the row animator, then put it back
+    final RecyclerView list = listView;
+    list.setItemAnimator(null);
+    list.setAdapter(adapter);
+    list.getViewTreeObserver()
+        .addOnGlobalLayoutListener(
+            new ViewTreeObserver.OnGlobalLayoutListener() {
+              @Override
+              public void onGlobalLayout() {
+                list.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                if (list == listView && listItemAnimator != null) {
+                  list.setItemAnimator(listItemAnimator);
+                }
+              }
+            });
 
     if (!mainFragmentViewModel.getAddHeader()) {
       listView.removeItemDecoration(dividerItemDecoration);
