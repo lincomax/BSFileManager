@@ -2,6 +2,10 @@
 
 All releases are betas based on Amaze File Manager 3.11.5. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
 
+## v3.11.5.13 (2026-12-13)
+
+- The file list no longer blanks for a moment and fades back in when it reloads. Opening a folder and the reload after a file action now draw the list straight away
+
 ## v3.11.5.12 (2026-12-13)
 
 - Side menu: the pencil buttons on bookmarks and servers are gone. Long-press a bookmark or server to edit it
