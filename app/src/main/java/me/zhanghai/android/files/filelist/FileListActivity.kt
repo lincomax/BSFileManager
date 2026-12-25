@@ -8,12 +8,14 @@ package me.zhanghai.android.files.filelist
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -69,6 +71,26 @@ class FileListActivity : AppActivity(), WindowHost, NavigationFragment.Listener 
         }
     }
 
+    // first back press at the top shows a toast, a second one within 2 seconds leaves the app
+    private var lastExitBackPress = 0L
+    private val exitCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastExitBackPress < EXIT_BACK_PRESS_WINDOW_MILLIS) {
+                lastExitBackPress = 0L
+                // leave the way Android normally would
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+                isEnabled = true
+            } else {
+                lastExitBackPress = now
+                Toast.makeText(
+                    this@FileListActivity, R.string.window_back_again_to_exit, Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -93,6 +115,8 @@ class FileListActivity : AppActivity(), WindowHost, NavigationFragment.Listener 
      * covers the whole screen and acts on the window in front.
      */
     private fun setUpWindows(savedInstanceState: Bundle?) {
+        // added before any window's own back handling, so it only runs when nothing else does
+        onBackPressedDispatcher.addCallback(this, exitCallback)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
         // same colours and theme as the file list's own app bar
@@ -393,6 +417,7 @@ class FileListActivity : AppActivity(), WindowHost, NavigationFragment.Listener 
 }
 
 private const val STATE_WINDOW_ORDER = "bs_window_order"
+private const val EXIT_BACK_PRESS_WINDOW_MILLIS = 2000L
 
 /**
  * Local, Recycle Bin and LAN, side by side. Pages are identified by window, so the order can be
