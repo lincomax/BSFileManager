@@ -33,5 +33,16 @@
             app:sdMainFabAnimationRotateAngle="135"
             app:sdMainFabClosedSrc="@drawable/add_icon_white_24dp"
             app:sdOverlayLayout="@id/speedDialOverlayLayout" />
+
+        <!-- BS windows: paste button above the + button, in place of the paste bar -->
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/pasteButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|bottom"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="88dp"
+            android:visibility="gone"
+            app:icon="@drawable/paste_icon_control_normal_24dp" />
     </FrameLayout>
 </merge>

@@ -40,4 +40,5 @@
                 android:maxLines="1" />
         </androidx.appcompat.widget.Toolbar>
     </me.zhanghai.android.files.ui.BottomBarLayout>
+
 </merge>

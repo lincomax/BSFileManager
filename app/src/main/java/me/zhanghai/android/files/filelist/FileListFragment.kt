@@ -50,6 +50,7 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.leinardi.android.speeddial.SpeedDialView
 import java8.nio.file.Path
 import java8.nio.file.Paths
@@ -222,7 +223,6 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         navigationFragment.listener = this
         val activity = requireActivity() as AppCompatActivity
         activity.setTitle(R.string.file_list_title)
-        overlayActionMode = OverlayToolbarActionMode(binding.overlayToolbar, binding.toolbar)
         // BS windows: the windows share the activity's fixed top bar, so hide this one
         if (windowIndex >= 0) {
             (binding.toolbar.parent as View).isVisible = false
@@ -247,6 +247,24 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         bottomActionMode = PersistentBarLayoutToolbarActionMode(
             binding.persistentBarLayout, binding.bottomBarLayout, binding.bottomToolbar
         )
+        // BS windows: selecting files uses the bottom bar as a footer. Paste gets a
+        // button above the + button instead, so the two never need the bar at once. This has to
+        // come after bottomActionMode, as the last one set up gets the taps on the shared bar
+        overlayActionMode = if (windowIndex >= 0) {
+            binding.bottomCreateFileNameEdit.isVisible = false
+            PersistentBarLayoutToolbarActionMode(
+                binding.persistentBarLayout, binding.bottomBarLayout, binding.bottomToolbar
+            )
+        } else {
+            OverlayToolbarActionMode(binding.overlayToolbar, binding.toolbar)
+        }
+        pasteButton = binding.root.findViewById(R.id.pasteButton)
+        pasteButton?.setOnClickListener { pasteFiles(currentPath) }
+        pasteButton?.setOnLongClickListener {
+            viewModel.clearPasteState()
+            showToast(R.string.window_paste_cancelled)
+            true
+        }
         val contentLayoutInitialPaddingBottom = binding.contentLayout.paddingBottom
         binding.appBarLayout.addOnOffsetChangedListener { _, verticalOffset ->
             binding.contentLayout.updatePaddingRelative(
@@ -407,6 +425,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private var windowBackOwner: WindowBackOwner? = null
+
+    private var pasteButton: ExtendedFloatingActionButton? = null
 
     private fun addWindowBackCallback(callback: OnBackPressedCallback) {
         requireActivity().onBackPressedDispatcher.addCallback(windowBackOwner!!, callback)
@@ -1138,6 +1158,25 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         } else {
             val pasteState = viewModel.pasteState
             val files = pasteState.files
+            val windowPasteButton = pasteButton
+            if (windowIndex >= 0 && windowPasteButton != null) {
+                // BS windows: tap to paste here, long-press to cancel
+                if (files.isEmpty()) {
+                    windowPasteButton.isVisible = false
+                    return
+                }
+                val label = getString(
+                    if (files.all { it.path.isArchivePath }) {
+                        R.string.file_list_paste_action_extract_here
+                    } else {
+                        R.string.paste
+                    }
+                )
+                windowPasteButton.text = getString(R.string.window_paste_format, label, files.size)
+                windowPasteButton.isEnabled = !viewModel.currentPath.fileSystem.isReadOnly
+                windowPasteButton.isVisible = true
+                return
+            }
             if (files.isEmpty()) {
                 if (bottomActionMode.isActive) {
                     bottomActionMode.finish()
