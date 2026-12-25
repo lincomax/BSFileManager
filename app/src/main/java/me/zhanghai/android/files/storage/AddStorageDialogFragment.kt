@@ -62,7 +62,8 @@ class AddStorageDialogFragment : AppCompatDialogFragment() {
             } else null,
             R.string.storage_add_storage_document_tree to
                 AddDocumentTreeActivity::class.createIntent(),
-            R.string.storage_add_storage_ftp_server to
+            // BS: only the encrypted kinds, see EditFtpServerFragment
+            R.string.storage_add_storage_ftps_server to
                 EditFtpServerActivity::class.createIntent().putArgs(EditFtpServerFragment.Args()),
             R.string.storage_add_storage_sftp_server to
                 EditSftpServerActivity::class.createIntent().putArgs(EditSftpServerFragment.Args()),

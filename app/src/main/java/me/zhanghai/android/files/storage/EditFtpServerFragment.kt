@@ -74,7 +74,7 @@ class EditFtpServerFragment : Fragment() {
                 if (args.server != null) {
                     R.string.storage_edit_ftp_server_title_edit
                 } else {
-                    R.string.storage_edit_ftp_server_title_add
+                    R.string.storage_edit_ftps_server_title_add
                 }
             )
         }
@@ -88,9 +88,10 @@ class EditFtpServerFragment : Fragment() {
             UnfilteredArrayAdapter(
                 binding.protocolEdit.context, R.layout.dropdown_item,
                 objects = getTextArray(R.array.storage_edit_ftp_server_protocol_entries)
+                    .filterIndexed { index, _ -> Protocol.entries[index] in protocols }
             )
         )
-        protocol = Protocol.FTP
+        protocol = Protocol.FTPES
         binding.protocolEdit.doAfterTextChanged {
             updateNamePlaceholder()
             updatePortPlaceholder()
@@ -201,17 +202,23 @@ class EditFtpServerFragment : Fragment() {
         binding.portLayout.placeholderText = protocol.defaultPort.toString()
     }
 
+    // BS: plain FTP isn't encrypted, so it's only offered for a server already saved with it
+    private val protocols: List<Protocol>
+        get() = Protocol.entries.filter {
+            it != Protocol.FTP || args.server?.authority?.protocol == Protocol.FTP
+        }
+
     private var protocol: Protocol
         get() {
             val adapter = binding.protocolEdit.adapter
             val items = List(adapter.count) { adapter.getItem(it) as CharSequence }
             val selectedItem = binding.protocolEdit.text
             val selectedIndex = items.indexOfFirst { TextUtils.equals(it, selectedItem) }
-            return Protocol.entries[selectedIndex]
+            return protocols[selectedIndex]
         }
         set(value) {
             val adapter = binding.protocolEdit.adapter
-            val item = adapter.getItem(value.ordinal) as CharSequence
+            val item = adapter.getItem(protocols.indexOf(value)) as CharSequence
             binding.protocolEdit.setText(item, false)
         }
 
