@@ -86,6 +86,8 @@ import me.zhanghai.android.files.provider.common.setSeLinuxContext
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.common.toModeString
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.recyclebin.RecycleBin
+import me.zhanghai.android.files.recyclebin.RecycledFile
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
@@ -940,9 +942,22 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
     } while (retry)
 }
 
-class DeleteFileJob(private val paths: List<Path>) : FileJob() {
+class DeleteFileJob(
+    private val paths: List<Path>,
+    // BS: always called at the end, even after an error or a cancel
+    private val onFinished: (() -> Unit)? = null
+) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
+        try {
+            deleteAll()
+        } finally {
+            onFinished?.invoke()
+        }
+    }
+
+    @Throws(IOException::class)
+    private fun deleteAll() {
         val scanInfo = scan(paths, R.plurals.file_job_delete_scan_notification_title_format)
         val transferInfo = TransferInfo(scanInfo, null)
         val actionAllInfo = ActionAllInfo()
@@ -2331,4 +2346,121 @@ private fun FileJob.postWriteNotification(transferInfo: TransferInfo) {
     val max = size.toInt()
     val progress = transferredSize.toInt()
     postNotification(title, text, null, null, max, progress, false, true)
+}
+
+// BS: recycle bin
+
+class RecycleFileJob(private val paths: List<Path>) : FileJob() {
+    @Throws(IOException::class)
+    override fun run() {
+        val actionAllInfo = ActionAllInfo()
+        val time = RecycleBin.newTime()
+        try {
+            for (path in paths) {
+                retryOrSkip(
+                    path, R.string.recycle_bin_recycle_error_title,
+                    R.string.recycle_bin_recycle_error_message_format, actionAllInfo
+                ) {
+                    try {
+                        RecycleBin.recycle(path, time)
+                    } catch (e: FileAlreadyExistsException) {
+                        // Only if the clock was set back to a moment that's already in the bin.
+                        RecycleBin.recycle(path, RecycleBin.newTime())
+                    }
+                }
+                throwIfInterrupted()
+            }
+        } finally {
+            RecycleBin.notifyChanged()
+        }
+    }
+}
+
+class RestoreRecycledFileJob(
+    private val files: List<RecycledFile>,
+    private val onFinished: () -> Unit
+) : FileJob() {
+    @Throws(IOException::class)
+    override fun run() {
+        val actionAllInfo = ActionAllInfo()
+        var restoredCount = 0
+        var renamedPath: Path? = null
+        try {
+            for (file in files) {
+                retryOrSkip(
+                    file.path, R.string.recycle_bin_restore_error_title,
+                    R.string.recycle_bin_restore_error_message_format, actionAllInfo
+                ) {
+                    val path = RecycleBin.restore(file)
+                    ++restoredCount
+                    if (path != file.original) {
+                        renamedPath = path
+                    }
+                }
+                throwIfInterrupted()
+            }
+        } finally {
+            onFinished()
+            val newPath = renamedPath
+            if (newPath != null) {
+                showToast(
+                    getString(
+                        R.string.recycle_bin_restored_renamed_format, getFileName(newPath)
+                    ), Toast.LENGTH_LONG
+                )
+            } else if (restoredCount > 0) {
+                showToast(
+                    getQuantityString(
+                        R.plurals.recycle_bin_restored_format, restoredCount, restoredCount
+                    )
+                )
+            }
+        }
+    }
+}
+
+@Throws(InterruptedIOException::class)
+private fun FileJob.retryOrSkip(
+    path: Path,
+    @StringRes errorTitleRes: Int,
+    @StringRes errorMessageFormatRes: Int,
+    actionAllInfo: ActionAllInfo,
+    action: () -> Unit
+) {
+    var retry: Boolean
+    do {
+        retry = false
+        try {
+            action()
+        } catch (e: InterruptedIOException) {
+            throw e
+        } catch (e: IOException) {
+            e.printStackTrace()
+            if (actionAllInfo.skipCopyMoveError) {
+                return
+            }
+            if (e is UserActionRequiredException && showUserAction(e)) {
+                retry = true
+                continue
+            }
+            val result = showErrorDialog(
+                getString(errorTitleRes),
+                getString(errorMessageFormatRes, getFileName(path), e.toString()),
+                getReadOnlyFileStore(path, e),
+                true,
+                getString(R.string.retry),
+                getString(R.string.skip),
+                getString(android.R.string.cancel)
+            )
+            when (result.action) {
+                FileJobErrorAction.POSITIVE -> retry = true
+                FileJobErrorAction.NEGATIVE ->
+                    if (result.isAll) {
+                        actionAllInfo.skipCopyMoveError = true
+                    }
+                FileJobErrorAction.CANCELED -> {}
+                FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
+            }
+        }
+    } while (retry)
 }

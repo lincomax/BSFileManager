@@ -9,6 +9,15 @@
 
     <string name="pref_default_value_empty" />
 
+    <string name="pref_key_recycle_bin_auto_delete_days">key_recycle_bin_auto_delete_days</string>
+    <string name="pref_default_value_recycle_bin_auto_delete_days">0</string>
+    <string-array name="pref_entry_values_recycle_bin_auto_delete_days">
+        <item>0</item>
+        <item>3</item>
+        <item>7</item>
+        <item>14</item>
+        <item>30</item>
+    </string-array>
     <string name="pref_key_storages">key_storages</string>
     <string name="pref_key_file_list_default_directory">key_file_list_default_directory</string>
     <string name="pref_key_file_list_persistent_drawer_open">key_file_list_persistent_drawer_open</string>

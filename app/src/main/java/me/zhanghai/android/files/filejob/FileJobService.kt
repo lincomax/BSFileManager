@@ -15,6 +15,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
+import me.zhanghai.android.files.recyclebin.RecycledFile
 import me.zhanghai.android.files.util.ForegroundNotificationManager
 import me.zhanghai.android.files.util.WakeWifiLock
 import me.zhanghai.android.files.util.removeFirst
@@ -131,8 +132,18 @@ class FileJobService : Service() {
             startJob(CreateFileJob(path, createDirectory), context)
         }
 
-        fun delete(paths: List<Path>, context: Context) {
-            startJob(DeleteFileJob(paths), context)
+        fun delete(paths: List<Path>, context: Context, onFinished: (() -> Unit)? = null) {
+            startJob(DeleteFileJob(paths, onFinished), context)
+        }
+
+        // BS
+        fun recycle(paths: List<Path>, context: Context) {
+            startJob(RecycleFileJob(paths), context)
+        }
+
+        // BS
+        fun restoreRecycled(files: List<RecycledFile>, context: Context, onFinished: () -> Unit) {
+            startJob(RestoreRecycledFileJob(files, onFinished), context)
         }
 
         fun move(sources: List<Path>, targetDirectory: Path, context: Context) {

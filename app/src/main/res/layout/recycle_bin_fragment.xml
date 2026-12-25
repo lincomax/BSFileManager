@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <!-- The window's path bar goes here, see RecycleBinWindowFragment. -->
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/emptyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="24dp"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:scrollbars="vertical" />
+    </FrameLayout>
+
+    <!-- Shown while selecting, like the footer on Local. -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/selectToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?colorSurface"
+        android:elevation="@dimen/design_appbar_elevation"
+        android:minHeight="?actionBarSize"
+        android:paddingStart="@dimen/file_list_toolbar_padding_start"
+        android:theme="?actionBarTheme"
+        android:visibility="gone"
+        app:navigationContentDescription="@string/close"
+        app:navigationIcon="@drawable/close_icon_control_normal_24dp"
+        app:popupTheme="?actionBarPopupTheme" />
+</LinearLayout>

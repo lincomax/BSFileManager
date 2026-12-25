@@ -74,6 +74,13 @@
             android:title="@string/settings_bookmark_directories_title"
             android:summary="@string/settings_bookmark_directories_summary_empty" />
 
+        <rikka.preference.SimpleMenuPreference
+            android:key="@string/pref_key_recycle_bin_auto_delete_days"
+            android:title="@string/recycle_bin_auto_delete_title"
+            android:defaultValue="@string/pref_default_value_recycle_bin_auto_delete_days"
+            android:entries="@array/recycle_bin_auto_delete_entries"
+            android:entryValues="@array/pref_entry_values_recycle_bin_auto_delete_days"
+            app:useSimpleSummaryProvider="true" />
         <me.zhanghai.android.files.settings.RootStrategyPreference
             android:key="@string/pref_key_root_strategy"
             android:title="@string/settings_root_strategy_title"

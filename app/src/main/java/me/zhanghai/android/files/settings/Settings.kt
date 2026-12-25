@@ -32,6 +32,13 @@ object Settings {
             listOf(FileSystemRoot(null, true), PrimaryStorageVolume(null, true))
         )
 
+    // BS: number of days as text, 0 for off
+    val RECYCLE_BIN_AUTO_DELETE_DAYS: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_recycle_bin_auto_delete_days,
+            R.string.pref_default_value_recycle_bin_auto_delete_days
+        )
+
     val FILE_LIST_DEFAULT_DIRECTORY: SettingLiveData<Path> =
         ParcelValueSettingLiveData(
             R.string.pref_key_file_list_default_directory,

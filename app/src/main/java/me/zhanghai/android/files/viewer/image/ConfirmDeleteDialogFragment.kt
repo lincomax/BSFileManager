@@ -9,11 +9,11 @@ import android.app.Dialog
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatDialogFragment
 import androidx.fragment.app.Fragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.recyclebin.createDeleteDialog
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.args
@@ -27,11 +27,12 @@ class ConfirmDeleteDialogFragment : AppCompatDialogFragment() {
         get() = requireParentFragment() as Listener
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return MaterialAlertDialogBuilder(requireContext(), theme)
-            .setMessage(getString(R.string.image_viewer_delete_message_format, args.path.fileName))
-            .setPositiveButton(android.R.string.ok) { _, _ -> listener.delete(args.path) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
+        val name = args.path.fileName.toString()
+        return createDeleteDialog(
+            listOf(args.path), null,
+            getString(R.string.recycle_bin_move_message_file_format, name),
+            getString(R.string.image_viewer_delete_message_format, name)
+        ) { listener.delete(args.path, it) }
     }
 
     companion object {
@@ -44,6 +45,6 @@ class ConfirmDeleteDialogFragment : AppCompatDialogFragment() {
     class Args(val path: @WriteWith<ParcelableParceler> Path) : ParcelableArgs
 
     interface Listener {
-        fun delete(path: Path)
+        fun delete(path: Path, permanently: Boolean)
     }
 }

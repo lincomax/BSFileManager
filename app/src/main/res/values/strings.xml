@@ -809,6 +809,56 @@
     <string name="window_local" translatable="false">Local</string>
     <string name="window_recycle_bin" translatable="false">Recycle Bin</string>
     <string name="window_lan" translatable="false">Network</string>
+    <string name="recycle_bin_empty_message" translatable="false">The Recycle Bin is empty.</string>
+    <string name="recycle_bin_no_match" translatable="false">Nothing in the Recycle Bin matches.</string>
+    <string name="recycle_bin_move_title" translatable="false">Move to Recycle Bin</string>
+    <string name="recycle_bin_move_message_file_format" translatable="false">Move “%1$s” to the Recycle Bin?</string>
+    <string name="recycle_bin_move_message_directory_format" translatable="false">Move folder “%1$s” and its contents to the Recycle Bin?</string>
+    <plurals name="recycle_bin_move_message_files_format" translatable="false">
+        <item quantity="one">Move %1$,d file to the Recycle Bin?</item>
+        <item quantity="other">Move %1$,d files to the Recycle Bin?</item>
+    </plurals>
+    <plurals name="recycle_bin_move_message_directories_format" translatable="false">
+        <item quantity="one">Move %1$,d folder and its contents to the Recycle Bin?</item>
+        <item quantity="other">Move %1$,d folders and their contents to the Recycle Bin?</item>
+    </plurals>
+    <plurals name="recycle_bin_move_message_mixed_format" translatable="false">
+        <item quantity="one">Move %1$,d item to the Recycle Bin?</item>
+        <item quantity="other">Move %1$,d items to the Recycle Bin?</item>
+    </plurals>
+    <string name="recycle_bin_size_format" translatable="false">Size: %1$s</string>
+    <string name="recycle_bin_unavailable_message" translatable="false">This is permanent. Items here can’t go to the Recycle Bin.</string>
+    <string name="recycle_bin_restore" translatable="false">Restore</string>
+    <string name="recycle_bin_delete" translatable="false">Delete permanently</string>
+    <string name="recycle_bin_empty" translatable="false">Empty Recycle Bin</string>
+    <plurals name="recycle_bin_delete_message_format" translatable="false">
+        <item quantity="one">Permanently delete %1$,d item (%2$s)? This can’t be undone.</item>
+        <item quantity="other">Permanently delete %1$,d items (%2$s)? This can’t be undone.</item>
+    </plurals>
+    <string name="recycle_bin_details_format" translatable="false">From: %1$s\nDeleted: %2$s\nSize: %3$s</string>
+    <plurals name="recycle_bin_title_format" translatable="false">
+        <item quantity="one">Recycle Bin (%1$,d item, %2$s)</item>
+        <item quantity="other">Recycle Bin (%1$,d items, %2$s)</item>
+    </plurals>
+    <string name="recycle_bin_size_unknown" translatable="false">…</string>
+    <string name="recycle_bin_sort_by_deleted" translatable="false">Date deleted</string>
+    <plurals name="recycle_bin_restored_format" translatable="false">
+        <item quantity="one">Restored</item>
+        <item quantity="other">Restored %1$,d items</item>
+    </plurals>
+    <string name="recycle_bin_restored_renamed_format" translatable="false">Name was taken, so it was restored as “%1$s”</string>
+    <string name="recycle_bin_recycle_error_title" translatable="false">Couldn’t move to Recycle Bin</string>
+    <string name="recycle_bin_recycle_error_message_format" translatable="false">“%1$s” wasn’t deleted. To delete it anyway, skip it here, then delete it again with “Move to Recycle Bin” unchecked.\n%2$s</string>
+    <string name="recycle_bin_restore_error_title" translatable="false">Couldn’t restore</string>
+    <string name="recycle_bin_restore_error_message_format" translatable="false">“%1$s” is still in the Recycle Bin.\n%2$s</string>
+    <string name="recycle_bin_auto_delete_title" translatable="false">Auto-delete from Recycle Bin</string>
+    <string-array name="recycle_bin_auto_delete_entries" translatable="false">
+        <item>Off</item>
+        <item>After 3 days</item>
+        <item>After 7 days</item>
+        <item>After 14 days</item>
+        <item>After 30 days</item>
+    </string-array>
     <string name="window_lan_no_match" translatable="false">No saved server matches.</string>
     <string name="window_lan_empty" translatable="false">No saved servers yet. Tap + to add an SMB, FTPS, SFTP or WebDAV server.</string>
 </resources>

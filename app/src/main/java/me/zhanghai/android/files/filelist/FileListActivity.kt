@@ -413,6 +413,7 @@ private class WindowsAdapter(activity: FragmentActivity, private val launchInten
             WINDOW_LOCAL -> FileListFragment().putArgs(FileListFragment.Args(launchIntent)).also {
                 it.requireArguments().putInt(ARG_WINDOW_INDEX, WINDOW_LOCAL)
             }
+            WINDOW_RECYCLE_BIN -> RecycleBinWindowFragment()
             else -> LanWindowFragment()
         }
 }

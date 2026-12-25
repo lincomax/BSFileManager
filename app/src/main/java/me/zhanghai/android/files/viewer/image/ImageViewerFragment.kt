@@ -24,6 +24,7 @@ import java8.nio.file.Path
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.recyclebin.RecycleBin
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.provider.common.delete
@@ -160,9 +161,14 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         ConfirmDeleteDialogFragment.show(currentPath, this)
     }
 
-    override fun delete(path: Path) {
+    override fun delete(path: Path, permanently: Boolean) {
         try {
-            path.delete()
+            if (permanently) {
+                path.delete()
+            } else {
+                RecycleBin.recycle(path, RecycleBin.newTime())
+                RecycleBin.notifyChanged()
+            }
         } catch (e: IOException) {
             e.printStackTrace()
             showToast(e.toString())
