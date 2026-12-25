@@ -1,20 +1,3 @@
 BS File Manager beta, based on Material Files 1.7.5.
 
-- The main screen is now three windows: Local, Recycle Bin and Network. Swipe between them in either direction, or tap their icons in the top bar. They wrap around, so you never hit an end
-- Recycle Bin: Delete now moves things there by default. Uncheck "Move to Recycle Bin" in the delete dialog to delete for good. Files in network storage and archives are always deleted for good
-- Recycle Bin window: restore items, delete them for good or empty the bin. Search and sort work there too
-- Settings > Behavior: new "Auto-delete from Recycle Bin" option, from 3 to 30 days, off by default
-- Network window: lists your saved SMB, FTPS, SFTP and WebDAV servers, with search, sort and a + button to add one
-- Pin to top: keeps files and folders above everything else in their folder. It's in the file ⋮ menu, and in the selection bar's ⋮ menu for several at once
-- Selecting files shows the action bar at the bottom of the screen
-- Copying or cutting shows a Paste button above the + button instead of a bar
-- Settings > Interface: new "Large icons" option, off by default, makes icons in lists as big as thumbnails
-- Settings > Interface: new "Top bar menu" and "File menu" options to reorder or hide their items
-- The file ⋮ menu always opens in the middle of the screen
-- Press back twice to exit
-- Dialogs keep more of their space when the keyboard is open
-- "Internal shared storage" is now "Internal Storage", and "Show hidden files" is now "Show hidden"
-- New FTP servers have to use encryption (FTPS)
-- Saved server passwords are left out of Android backups
-- Firebase analytics and crash reporting are removed
-- New app icon. The app has its own ID, so it installs alongside Material Files
+- About screen: shows the name BS File Manager, links to its own GitHub page and no longer has the Author card. Material Files is still credited under Licenses

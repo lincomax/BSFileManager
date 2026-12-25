@@ -2,6 +2,10 @@
 
 Based on Material Files. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
 
+## v1.7.5.2 (not yet built)
+
+- About screen: shows the name BS File Manager, links to its own GitHub page and no longer has the Author card. Material Files is still credited under Licenses
+
 ## v1.7.5.1 (2026-12-24)
 
 - The main screen is now three windows: Local, Recycle Bin and Network. Swipe between them in either direction, or tap their icons in the top bar. They wrap around, so you never hit an end

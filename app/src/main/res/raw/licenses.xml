@@ -8,6 +8,13 @@
 <notices>
 
     <notice>
+        <name>BS File Manager</name>
+        <url>https://github.com/lincomax/BSFileManager</url>
+        <copyright>Modified version of Material Files, 2026. Copyright 2018 Hai Zhang</copyright>
+        <license>GNU General Public License 3.0</license>
+    </notice>
+
+    <notice>
         <name>Material Files</name>
         <url>https://github.com/zhanghai/MaterialFiles</url>
         <copyright>Copyright 2018 Hai Zhang</copyright>
