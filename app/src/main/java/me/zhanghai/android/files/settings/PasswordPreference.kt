@@ -30,6 +30,7 @@ class PasswordPreference : EditTextPreference {
     ) : super(context, attrs, defStyleAttr, defStyleRes)
 
     init {
+        preferenceDataStore = SecretPreferenceDataStore
         if (summaryProvider is AndroidXEditTextPreference.SimpleSummaryProvider) {
             summaryProvider = SimpleSummaryProvider
         }

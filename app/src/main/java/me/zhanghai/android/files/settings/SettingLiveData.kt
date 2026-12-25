@@ -38,6 +38,8 @@ abstract class SettingLiveData<T>(
     private fun getSharedPreferences(nameSuffix: String?): SharedPreferences =
         if (nameSuffix == null) {
             defaultSharedPreferences
+        } else if (nameSuffix == SECRET_PREFERENCES_NAME) {
+            secretSharedPreferences
         } else {
             val name = "${PreferenceManagerCompat.getDefaultSharedPreferencesName(application)
             }_$nameSuffix"
