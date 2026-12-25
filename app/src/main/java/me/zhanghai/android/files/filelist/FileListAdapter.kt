@@ -202,7 +202,7 @@ class FileListAdapter(
             }
             popupMenu = PopupMenu(menuButton.context, menuButton)
                 .apply { inflate(R.menu.file_item) }
-            menuButton.setOnClickListener { popupMenu.show() }
+            menuButton.setOnClickListener { popupMenu.showCentered(menuButton) }
         }
     }
 
