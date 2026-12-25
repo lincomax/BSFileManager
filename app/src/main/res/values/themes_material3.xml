@@ -13,6 +13,8 @@
     </style>
     <style name="Platform.Theme.MaterialFiles.Material3" parent="Platform.V23.Theme.MaterialFiles.Material3" />
     <style name="Base.Theme.MaterialFiles.Material3" parent="Platform.Theme.MaterialFiles.Material3">
+        <!-- BS: smaller gaps above and below dialogs, so they aren't squashed when the keyboard is up -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MaterialFiles.Material3.MaterialAlertDialog</item>
 
         <item name="actionBarTheme">@style/ThemeOverlay.MaterialFiles.ActionBar</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.ActionBarPopup</item>
@@ -102,4 +104,12 @@
     <style name="Theme.MaterialFiles.Material3.Black" />
     <style name="Theme.MaterialFiles.Material3.Translucent.Black" />
     <style name="Theme.MaterialFiles.Material3.Immersive.Black" />
+    <style name="ThemeOverlay.MaterialFiles.Material3.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.MaterialFiles.Material3</item>
+    </style>
+
+    <style name="MaterialAlertDialog.MaterialFiles.Material3" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundInsetTop">24dp</item>
+        <item name="backgroundInsetBottom">24dp</item>
+    </style>
 </resources>

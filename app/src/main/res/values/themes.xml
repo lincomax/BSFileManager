@@ -13,6 +13,8 @@
     </style>
     <style name="Platform.Theme.MaterialFiles" parent="Platform.V23.Theme.MaterialFiles" />
     <style name="Base.Theme.MaterialFiles" parent="Platform.Theme.MaterialFiles">
+        <!-- BS: smaller gaps above and below dialogs, so they aren't squashed when the keyboard is up -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.MaterialFiles.MaterialAlertDialog</item>
 
         <item name="actionBarTheme">@style/ThemeOverlay.MaterialFiles.ActionBar</item>
         <item name="actionBarPopupTheme">@style/ThemeOverlay.MaterialFiles.ActionBarPopup</item>
@@ -90,4 +92,12 @@
         <item name="colorAppBarSurface">@color/dark_50_percent</item>
     </style>
     <style name="Theme.MaterialFiles.Immersive" parent="Base.Theme.MaterialFiles.Immersive" />
+    <style name="ThemeOverlay.MaterialFiles.MaterialAlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.MaterialFiles</item>
+    </style>
+
+    <style name="MaterialAlertDialog.MaterialFiles" parent="MaterialAlertDialog.MaterialComponents">
+        <item name="backgroundInsetTop">24dp</item>
+        <item name="backgroundInsetBottom">24dp</item>
+    </style>
 </resources>
