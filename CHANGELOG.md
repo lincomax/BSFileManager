@@ -4,6 +4,7 @@ Based on Material Files. Each entry is compiled from that release's commits, lea
 
 ## v1.7.5.2 (not yet built)
 
+- Recycle Bin: fixed the error that kept anything inside a folder from being moved there
 - About screen: shows the name BS File Manager, links to its own GitHub page and no longer has the Author card. Material Files is still credited under Licenses
 
 ## v1.7.5.1 (2026-12-24)

@@ -30,7 +30,7 @@ import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filejob.FileJobService
-import me.zhanghai.android.files.provider.common.createDirectories
+import me.zhanghai.android.files.provider.common.createDirectory
 import me.zhanghai.android.files.provider.common.createFile
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.exists
@@ -128,9 +128,7 @@ object RecycleBin {
     fun recycle(path: Path, time: Long) {
         val location = locate(path) ?: throw IOException("No recycle bin for $path")
         val bin = location.root.resolve(DIRECTORY_NAME)
-        if (!bin.isDirectory()) {
-            bin.createDirectories()
-        }
+        createMissingDirectories(bin)
         // keeps deleted pictures and music out of galleries and players
         val noMedia = bin.resolve(".nomedia")
         if (!noMedia.exists()) {
@@ -144,7 +142,7 @@ object RecycleBin {
         val batch = bin.resolve("$time-$depth")
         val target = batch.resolve(location.relativePath)
         try {
-            target.parent.createDirectories()
+            createMissingDirectories(target.parent)
             move(path, target)
         } catch (e: IOException) {
             removeEmptyParents(target, batch)
@@ -159,9 +157,7 @@ object RecycleBin {
     @Throws(IOException::class)
     fun restore(file: RecycledFile): Path {
         val directory = file.original.parent
-        if (!directory.isDirectory()) {
-            directory.createDirectories()
-        }
+        createMissingDirectories(directory)
         var target = file.original
         var number = 1
         while (true) {
@@ -175,6 +171,24 @@ object RecycleBin {
         }
         removeEmptyParents(file.path, file.batch)
         return target
+    }
+
+    // Files.createDirectories() loops over the path when more than one folder is missing, and
+    // Material's paths throw UnsupportedOperationException for that
+    @Throws(IOException::class)
+    private fun createMissingDirectories(directory: Path) {
+        if (directory.isDirectory()) {
+            return
+        }
+        directory.parent?.let { createMissingDirectories(it) }
+        try {
+            directory.createDirectory()
+        } catch (e: FileAlreadyExistsException) {
+            // fine if something else created the same folder just now
+            if (!directory.isDirectory()) {
+                throw e
+            }
+        }
     }
 
     // fails with FileAlreadyExistsException instead of replacing the target
@@ -202,11 +216,14 @@ object RecycleBin {
     private fun removeEmptyParents(path: Path, batch: Path) {
         var directory = path.parent
         while (directory != null && directory.startsWith(batch)) {
-            try {
-                // only ever removes an empty folder
-                directory.delete()
-            } catch (e: IOException) {
-                return
+            // it's missing if creating the folders failed partway
+            if (directory.isDirectory(LinkOption.NOFOLLOW_LINKS)) {
+                try {
+                    // only ever removes an empty folder
+                    directory.delete()
+                } catch (e: IOException) {
+                    return
+                }
             }
             directory = directory.parent
         }
