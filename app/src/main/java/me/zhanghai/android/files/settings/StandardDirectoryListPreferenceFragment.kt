@@ -5,20 +5,23 @@
 
 package me.zhanghai.android.files.settings
 
+import android.content.Context
 import android.os.Bundle
 import androidx.preference.Preference
+import androidx.preference.PreferenceViewHolder
 import androidx.preference.SwitchPreferenceCompat
+import java8.nio.file.Path
 import me.zhanghai.android.files.compat.getDrawableCompat
 import me.zhanghai.android.files.compat.setTintCompat
+import me.zhanghai.android.files.filelist.toUserFriendlyString
 import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
 import me.zhanghai.android.files.navigation.StandardDirectory
-import me.zhanghai.android.files.navigation.getExternalStorageDirectory
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.valueCompat
 
 class StandardDirectoryListPreferenceFragment : PreferenceFragmentCompat(),
-    Preference.OnPreferenceClickListener {
+    Preference.OnPreferenceClickListener, StandardDirectoryPathDialogFragment.Listener {
     override fun onCreatePreferencesFix(
         savedInstanceState: Bundle?,
         rootKey: String?
@@ -49,9 +52,9 @@ class StandardDirectoryListPreferenceFragment : PreferenceFragmentCompat(),
         val secondaryTextColor = context.getColorByAttr(android.R.attr.textColorSecondary)
         for (standardDirectory in standardDirectories) {
             val key = standardDirectory.key
-            var preference = oldPreferences[key] as SwitchPreferenceCompat?
+            var preference = oldPreferences[key] as StandardDirectoryPreference?
             if (preference == null) {
-                preference = SwitchPreferenceCompat(context).apply {
+                preference = StandardDirectoryPreference(context).apply {
                     this.key = key
                     isPersistent = false
                     onPreferenceClickListener = this@StandardDirectoryListPreferenceFragment
@@ -63,8 +66,13 @@ class StandardDirectoryListPreferenceFragment : PreferenceFragmentCompat(),
                     setTintCompat(secondaryTextColor)
                 }
                 title = standardDirectory.getTitle(context)
-                summary = getExternalStorageDirectory(standardDirectory.relativePath)
+                summary = standardDirectory.path.toUserFriendlyString()
                 isChecked = standardDirectory.isEnabled
+                onLongClick = {
+                    StandardDirectoryPathDialogFragment.show(
+                        standardDirectory, this@StandardDirectoryListPreferenceFragment
+                    )
+                }
             }
             preferenceScreen.addPreference(preference)
         }
@@ -84,5 +92,27 @@ class StandardDirectoryListPreferenceFragment : PreferenceFragmentCompat(),
         }
         Settings.STANDARD_DIRECTORY_SETTINGS.putValue(settingsList)
         return true
+    }
+
+    // BS
+    override fun setStandardDirectoryPath(key: String, customPath: Path?) {
+        val customPaths = Settings.STANDARD_DIRECTORY_PATHS.valueCompat
+        Settings.STANDARD_DIRECTORY_PATHS.putValue(
+            if (customPath != null) customPaths + (key to customPath) else customPaths - key
+        )
+    }
+
+    // BS: the usual switch, but it can also be long-pressed
+    private class StandardDirectoryPreference(context: Context) : SwitchPreferenceCompat(context) {
+        var onLongClick: (() -> Unit)? = null
+
+        override fun onBindViewHolder(holder: PreferenceViewHolder) {
+            super.onBindViewHolder(holder)
+
+            holder.itemView.setOnLongClickListener {
+                onLongClick?.invoke()
+                true
+            }
+        }
     }
 }

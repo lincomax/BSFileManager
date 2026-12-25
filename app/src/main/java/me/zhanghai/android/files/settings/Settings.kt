@@ -163,6 +163,10 @@ object Settings {
     val STANDARD_DIRECTORY_SETTINGS: SettingLiveData<List<StandardDirectorySettings>> =
         ParcelValueSettingLiveData(R.string.pref_key_standard_directory_settings, emptyList())
 
+    // BS: only the ones that were changed, by StandardDirectory.key
+    val STANDARD_DIRECTORY_PATHS: SettingLiveData<Map<String, Path>> =
+        ParcelValueSettingLiveData(R.string.pref_key_standard_directory_paths, emptyMap())
+
     val BOOKMARK_DIRECTORIES: SettingLiveData<List<BookmarkDirectory>> =
         ParcelValueSettingLiveData(
             R.string.pref_key_bookmark_directories, listOf(

@@ -209,7 +209,7 @@ private val standardDirectoryItems: List<NavigationItem>
 
 private class StandardDirectoryItem(
     private val standardDirectory: StandardDirectory
-) : PathItem(Paths.get(getExternalStorageDirectory(standardDirectory.relativePath))) {
+) : PathItem(standardDirectory.path) {
     init {
         require(standardDirectory.isEnabled)
     }
@@ -232,10 +232,11 @@ private class StandardDirectoryItem(
 val standardDirectories: List<StandardDirectory>
     get() {
         val settingsMap = Settings.STANDARD_DIRECTORY_SETTINGS.valueCompat.associateBy { it.id }
+        val customPaths = Settings.STANDARD_DIRECTORY_PATHS.valueCompat
         return defaultStandardDirectories.map {
             val settings = settingsMap[it.key]
             if (settings != null) it.withSettings(settings) else it
-        }
+        }.map { it.copy(customPath = customPaths[it.key]) }
     }
 
 private const val relativePathSeparator = ":"

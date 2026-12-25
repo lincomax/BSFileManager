@@ -876,4 +876,5 @@
     <string name="custom_menu_summary" translatable="false">Reorder or hide items</string>
     <string name="custom_menu_reset" translatable="false">Reset to default</string>
     <string name="window_paste_cancelled" translatable="false">Paste cancelled</string>
+    <string name="settings_standard_directory_path_title" translatable="false">Custom path</string>
 </resources>

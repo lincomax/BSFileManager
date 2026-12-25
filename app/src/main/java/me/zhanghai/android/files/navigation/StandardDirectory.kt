@@ -8,13 +8,17 @@ package me.zhanghai.android.files.navigation
 import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import java8.nio.file.Path
+import java8.nio.file.Paths
 
 data class StandardDirectory internal constructor(
     @DrawableRes val iconRes: Int,
     @StringRes private val titleRes: Int,
     private val customTitle: String?,
     val relativePath: String,
-    val isEnabled: Boolean
+    val isEnabled: Boolean,
+    // BS: typed after a long-press in Settings, null for the usual place
+    private val customPath: Path? = null
 ) {
     constructor(
         @DrawableRes iconRes: Int,
@@ -28,6 +32,12 @@ data class StandardDirectory internal constructor(
 
     val key: String
         get() = relativePath
+
+    val defaultPath: Path
+        get() = Paths.get(getExternalStorageDirectory(relativePath))
+
+    val path: Path
+        get() = customPath ?: defaultPath
 
     fun getTitle(context: Context): String =
         if (!customTitle.isNullOrEmpty()) customTitle else context.getString(titleRes)
