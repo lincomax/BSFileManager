@@ -86,6 +86,7 @@ import me.zhanghai.android.files.provider.common.setSeLinuxContext
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.common.toModeString
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.pinnedfiles.PinnedFiles
 import me.zhanghai.android.files.recyclebin.RecycleBin
 import me.zhanghai.android.files.recyclebin.RecycledFile
 import me.zhanghai.android.files.util.asFileName
@@ -1554,6 +1555,7 @@ class RenameFileJob(private val path: Path, private val newName: String) : FileJ
     override fun run() {
         val newPath = path.resolveSibling(newName)
         rename(path, newPath)
+        PinnedFiles.onRenamed(path, newPath)
     }
 }
 

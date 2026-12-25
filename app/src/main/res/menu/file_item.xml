@@ -28,6 +28,10 @@
         android:title="@string/rename" />
 
     <item
+        android:id="@+id/action_pin"
+        android:title="@string/file_item_action_pin" />
+
+    <item
         android:id="@+id/action_extract"
         android:title="@string/file_item_action_extract" />
 

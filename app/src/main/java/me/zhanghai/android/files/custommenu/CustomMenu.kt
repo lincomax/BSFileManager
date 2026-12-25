@@ -53,6 +53,7 @@ enum class CustomMenu(@StringRes val titleRes: Int, private val items: List<Cust
             CustomMenuItem("copy", R.id.action_copy, R.string.copy),
             CustomMenuItem("delete", R.id.action_delete, R.string.delete),
             CustomMenuItem("rename", R.id.action_rename, R.string.rename),
+            CustomMenuItem("pin", R.id.action_pin, R.string.file_item_action_pin),
             CustomMenuItem("extract", R.id.action_extract, R.string.file_item_action_extract),
             CustomMenuItem("archive", R.id.action_archive, R.string.file_item_action_archive),
             CustomMenuItem("share", R.id.action_share, R.string.share),

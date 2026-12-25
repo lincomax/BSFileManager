@@ -83,6 +83,7 @@ import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.NavigationFragment
 import me.zhanghai.android.files.navigation.NavigationRootMapLiveData
+import me.zhanghai.android.files.pinnedfiles.PinnedFiles
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -405,6 +406,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.selectedFilesLiveData.observe(viewLifecycleOwner) { onSelectedFilesChanged(it) }
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
+        // BS
+        Settings.PINNED_FILES.observe(viewLifecycleOwner) { onPinnedFilesChanged(it) }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
@@ -978,6 +981,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     }
                 )
             menu.findItem(R.id.action_delete).isVisible = !isAnyFileReadOnly
+            menu.findItem(R.id.action_pin).setTitle(
+                if (areAllPinned(files)) {
+                    R.string.file_item_action_unpin
+                } else {
+                    R.string.file_item_action_pin
+                }
+            )
             val areAllFilesArchiveFiles = files.all { it.isArchiveFile }
             menu.findItem(R.id.action_extract).isVisible = areAllFilesArchiveFiles
             val isCurrentPathReadOnly = viewModel.currentPath.fileSystem.isReadOnly
@@ -1021,6 +1031,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             }
             R.id.action_delete -> {
                 confirmDeleteFiles(viewModel.selectedFiles)
+                true
+            }
+            R.id.action_pin -> {
+                togglePinned(viewModel.selectedFiles)
                 true
             }
             R.id.action_extract -> {
@@ -1295,6 +1309,30 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     private fun onFileNameEllipsizeChanged(fileNameEllipsize: TextUtils.TruncateAt) {
         adapter.nameEllipsize = fileNameEllipsize
+    }
+
+    private fun onPinnedFilesChanged(value: String) {
+        // a newly pinned file goes above the first one, so stay at the top to see it
+        val isAtTop = adapter.itemCount > 0 && !binding.recyclerView.canScrollVertically(-1)
+        adapter.pinnedKeys = PinnedFiles.parseKeys(value)
+        if (isAtTop) {
+            binding.recyclerView.scrollToPosition(0)
+        }
+    }
+
+    override fun setPinned(file: FileItem, isPinned: Boolean) {
+        PinnedFiles.setPinned(listOf(file.path), isPinned)
+    }
+
+    private fun togglePinned(files: FileItemSet) {
+        val paths = files.map { it.path }
+        PinnedFiles.setPinned(paths, !areAllPinned(files))
+        viewModel.selectFiles(files, false)
+    }
+
+    private fun areAllPinned(files: FileItemSet): Boolean {
+        val pinnedKeys = PinnedFiles.keys
+        return files.all { PinnedFiles.getKey(it.path) in pinnedKeys }
     }
 
     override fun clearSelectedFiles() {

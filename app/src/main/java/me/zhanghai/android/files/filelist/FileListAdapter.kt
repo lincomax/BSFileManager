@@ -32,6 +32,7 @@ import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
+import me.zhanghai.android.files.pinnedfiles.PinnedFiles
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.isEncrypted
 import me.zhanghai.android.files.settings.Settings
@@ -64,8 +65,7 @@ class FileListAdapter(
         set(value) {
             _sortOptions = value
             if (!isSearching) {
-                val sortedList = list.sortedWith(value.createComparator())
-                super.replace(sortedList, true)
+                super.replace(sort(list), true)
                 rebuildFilePositionMap()
             }
         }
@@ -87,6 +87,33 @@ class FileListAdapter(
             _nameEllipsize = value
             notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
         }
+
+    // BS: see PinnedFiles
+    var pinnedKeys: Set<String> = emptySet()
+        set(value) {
+            if (field == value) {
+                return
+            }
+            field = value
+            if (!isSearching && itemCount > 0) {
+                super.replace(sort(list), false)
+                rebuildFilePositionMap()
+            }
+            notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
+        }
+
+    private fun isPinned(file: FileItem): Boolean =
+        pinnedKeys.isNotEmpty() && PinnedFiles.getKey(file.path) in pinnedKeys
+
+    /** Pinned files first, and the chosen sorting within both groups */
+    private fun sort(files: List<FileItem>): List<FileItem> {
+        val sortedFiles = files.sortedWith(sortOptions.createComparator())
+        if (pinnedKeys.isEmpty()) {
+            return sortedFiles
+        }
+        val (pinnedFiles, otherFiles) = sortedFiles.partition { isPinned(it) }
+        return pinnedFiles + otherFiles
+    }
 
     fun replaceSelectedFiles(files: FileItemSet) {
         val changedFiles = fileItemSetOf()
@@ -157,7 +184,7 @@ class FileListAdapter(
     fun replaceListAndIsSearching(list: List<FileItem>, isSearching: Boolean) {
         val clear = this.isSearching != isSearching
         this.isSearching = isSearching
-        val sortedList = if (!isSearching) list.sortedWith(sortOptions.createComparator()) else list
+        val sortedList = if (!isSearching) sort(list) else list
         super.replace(sortedList, clear)
         rebuildFilePositionMap()
     }
@@ -223,6 +250,14 @@ class FileListAdapter(
         val isReadOnly = path.fileSystem.isReadOnly
         menu.findItem(R.id.action_cut).isVisible = !hasPickOptions && !isReadOnly
         menu.findItem(R.id.action_copy).isVisible = !hasPickOptions
+        val isFilePinned = isPinned(file)
+        holder.pinImage.isVisible = isFilePinned
+        menu.findItem(R.id.action_pin).apply {
+            isVisible = !hasPickOptions
+            setTitle(
+                if (isFilePinned) R.string.file_item_action_unpin else R.string.file_item_action_pin
+            )
+        }
         val checked = file in selectedFiles
         holder.itemLayout.isChecked = checked
         holder.nameText.apply {
@@ -358,6 +393,10 @@ class FileListAdapter(
                     listener.showRenameFileDialog(file)
                     true
                 }
+                R.id.action_pin -> {
+                    listener.setPinned(file, !isPinned(file))
+                    true
+                }
                 R.id.action_extract -> {
                     listener.extractFile(file)
                     true
@@ -427,6 +466,7 @@ class FileListAdapter(
         val thumbnailIconImage: ImageView?,
         val thumbnailImage: ImageView,
         val appIconBadgeImage: ImageView,
+        val pinImage: ImageView,
         val badgeImage: ImageView,
         val nameText: TextView,
         val descriptionText: TextView?,
@@ -442,6 +482,7 @@ class FileListAdapter(
             null,
             binding.thumbnailImage,
             binding.appIconBadgeImage,
+            binding.pinImage,
             binding.badgeImage,
             binding.nameText,
             binding.descriptionText,
@@ -458,6 +499,7 @@ class FileListAdapter(
             binding.thumbnailIconImage,
             binding.thumbnailImage,
             binding.appIconBadgeImage,
+            binding.pinImage,
             binding.badgeImage,
             binding.nameText,
             null,
@@ -477,6 +519,7 @@ class FileListAdapter(
         fun copyFile(file: FileItem)
         fun confirmDeleteFile(file: FileItem)
         fun showRenameFileDialog(file: FileItem)
+        fun setPinned(file: FileItem, isPinned: Boolean)
         fun extractFile(file: FileItem)
         fun showCreateArchiveDialog(file: FileItem)
         fun shareFile(file: FileItem)

@@ -18,6 +18,7 @@
         <item>14</item>
         <item>30</item>
     </string-array>
+    <string name="pref_key_pinned_files">key_pinned_files</string>
     <string name="pref_key_custom_menu_top_bar">key_custom_menu_top_bar</string>
     <string name="pref_key_custom_menu_file">key_custom_menu_file</string>
     <string name="pref_key_storages">key_storages</string>

@@ -39,6 +39,10 @@ object Settings {
             R.string.pref_default_value_recycle_bin_auto_delete_days
         )
 
+    // BS: see PinnedFiles
+    val PINNED_FILES: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_pinned_files, R.string.pref_default_value_empty)
+
     // BS: see CustomMenu
     val CUSTOM_MENU_TOP_BAR: SettingLiveData<String> =
         StringSettingLiveData(

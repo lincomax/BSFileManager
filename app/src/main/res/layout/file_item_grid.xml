@@ -96,6 +96,16 @@
                 android:duplicateParentState="true" />
 
             <me.zhanghai.android.files.ui.DisabledAlphaImageView
+                android:id="@+id/pinImage"
+                android:layout_width="@dimen/badge_size"
+                android:layout_height="@dimen/badge_size"
+                android:layout_gravity="start|top"
+                android:background="@drawable/badge_background_18dp"
+                android:duplicateParentState="true"
+                android:src="@drawable/pin_badge_icon_18dp"
+                android:visibility="gone" />
+
+            <me.zhanghai.android.files.ui.DisabledAlphaImageView
                 android:id="@+id/badgeImage"
                 android:layout_width="@dimen/badge_size"
                 android:layout_height="@dimen/badge_size"
