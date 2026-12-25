@@ -44,7 +44,9 @@ import androidx.core.view.updatePaddingRelative
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -96,13 +98,13 @@ import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.ui.SpeedDialViewOnBackPressedCallback
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.ui.ToolbarActionMode
+import me.zhanghai.android.files.util.dpToDimensionPixelOffset
 import me.zhanghai.android.files.util.DebouncedRunnable
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
-import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.args
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.asFileNameOrNull
@@ -220,8 +222,28 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         navigationFragment.listener = this
         val activity = requireActivity() as AppCompatActivity
         activity.setTitle(R.string.file_list_title)
-        activity.setSupportActionBar(binding.toolbar)
         overlayActionMode = OverlayToolbarActionMode(binding.overlayToolbar, binding.toolbar)
+        // BS windows: the windows share the activity's fixed top bar, so hide this one
+        if (windowIndex >= 0) {
+            (binding.toolbar.parent as View).isVisible = false
+            // the windows screen has one side menu for all windows
+            binding.drawerLayout?.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED)
+            // path lines up with the side menu button above it
+            binding.breadcrumbLayout.getChildAt(0)?.let {
+                it.setPaddingRelative(
+                    requireContext().dpToDimensionPixelOffset(16f), it.paddingTop,
+                    it.paddingEnd, it.paddingBottom
+                )
+            }
+            viewModel.currentPathLiveData.observe(viewLifecycleOwner) {
+                if (isResumed) {
+                    (activity as? WindowHost)?.onWindowPathChanged(it)
+                }
+            }
+        } else {
+            activity.setSupportActionBar(binding.toolbar)
+        }
+        windowBackOwner = WindowBackOwner()
         bottomActionMode = PersistentBarLayoutToolbarActionMode(
             binding.persistentBarLayout, binding.bottomBarLayout, binding.bottomToolbar
         )
@@ -261,7 +283,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
 
         val viewLifecycleOwner = viewLifecycleOwner
-        addOnBackPressedCallback(
+        addWindowBackCallback(
             object : OnBackPressedCallback(false) {
                 override fun handleOnBackPressed() {
                     viewModel.navigateUp()
@@ -273,10 +295,10 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
                     }
                 }
         )
-        addOnBackPressedCallback(overlayActionMode.onBackPressedCallback)
-        addOnBackPressedCallback(SpeedDialViewOnBackPressedCallback(binding.speedDialView))
+        addWindowBackCallback(overlayActionMode.onBackPressedCallback)
+        addWindowBackCallback(SpeedDialViewOnBackPressedCallback(binding.speedDialView))
         binding.drawerLayout?.let {
-            addOnBackPressedCallback(DrawerLayoutOnBackPressedCallback(it))
+            addWindowBackCallback(DrawerLayoutOnBackPressedCallback(it))
         }
 
         if (!viewModel.hasTrail) {
@@ -370,8 +392,45 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
     }
 
+    // BS windows: which window this list is in, or -1 outside the windows screen
+    private val windowIndex: Int
+        get() = arguments?.getInt(ARG_WINDOW_INDEX, -1) ?: -1
+
+    /**
+     * Back handlers only count while this list is the window in front. Off-screen windows stay
+     * started, so tying the handlers to the fragment would let a hidden window catch back presses.
+     */
+    private inner class WindowBackOwner : LifecycleOwner {
+        val registry = LifecycleRegistry(this).apply { currentState = Lifecycle.State.CREATED }
+        override val lifecycle: Lifecycle
+            get() = registry
+    }
+
+    private var windowBackOwner: WindowBackOwner? = null
+
+    private fun addWindowBackCallback(callback: OnBackPressedCallback) {
+        requireActivity().onBackPressedDispatcher.addCallback(windowBackOwner!!, callback)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        windowBackOwner?.registry?.currentState = Lifecycle.State.CREATED
+    }
+
+    override fun onDestroyView() {
+        windowBackOwner?.registry?.currentState = Lifecycle.State.DESTROYED
+        windowBackOwner = null
+        super.onDestroyView()
+    }
+
     override fun onResume() {
         super.onResume()
+        windowBackOwner?.registry?.currentState = Lifecycle.State.RESUMED
+        if (windowIndex >= 0) {
+            // the shared top bar shows the menu of the window in front
+            requireActivity().invalidateOptionsMenu()
+            (activity as? WindowHost)?.onWindowPathChanged(viewModel.currentPath)
+        }
 
         if (!viewModel.isNotificationPermissionRequested) {
             ensureStorageAccess()
@@ -445,7 +504,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
-            android.R.id.home -> {
+            // BS windows: the activity opens the shared side menu
+            android.R.id.home -> if (windowIndex >= 0) false else {
                 binding.drawerLayout?.openDrawer(GravityCompat.START)
                 if (binding.persistentDrawerLayout != null) {
                     Settings.FILE_LIST_PERSISTENT_DRAWER_OPEN.putValue(
