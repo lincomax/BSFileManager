@@ -37,6 +37,7 @@ import me.zhanghai.android.files.databinding.RecycleBinFragmentBinding
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.recyclebin.RecycleBin
 import me.zhanghai.android.files.recyclebin.RecycledFile
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.showToast
@@ -124,6 +125,9 @@ class RecycleBinWindowFragment : Fragment(), RecycleBinAdapter.Listener {
             true
         }
         RecycleBin.changes.observe(viewLifecycleOwner) { load() }
+        Settings.FILE_LIST_LARGE_ICONS.observe(viewLifecycleOwner) {
+            adapter.notifyDataSetChanged()
+        }
     }
 
     override fun onResume() {

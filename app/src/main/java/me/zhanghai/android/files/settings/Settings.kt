@@ -43,6 +43,13 @@ object Settings {
     val PINNED_FILES: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_pinned_files, R.string.pref_default_value_empty)
 
+    // BS
+    val FILE_LIST_LARGE_ICONS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_file_list_large_icons,
+            R.bool.pref_default_value_file_list_large_icons
+        )
+
     // BS: see CustomMenu
     val CUSTOM_MENU_TOP_BAR: SettingLiveData<String> =
         StringSettingLiveData(

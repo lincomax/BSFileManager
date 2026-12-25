@@ -408,6 +408,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
         // BS
         Settings.PINNED_FILES.observe(viewLifecycleOwner) { onPinnedFilesChanged(it) }
+        Settings.FILE_LIST_LARGE_ICONS.observe(viewLifecycleOwner) { adapter.isLargeIcons = it }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)

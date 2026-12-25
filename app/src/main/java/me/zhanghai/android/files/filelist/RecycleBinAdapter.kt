@@ -21,9 +21,11 @@ import me.zhanghai.android.files.databinding.FileItemListBinding
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.recyclebin.RecycledFile
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.CheckableItemBackground
 import me.zhanghai.android.files.ui.ListAdapter
 import me.zhanghai.android.files.util.layoutInflater
+import me.zhanghai.android.files.util.valueCompat
 
 /** [size] is null until it's worked out, [folder] is where the item came from */
 class RecycleBinRow(
@@ -50,6 +52,7 @@ class RecycleBinAdapter(
         val file = row.file
         val binding = holder.binding
         binding.itemLayout.isChecked = row.isChecked
+        binding.iconImage.setFileIconSize(Settings.FILE_LIST_LARGE_ICONS.valueCompat)
         binding.itemLayout.setOnClickListener { listener.onClick(file) }
         binding.itemLayout.setOnLongClickListener {
             listener.toggleSelected(file)

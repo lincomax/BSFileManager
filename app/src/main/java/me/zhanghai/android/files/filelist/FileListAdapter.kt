@@ -102,6 +102,13 @@ class FileListAdapter(
             notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
         }
 
+    // BS
+    var isLargeIcons = false
+        set(value) {
+            field = value
+            notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
+        }
+
     private fun isPinned(file: FileItem): Boolean =
         pinnedKeys.isNotEmpty() && PinnedFiles.getKey(file.path) in pinnedKeys
 
@@ -258,6 +265,8 @@ class FileListAdapter(
                 if (isFilePinned) R.string.file_item_action_unpin else R.string.file_item_action_pin
             )
         }
+        // the grid has its own large thumbnails, next to which the icon is meant to be small
+        holder.iconImage.setFileIconSize(isLargeIcons && viewType == FileViewType.LIST)
         val checked = file in selectedFiles
         holder.itemLayout.isChecked = checked
         holder.nameText.apply {
