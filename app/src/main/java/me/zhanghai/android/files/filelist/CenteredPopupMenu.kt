@@ -9,27 +9,31 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import androidx.appcompat.widget.PopupMenu
+import me.zhanghai.android.files.custommenu.CustomMenu
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 
 /**
  * Opens this menu as the normal Android menu, at the button's right edge, but dropped from an
  * invisible point placed so the menu ends up vertically centred on the screen. The items and their
- * handling stay this menu's own.
+ * handling stay this menu's own, in the order and with the items hidden as set in [customMenu].
  */
-fun PopupMenu.showCentered(button: View) {
+fun PopupMenu.showCentered(button: View, customMenu: CustomMenu) {
     val context = button.context
     val content = button.rootView.findViewById<View>(android.R.id.content) as? FrameLayout
-    val visibleCount = (0 until menu.size()).count { menu.getItem(it).isVisible }
-    if (content == null || visibleCount == 0) {
-        show()
+    val (shownItems, hiddenItems) = customMenu.entries
+        .filter { menu.findItem(it.item.id)?.isVisible == true }
+        .partition { it.isShown }
+    // with nothing left to show for this file, show everything instead of a dead button
+    val items = shownItems.ifEmpty { hiddenItems }.map { menu.findItem(it.item.id)!! }
+    if (content == null || items.isEmpty()) {
         return
     }
 
     // the menu's height: its rows plus the popup's padding above and below
     val rowHeight =
         context.getDimensionPixelSizeByAttr(androidx.appcompat.R.attr.listPreferredItemHeightSmall)
-    val menuHeight = visibleCount * rowHeight + context.dpToDimensionPixelSize(16)
+    val menuHeight = items.size * rowHeight + context.dpToDimensionPixelSize(16)
     val contentOnScreen = IntArray(2).also { content.getLocationOnScreen(it) }
     val buttonOnScreen = IntArray(2).also { button.getLocationOnScreen(it) }
     val screenHeight = button.rootView.height
@@ -42,12 +46,8 @@ fun PopupMenu.showCentered(button: View) {
 
     anchor.post {
         val popup = PopupMenu(context, anchor, Gravity.END)
-        for (index in 0 until menu.size()) {
-            val item = menu.getItem(index)
-            popup.menu.add(item.groupId, item.itemId, index, item.title).apply {
-                isVisible = item.isVisible
-                isEnabled = item.isEnabled
-            }
+        items.forEachIndexed { index, item ->
+            popup.menu.add(item.groupId, item.itemId, index, item.title).isEnabled = item.isEnabled
         }
         // runs this menu's own click listener, as tapping its item would
         popup.setOnMenuItemClickListener { menu.performIdentifierAction(it.itemId, 0) }

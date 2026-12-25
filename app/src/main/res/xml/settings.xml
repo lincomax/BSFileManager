@@ -46,6 +46,7 @@
             android:title="@string/settings_file_list_animation_title"
             android:defaultValue="@bool/pref_default_value_file_list_animation" />
 
+
         <rikka.preference.SimpleMenuPreference
             android:key="@string/pref_key_file_name_ellipsize"
             android:title="@string/settings_file_name_ellipsize_title"
@@ -53,6 +54,18 @@
             android:entries="@array/settings_file_name_ellipsize_entries"
             android:entryValues="@array/pref_entry_values_file_name_ellipsize"
             app:useSimpleSummaryProvider="true" />
+
+        <Preference
+            android:key="custom_menu_top_bar_screen"
+            android:persistent="false"
+            android:title="@string/custom_menu_top_bar_title"
+            android:summary="@string/custom_menu_summary" />
+
+        <Preference
+            android:key="custom_menu_file_screen"
+            android:persistent="false"
+            android:title="@string/custom_menu_file_title"
+            android:summary="@string/custom_menu_summary" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_behavior_title">
@@ -81,6 +94,7 @@
             android:entries="@array/recycle_bin_auto_delete_entries"
             android:entryValues="@array/pref_entry_values_recycle_bin_auto_delete_days"
             app:useSimpleSummaryProvider="true" />
+
         <me.zhanghai.android.files.settings.RootStrategyPreference
             android:key="@string/pref_key_root_strategy"
             android:title="@string/settings_root_strategy_title"

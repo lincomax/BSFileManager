@@ -39,6 +39,15 @@ object Settings {
             R.string.pref_default_value_recycle_bin_auto_delete_days
         )
 
+    // BS: see CustomMenu
+    val CUSTOM_MENU_TOP_BAR: SettingLiveData<String> =
+        StringSettingLiveData(
+            R.string.pref_key_custom_menu_top_bar, R.string.pref_default_value_empty
+        )
+
+    val CUSTOM_MENU_FILE: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_custom_menu_file, R.string.pref_default_value_empty)
+
     val FILE_LIST_DEFAULT_DIRECTORY: SettingLiveData<Path> =
         ParcelValueSettingLiveData(
             R.string.pref_key_file_list_default_directory,

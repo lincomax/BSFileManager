@@ -57,6 +57,7 @@ import java8.nio.file.Paths
 import kotlin.math.roundToInt
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.custommenu.CustomMenu
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.clipboardManager
 import me.zhanghai.android.files.compat.checkSelfPermissionCompat
@@ -407,6 +408,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
+        }
+        if (windowIndex < 0) {
+            // BS: pick up menu changes from Settings; windows already do this in onResume()
+            CustomMenu.TOP_BAR.setting.observe(viewLifecycleOwner) {
+                requireActivity().invalidateOptionsMenu()
+            }
         }
     }
 
@@ -885,7 +892,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             return
         }
         val pickOptions = viewModel.pickOptions
-        menuBinding.selectAllItem.isVisible = pickOptions == null || pickOptions.allowMultiple
+        menuBinding.selectAllItem.isVisible = (pickOptions == null || pickOptions.allowMultiple) &&
+            CustomMenu.TOP_BAR.isShown(R.id.action_select_all)
     }
 
     private fun pickFiles(files: FileItemSet) {
@@ -1823,6 +1831,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         companion object {
             fun inflate(menu: Menu, inflater: MenuInflater): MenuBinding {
                 inflater.inflate(R.menu.file_list, menu)
+                CustomMenu.TOP_BAR.applyTo(menu)
                 return MenuBinding(
                     menu, menu.findItem(R.id.action_search), menu.findItem(R.id.action_view_sort),
                     menu.findItem(R.id.action_view_list), menu.findItem(R.id.action_view_grid),

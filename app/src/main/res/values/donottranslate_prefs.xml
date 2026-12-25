@@ -18,6 +18,8 @@
         <item>14</item>
         <item>30</item>
     </string-array>
+    <string name="pref_key_custom_menu_top_bar">key_custom_menu_top_bar</string>
+    <string name="pref_key_custom_menu_file">key_custom_menu_file</string>
     <string name="pref_key_storages">key_storages</string>
     <string name="pref_key_file_list_default_directory">key_file_list_default_directory</string>
     <string name="pref_key_file_list_persistent_drawer_open">key_file_list_persistent_drawer_open</string>

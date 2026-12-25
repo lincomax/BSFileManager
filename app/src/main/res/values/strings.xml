@@ -862,5 +862,9 @@
     <string name="window_lan_no_match" translatable="false">No saved server matches.</string>
     <string name="window_lan_empty" translatable="false">No saved servers yet. Tap + to add an SMB, FTPS, SFTP or WebDAV server.</string>
     <string name="window_paste_format" translatable="false">%1$s (%2$,d)</string>
+    <string name="custom_menu_top_bar_title" translatable="false">Top bar menu</string>
+    <string name="custom_menu_file_title" translatable="false">File menu</string>
+    <string name="custom_menu_summary" translatable="false">Reorder or hide items</string>
+    <string name="custom_menu_reset" translatable="false">Reset to default</string>
     <string name="window_paste_cancelled" translatable="false">Paste cancelled</string>
 </resources>
