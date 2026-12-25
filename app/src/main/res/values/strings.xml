@@ -299,7 +299,7 @@
     <string name="file_list_action_navigate_up">Go up</string>
     <string name="file_list_action_navigate_to">Go to</string>
     <string name="file_list_navigate_to_title" translatable="false">@string/file_list_action_navigate_to</string>
-    <string name="file_list_action_show_hidden_files">Show hidden files</string>
+    <string name="file_list_action_show_hidden_files">Show hidden</string>
     <string name="file_list_action_copy_path">Copy path</string>
     <string name="file_list_action_open_in_terminal">Open in terminal</string>
     <string name="file_list_action_add_bookmark">Add bookmark</string>
@@ -808,6 +808,7 @@
     <string name="shortcut_ftp_server_title" translatable="false">@string/ftp_server_title</string>
     <string name="window_local" translatable="false">Local</string>
     <string name="window_recycle_bin" translatable="false">Recycle Bin</string>
+    <string name="storage_internal_title" translatable="false">Internal Storage</string>
     <string name="window_lan" translatable="false">Network</string>
     <string name="recycle_bin_empty_message" translatable="false">The Recycle Bin is empty.</string>
     <string name="recycle_bin_no_match" translatable="false">Nothing in the Recycle Bin matches.</string>
