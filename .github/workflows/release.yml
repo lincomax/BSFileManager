@@ -1,0 +1,88 @@
+name: BS File Manager Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      beta:
+        description: 'Mark as beta (pre-release)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Check out repository
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+    - name: Check the version is new
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        VERSION=$(grep -m1 "versionName '" app/build.gradle | sed "s/.*'\(.*\)'.*/\1/")
+        [ -n "$VERSION" ] || { echo "No version found in app/build.gradle"; exit 1; }
+        if gh release view "v$VERSION" > /dev/null 2>&1; then
+          echo "v$VERSION is already released"
+          exit 1
+        fi
+        echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+        echo "APK=BS-File-Manager-v$VERSION.apk" >> "$GITHUB_ENV"
+    - name: Set up JDK 21
+      uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+      with:
+        distribution: 'temurin'
+        java-version: '21'
+    - name: Check the signing key
+      env:
+        SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
+        SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+      run: |
+        [ -n "$SIGNING_KEYSTORE" ] && [ -n "$SIGNING_PASSWORD" ] || { echo "SIGNING_KEYSTORE or SIGNING_PASSWORD isn't set"; exit 1; }
+        printf '%s' "$SIGNING_KEYSTORE" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/release.jks"
+        keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass:env SIGNING_PASSWORD -alias bsfilemanager
+    - name: Build release APK
+      env:
+        STORE_FILE: ${{ runner.temp }}/release.jks
+        STORE_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        KEY_ALIAS: bsfilemanager
+        KEY_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+      run: ./gradlew assembleRelease --stacktrace
+    - name: Name the APK
+      run: |
+        rm -f "$RUNNER_TEMP/release.jks"
+        cp app/build/outputs/apk/release/app-release.apk "$APK"
+    - name: Enable KVM for the emulator
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+    - name: Launch check on an emulator
+      timeout-minutes: 20
+      uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+      with:
+        api-level: 34
+        arch: x86_64
+        target: default
+        profile: pixel_5
+        disable-animations: true
+        emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+        script: bash .github/scripts/launch-check.sh "$APK"
+    - name: Keep the check's screenshots
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: screenshots
+        path: screenshots
+        retention-days: 7
+    - name: Publish release
+      uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+      with:
+        tag_name: v${{ env.VERSION }}
+        target_commitish: ${{ github.sha }}
+        name: BS File Manager v${{ env.VERSION }}${{ inputs.beta && ' (beta)' || '' }}
+        prerelease: ${{ inputs.beta }}
+        body_path: RELEASE_NOTES.md
+        files: ${{ env.APK }}

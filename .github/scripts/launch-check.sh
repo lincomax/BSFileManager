@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+# Install the APK on the emulator, open it, swipe through the windows, then delete a folder and restore it from the Recycle Bin. Fails if it crashed or the folder didn't survive.
+set -u
+APK="$1"
+PKG=bs.file.manager
+DIR=$(dirname "$0")
+SHOTS=screenshots
+mkdir -p "$SHOTS"
+
+stop_emulator() {
+  # the emulator often won't exit on its own, which leaves the job hanging
+  adb emu kill || true
+  sleep 5
+  pkill -9 -f qemu-system || true
+}
+
+shot() { adb exec-out screencap -p > "$SHOTS/$1.png" || true; }
+
+# puts a screenshot in the log as text, for reading it where artifacts can't be downloaded
+print_shot() { echo "SHOT-BEGIN $1"; base64 -w 4000 "$SHOTS/$1.png"; echo "SHOT-END $1"; }
+
+print_ui() {
+  adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null 2>&1
+  echo "ON SCREEN:"
+  adb shell cat /data/local/tmp/ui.xml | grep -oE '(text|content-desc)="[^"]+"' | sort -u
+}
+
+fail() {
+  echo "FAILED: $1"
+  adb logcat -d -b crash | head -40
+  shot failed
+  print_ui
+  print_shot failed
+  adb shell find /sdcard/.xRecycleBS /sdcard/0-bin-check
+  adb logcat -d | grep -iE "$PKG|AndroidRuntime|zhanghai" | tail -150
+  stop_emulator
+  exit 1
+}
+
+check_crash() {
+  adb logcat -d -b crash > crash.txt || true
+  # only crashes from this app count, not from other apps on the emulator
+  if grep -q "Process: $PKG" crash.txt; then
+    cat crash.txt
+    fail "app crashed"
+  fi
+  adb shell pidof "$PKG" > /dev/null || fail "app is not running"
+}
+
+# find_now TEXT: position of something on screen right now
+find_now() {
+  adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null 2>&1
+  at=$(adb shell cat /data/local/tmp/ui.xml | python3 "$DIR/ui-find.py" "$1" 2> /dev/null)
+  sleep 1
+  [ -n "$at" ] && echo "$at"
+}
+
+# The emulator sometimes drops input, so each step is repeated until it worked, and says how often.
+# until_done TEXT CHECK [hold]: tap or hold TEXT until the command CHECK succeeds
+until_done() {
+  for n in 1 2 3 4 5; do
+    if at=$(find_now "$1"); then
+      if [ "${3:-tap}" = hold ]; then adb shell input swipe $at $at 1000; else adb shell input tap $at; fi
+    fi
+    sleep 3
+    if eval "$2"; then echo "'$1' done after $n"; return 0; fi
+  done
+  fail "'$1' didn't do anything"
+}
+
+on_screen() { find_now "$1" > /dev/null; }
+
+# the front window's name is on its chip, the others only have a description
+in_front() {
+  adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null 2>&1
+  adb shell cat /data/local/tmp/ui.xml | grep -q "text=\"$1\""
+}
+
+read -r W H <<< "$(adb shell wm size | tail -1 | grep -oE '[0-9]+x[0-9]+' | tr 'x' ' ')"
+swipe() {
+  if [ "$1" = left ]; then from=$((W * 85 / 100)); to=$((W * 15 / 100)); else from=$((W * 15 / 100)); to=$((W * 85 / 100)); fi
+  adb shell input swipe $from $((H / 2)) $to $((H / 2)) $2
+}
+
+# swipe_to DIRECTION WINDOW
+swipe_to() {
+  for n in 1 2 3 4 5 6; do
+    # the emulator is too slow to see much of a quicker swipe
+    ms=500
+    swipe $1 $ms
+    sleep 3
+    if in_front "$2"; then echo "swiped $1 to $2 after $n, ${ms}ms"; return 0; fi
+    echo "swipe $1 number $n (${ms}ms) didn't reach $2"
+  done
+  fail "can't swipe to $2"
+}
+
+adb install -r "$APK" || exit 1
+adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS
+adb shell "mkdir -p /sdcard/0-bin-check/sub && echo keep-me > /sdcard/0-bin-check/sub/inner.txt"
+adb shell "mkdir -p /sdcard/0-gone-check && echo bye > /sdcard/0-gone-check/inner.txt"
+adb logcat -c
+adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+sleep 15
+shot 1-local
+# around all the windows and back to Local, then the other way
+swipe_to left "Recycle Bin"
+swipe_to left Network
+swipe_to left Local
+swipe_to right Network
+swipe_to right "Recycle Bin"
+swipe_to right Local
+check_crash
+
+until_done 0-bin-check "on_screen Delete" hold
+shot 2-selected
+until_done Delete "on_screen OK"
+shot 3-delete-dialog
+until_done OK "! adb shell ls /sdcard/0-bin-check > /dev/null 2>&1"
+adb shell find /sdcard/.xRecycleBS | grep -q "0-bin-check/sub/inner.txt" || fail "deleted folder isn't in the bin"
+
+swipe_to left "Recycle Bin"
+on_screen 0-bin-check || fail "Recycle Bin window doesn't list the folder"
+shot 4-recycle-bin
+until_done 0-bin-check "on_screen Restore" hold
+shot 5-bin-selected
+until_done Close "! on_screen Restore"
+until_done 0-bin-check "on_screen Restore"
+shot 6-bin-details
+until_done Restore "adb shell ls /sdcard/0-bin-check > /dev/null 2>&1"
+[ "$(adb shell cat /sdcard/0-bin-check/sub/inner.txt | tr -d '\r\n')" = keep-me ] || fail "folder wasn't restored"
+adb shell find /sdcard/.xRecycleBS | grep -q "0-bin-check" && fail "restored folder left something in the bin"
+shot 7-bin-empty
+
+# unchecking the box deletes for good, and leaves everything else alone
+swipe_to right Local
+until_done 0-gone-check "on_screen Cut" hold
+until_done Delete "on_screen OK"
+on_screen Delete && fail "delete dialog doesn't start on the Recycle Bin"
+# the title turns into Delete
+until_done "Move to Recycle Bin" "on_screen Delete"
+shot 9-delete-unchecked
+until_done OK "! adb shell ls /sdcard/0-gone-check > /dev/null 2>&1"
+adb shell find /sdcard/.xRecycleBS | grep -q "0-gone-check" && fail "permanently deleted folder went to the bin"
+[ "$(adb shell cat /sdcard/0-bin-check/sub/inner.txt | tr -d '\r\n')" = keep-me ] || fail "deleting one folder touched another"
+
+# Empty Recycle Bin
+until_done 0-bin-check "on_screen Cut" hold
+until_done Delete "on_screen OK"
+until_done OK "! adb shell ls /sdcard/0-bin-check > /dev/null 2>&1"
+swipe_to left "Recycle Bin"
+until_done "More options" "on_screen 'Empty Recycle Bin'"
+until_done "Empty Recycle Bin" "on_screen Delete"
+shot 10-empty-dialog
+until_done Delete "! adb shell find /sdcard/.xRecycleBS | grep -q 0-bin-check"
+
+# pin a folder from its own menu: it goes above everything, and unpinning puts it back
+row_y() { find_now "$1" | cut -d' ' -f2; }
+is_above() { a=$(row_y "$1"); b=$(row_y "$2"); [ -n "$a" ] && [ -n "$b" ] && [ "$a" -lt "$b" ]; }
+open_row_menu() {
+  for _ in 1 2 3; do
+    adb shell input tap $((W * 992 / 1080)) "$(row_y "$1")"
+    sleep 3
+    on_screen "$2" && return 0
+  done
+  fail "menu of '$1' doesn't have '$2'"
+}
+swipe_to right Local
+is_above Alarms Download || fail "folders aren't in name order to begin with"
+open_row_menu Download "Pin to top"
+until_done "Pin to top" "is_above Download Alarms"
+shot 11-pinned
+open_row_menu Download Unpin
+shot 12-unpin-menu
+adb shell input keyevent BACK
+sleep 2
+
+# large icons, only for the screenshot
+until_done "Navigate up" "on_screen Settings"
+until_done Settings "on_screen Interface"
+for _ in 1 2 3; do
+  on_screen "Large icons" && break
+  adb shell input swipe $((W / 2)) $((H * 7 / 10)) $((W / 2)) $((H * 4 / 10)) 500
+  sleep 2
+done
+at=$(find_now "Large icons") && adb shell input tap $at
+sleep 2
+adb shell input keyevent BACK
+sleep 3
+shot 13-large-icons
+check_crash
+# not Download: the path bar keeps showing the last opened folder, which would be found instead of the row
+until_done Music "! on_screen Alarms"
+adb shell input keyevent BACK
+sleep 2
+open_row_menu Download Unpin
+until_done Unpin "is_above Alarms Download"
+
+# a narrower screen with bigger text, where the window icons used to get cut off
+adb shell wm density 480
+adb shell settings put system font_scale 1.15
+sleep 6
+shot 8-large
+check_crash
+for name in 11-pinned 12-unpin-menu 13-large-icons; do print_shot $name; done
+echo "Launch check passed"
+stop_emulator
