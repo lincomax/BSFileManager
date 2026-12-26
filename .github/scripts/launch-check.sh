@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Install the APK on the emulator, open it, swipe through the windows, then delete a folder and restore it from the Recycle Bin. Fails if it crashed or the folder didn't survive.
+# Install the APK on the emulator, open it, swipe through the windows, then delete a folder and a file inside folders, and restore them from the Recycle Bin. Fails if it crashed or they didn't survive.
 set -u
 APK="$1"
 PKG=bs.file.manager
 DIR=$(dirname "$0")
 SHOTS=screenshots
+NESTED=DCIM/nest/deep/nested.txt
 mkdir -p "$SHOTS"
 
 stop_emulator() {
@@ -31,7 +32,7 @@ fail() {
   shot failed
   print_ui
   print_shot failed
-  adb shell find /sdcard/.xRecycleBS /sdcard/0-bin-check
+  adb shell find /sdcard/.xRecycleBS /sdcard/0-bin-check /sdcard/DCIM
   adb logcat -d | grep -iE "$PKG|AndroidRuntime|zhanghai" | tail -150
   stop_emulator
   exit 1
@@ -100,6 +101,7 @@ adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS
 adb shell "mkdir -p /sdcard/0-bin-check/sub && echo keep-me > /sdcard/0-bin-check/sub/inner.txt"
 adb shell "mkdir -p /sdcard/0-gone-check && echo bye > /sdcard/0-gone-check/inner.txt"
+adb shell "mkdir -p /sdcard/DCIM/nest/deep && echo keep-me-too > /sdcard/$NESTED"
 adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
 sleep 15
@@ -132,6 +134,24 @@ until_done Restore "adb shell ls /sdcard/0-bin-check > /dev/null 2>&1"
 [ "$(adb shell cat /sdcard/0-bin-check/sub/inner.txt | tr -d '\r\n')" = keep-me ] || fail "folder wasn't restored"
 adb shell find /sdcard/.xRecycleBS | grep -q "0-bin-check" && fail "restored folder left something in the bin"
 shot 7-bin-empty
+
+# the same for a file inside folders
+swipe_to right Local
+until_done DCIM "on_screen nest"
+until_done nest "on_screen deep"
+until_done deep "on_screen nested.txt"
+until_done nested.txt "on_screen Delete" hold
+until_done Delete "on_screen OK"
+until_done OK "! adb shell ls /sdcard/$NESTED > /dev/null 2>&1"
+adb shell find /sdcard/.xRecycleBS | grep -q "$NESTED" || fail "deleted file isn't in the bin"
+until_done "Internal Storage" "on_screen Alarms"
+# restoring has to bring its folders back too
+adb shell rm -r /sdcard/DCIM/nest
+swipe_to left "Recycle Bin"
+until_done nested.txt "on_screen Restore"
+until_done Restore "adb shell ls /sdcard/$NESTED > /dev/null 2>&1"
+[ "$(adb shell cat /sdcard/$NESTED | tr -d '\r\n')" = keep-me-too ] || fail "file wasn't restored"
+adb shell find /sdcard/.xRecycleBS | grep -q DCIM && fail "restored file left something in the bin"
 
 # unchecking the box deletes for good, and leaves everything else alone
 swipe_to right Local
