@@ -2,7 +2,7 @@
 
 Based on Material Files. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
 
-## v1.7.5.2 (not yet built)
+## v1.7.5.2 (2026-12-25)
 
 - Settings > Behavior > Standard folders: long-press a folder to type a custom path for it. Leave it empty to go back to the default
 - Recycle Bin: fixed the error that kept anything inside a folder from being moved there
