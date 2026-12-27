@@ -22,6 +22,7 @@ import androidx.annotation.StringRes
 import java8.nio.file.Path
 import kotlin.math.abs
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.util.getDimensionPixelSize
 
 /** Fragment argument holding which window a screen belongs to */
 const val ARG_WINDOW_INDEX = "bs_window_index"
@@ -162,5 +163,7 @@ fun createWindowPathBar(context: Context, @StringRes labelRes: Int): TextView =
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
         setTextColor(context.textColorPrimary())
         alpha = 0.8f
-        setPadding(context.dp(20f), context.dp(12f), context.dp(20f), context.dp(12f))
+        setPadding(context.dp(20f), 0, context.dp(20f), 0)
+        gravity = Gravity.CENTER_VERTICAL
+        setHeight(context.getDimensionPixelSize(R.dimen.file_list_path_bar_height))
     }

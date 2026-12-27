@@ -7,6 +7,7 @@ Based on Material Files. Each entry is compiled from that release's commits, lea
 - Folders in lists show how many items they hold, including hidden ones when "Show hidden" is on. Folders in network storage and archives, and those Android keeps closed, just say "Folder"
 - Folders show their modified date too, and dates in lists are now in full with the time, on the right
 - Counts and dates of folders update by themselves when you come back to the app
+- The top bar and path bar are a little shorter, which leaves more room for the list
 
 ## v1.7.5.2 (2026-12-25)
 

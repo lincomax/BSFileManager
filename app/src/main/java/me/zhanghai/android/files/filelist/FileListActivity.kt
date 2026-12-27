@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
-import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -35,6 +34,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.getDimensionPixelSize
 import me.zhanghai.android.files.util.getResourceIdByAttr
 import me.zhanghai.android.files.util.putArgs
 import android.view.Gravity
@@ -137,13 +137,12 @@ class FileListActivity : AppActivity(), WindowHost, NavigationFragment.Listener 
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
-        val actionBarSize = TypedValue().let {
-            theme.resolveAttribute(androidx.appcompat.R.attr.actionBarSize, it, true)
-            TypedValue.complexToDimensionPixelSize(it.data, resources.displayMetrics)
-        }
+        val toolbarHeight = getDimensionPixelSize(R.dimen.file_list_toolbar_height)
+        // keeps the buttons centred, as they can be lower than the bar
+        toolbar.minimumHeight = toolbarHeight
         appBar.addView(
             toolbar,
-            AppBarLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, actionBarSize)
+            AppBarLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toolbarHeight)
         )
         ViewCompat.setOnApplyWindowInsetsListener(appBar) { view, insets ->
             view.updatePadding(top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top)
