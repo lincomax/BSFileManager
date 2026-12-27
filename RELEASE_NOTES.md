@@ -1,5 +1,4 @@
 BS File Manager beta, based on Material Files 1.7.5.
 
-- Settings > Behavior > Standard folders: long-press a folder to type a custom path for it. Leave it empty to go back to the default
-- Recycle Bin: fixed the error that kept anything inside a folder from being moved there
-- About screen: shows the name BS File Manager, links to its own GitHub page and no longer has the Author card. Material Files is still credited under Licenses
+- Folders in lists show how many items they hold, including hidden ones when "Show hidden" is on. Folders in network storage and archives don't get a count
+- Folders show their modified date too, and dates in lists are now in full with the time, on the right

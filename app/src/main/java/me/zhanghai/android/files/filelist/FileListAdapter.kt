@@ -18,6 +18,10 @@ import androidx.recyclerview.widget.RecyclerView
 import coil.dispose
 import coil.load
 import java8.nio.file.Path
+import java8.nio.file.attribute.FileTime
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.custommenu.CustomMenu
@@ -30,22 +34,26 @@ import me.zhanghai.android.files.databinding.FileItemListBinding
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
+import me.zhanghai.android.files.file.formatShortDateTime
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.pinnedfiles.PinnedFiles
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.common.EPOCH
 import me.zhanghai.android.files.provider.common.isEncrypted
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.AnimatedListAdapter
 import me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
 import me.zhanghai.android.files.ui.CheckableItemBackground
+import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.valueCompat
 import java.util.Locale
 
 class FileListAdapter(
-    private val listener: Listener
+    private val listener: Listener,
+    private val coroutineScope: CoroutineScope
 ) : AnimatedListAdapter<FileItem, FileListAdapter.ViewHolder>(CALLBACK), PopupTextProvider {
     private var isSearching = false
 
@@ -107,6 +115,16 @@ class FileListAdapter(
         set(value) {
             field = value
             notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
+        }
+
+    // BS: whether folder item counts include hidden files
+    var isShowingHiddenFiles = false
+        set(value) {
+            if (field == value) {
+                return
+            }
+            field = value
+            notifyItemRangeChanged(0, itemCount, PAYLOAD_ITEM_COUNT_CHANGED)
         }
 
     private fun isPinned(file: FileItem): Boolean =
@@ -277,6 +295,9 @@ class FileListAdapter(
             }
         }
         if (payloads.isNotEmpty()) {
+            if (isDirectory && PAYLOAD_ITEM_COUNT_CHANGED in payloads) {
+                bindItemCount(holder, file)
+            }
             return
         }
         bindViewHolderAnimation(holder)
@@ -362,15 +383,19 @@ class FileListAdapter(
             }
         }
         holder.nameText.text = file.name
-        holder.descriptionText?.text = if (isDirectory) {
-            null
+        // BS: size or item count on the left, modified date on the right
+        holder.itemCountJob?.cancel()
+        if (isDirectory) {
+            bindItemCount(holder, file)
         } else {
-            val context = holder.descriptionText!!.context
-            val lastModificationTime = attributes.lastModifiedTime().toInstant()
-                .formatShort(context)
-            val size = attributes.fileSize.formatHumanReadable(context)
-            val descriptionSeparator = context.getString(R.string.file_item_description_separator)
-            listOf(lastModificationTime, size).joinToString(descriptionSeparator)
+            holder.descriptionText?.apply {
+                text = attributes.fileSize.formatHumanReadable(context)
+            }
+        }
+        holder.dateText?.apply {
+            // Some network storage doesn't report dates.
+            text = attributes.lastModifiedTime().takeIf { it != FileTime::class.EPOCH }
+                ?.toInstant()?.formatShortDateTime(context)
         }
         val isArchivePath = path.isArchivePath
         menu.findItem(R.id.action_copy)
@@ -439,6 +464,38 @@ class FileListAdapter(
         }
     }
 
+    // BS: shows the last known count, if any, until an outdated one has been redone
+    private fun bindItemCount(holder: ViewHolder, file: FileItem) {
+        val descriptionText = holder.descriptionText ?: return
+        holder.itemCountJob?.cancel()
+        val path = file.path
+        if (!FolderItemCounts.isSupported(path)) {
+            descriptionText.text = null
+            return
+        }
+        val cachedCount = FolderItemCounts.getCached(path)
+        descriptionText.setItemCount(cachedCount)
+        val lastModifiedTime = file.attributes.lastModifiedTime()
+        if (cachedCount != null && cachedCount.isUpToDate(lastModifiedTime)) {
+            return
+        }
+        holder.itemCountJob = coroutineScope.launch {
+            descriptionText.setItemCount(FolderItemCounts.load(path, lastModifiedTime))
+        }
+    }
+
+    private fun TextView.setItemCount(itemCount: FolderItemCount?) {
+        text = itemCount?.getCount(isShowingHiddenFiles)?.let {
+            context.getQuantityString(R.plurals.file_item_count_format, it, it)
+        }
+    }
+
+    override fun onViewRecycled(holder: ViewHolder) {
+        super.onViewRecycled(holder)
+
+        holder.itemCountJob?.cancel()
+    }
+
     override fun getPopupText(view: View, position: Int): CharSequence {
         val file = getItem(position)
         return when (sortOptions.by) {
@@ -455,6 +512,7 @@ class FileListAdapter(
 
     companion object {
         private val PAYLOAD_STATE_CHANGED = Any()
+        private val PAYLOAD_ITEM_COUNT_CHANGED = Any()
 
         private val CALLBACK = object : DiffUtil.ItemCallback<FileItem>() {
             override fun areItemsTheSame(oldItem: FileItem, newItem: FileItem): Boolean =
@@ -479,6 +537,7 @@ class FileListAdapter(
         val badgeImage: ImageView,
         val nameText: TextView,
         val descriptionText: TextView?,
+        val dateText: TextView?,
         val menuButton: ImageButton
     ) : RecyclerView.ViewHolder(root) {
         constructor(binding: FileItemListBinding) : this(
@@ -495,6 +554,7 @@ class FileListAdapter(
             binding.badgeImage,
             binding.nameText,
             binding.descriptionText,
+            binding.dateText,
             binding.menuButton
         )
 
@@ -512,10 +572,13 @@ class FileListAdapter(
             binding.badgeImage,
             binding.nameText,
             null,
+            null,
             binding.menuButton
         )
 
         lateinit var popupMenu: PopupMenu
+
+        var itemCountJob: Job? = null
     }
 
     interface Listener {

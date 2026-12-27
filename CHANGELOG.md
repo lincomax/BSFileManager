@@ -2,6 +2,11 @@
 
 Based on Material Files. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
 
+## v1.7.5.3 (not yet built)
+
+- Folders in lists show how many items they hold, including hidden ones when "Show hidden" is on. Folders in network storage and archives don't get a count
+- Folders show their modified date too, and dates in lists are now in full with the time, on the right
+
 ## v1.7.5.2 (2026-12-25)
 
 - Settings > Behavior > Standard folders: long-press a folder to type a custom path for it. Leave it empty to go back to the default

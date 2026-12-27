@@ -6,12 +6,14 @@
 package me.zhanghai.android.files.file
 
 import android.content.Context
+import android.text.format.DateFormat
 import android.text.format.DateUtils
 import android.text.format.Time
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Date
 
 /* @see com.android.documentsui.base.Shared#formatTime(Context, long) */
 @Suppress("DEPRECATION")
@@ -26,6 +28,14 @@ fun Instant.formatShort(context: Context): String {
             else -> DateUtils.FORMAT_SHOW_TIME
         }
     return DateUtils.formatDateTime(context, time, flags)
+}
+
+/** BS: date and time as set on the phone, including its 24-hour clock setting */
+fun Instant.formatShortDateTime(context: Context): String {
+    val date = Date(toEpochMilli())
+    val dateText = DateFormat.getDateFormat(context).format(date)
+    val timeText = DateFormat.getTimeFormat(context).format(date)
+    return "$dateText $timeText"
 }
 
 fun Instant.formatLong(): String =
