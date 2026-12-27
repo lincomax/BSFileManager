@@ -18,14 +18,24 @@ import me.zhanghai.android.files.provider.common.newDirectoryStream
 class FolderItemCount(
     private val lastModifiedTime: FileTime,
     private val visibleCount: Int,
-    private val hiddenCount: Int
+    private val hiddenCount: Int,
+    private val isReadable: Boolean = true
 ) {
-    /** A folder's modified date changes when items come or go. Without a date there's no telling. */
+    /**
+     * A folder's modified date changes when items come or go. Without a date there's no telling,
+     * and a folder that couldn't be read is worth another try.
+     */
     fun isUpToDate(lastModifiedTime: FileTime): Boolean =
-        lastModifiedTime == this.lastModifiedTime && lastModifiedTime != FileTime::class.EPOCH
+        isReadable && lastModifiedTime == this.lastModifiedTime
+            && lastModifiedTime != FileTime::class.EPOCH
 
-    fun getCount(includeHidden: Boolean): Int =
-        if (includeHidden) visibleCount + hiddenCount else visibleCount
+    /** Null if the folder can't be read */
+    fun getCount(includeHidden: Boolean): Int? =
+        when {
+            !isReadable -> null
+            includeHidden -> visibleCount + hiddenCount
+            else -> visibleCount
+        }
 }
 
 object FolderItemCounts {
@@ -41,10 +51,9 @@ object FolderItemCounts {
 
     fun getCached(path: Path): FolderItemCount? = cache[path]
 
-    /** Null if the folder can't be read */
-    suspend fun load(path: Path, lastModifiedTime: FileTime): FolderItemCount? =
+    suspend fun load(path: Path, lastModifiedTime: FileTime): FolderItemCount =
         withContext(dispatcher) {
-            try {
+            val itemCount = try {
                 var visibleCount = 0
                 var hiddenCount = 0
                 path.newDirectoryStream().use { directoryStream ->
@@ -54,12 +63,13 @@ object FolderItemCounts {
                     }
                 }
                 FolderItemCount(lastModifiedTime, visibleCount, hiddenCount)
-                    .also { cache.put(path, it) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // Android keeps some folders closed to apps, so this isn't worth logging.
-                null
+                FolderItemCount(lastModifiedTime, 0, 0, false)
             }
+            cache.put(path, itemCount)
+            itemCount
         }
 }

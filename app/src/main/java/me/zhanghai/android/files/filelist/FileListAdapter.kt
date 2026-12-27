@@ -294,7 +294,7 @@ class FileListAdapter(
                 isSelected = nameEllipsize == TextUtils.TruncateAt.MARQUEE
             }
         }
-        if (payloads.isNotEmpty()) {
+        if (payloads.isNotEmpty() && PAYLOAD_DIRECTORY_CHANGED !in payloads) {
             if (isDirectory && PAYLOAD_ITEM_COUNT_CHANGED in payloads) {
                 bindItemCount(holder, file)
             }
@@ -464,17 +464,22 @@ class FileListAdapter(
         }
     }
 
-    // BS: shows the last known count, if any, until an outdated one has been redone
+    // BS: shows the last known count, if any, until an outdated one has been redone. Folders that
+    // don't get a count just say "Folder".
     private fun bindItemCount(holder: ViewHolder, file: FileItem) {
         val descriptionText = holder.descriptionText ?: return
         holder.itemCountJob?.cancel()
         val path = file.path
         if (!FolderItemCounts.isSupported(path)) {
-            descriptionText.text = null
+            descriptionText.setText(R.string.file_type_name_directory)
             return
         }
         val cachedCount = FolderItemCounts.getCached(path)
-        descriptionText.setItemCount(cachedCount)
+        if (cachedCount != null) {
+            descriptionText.setItemCount(cachedCount)
+        } else {
+            descriptionText.text = null
+        }
         val lastModifiedTime = file.attributes.lastModifiedTime()
         if (cachedCount != null && cachedCount.isUpToDate(lastModifiedTime)) {
             return
@@ -484,9 +489,12 @@ class FileListAdapter(
         }
     }
 
-    private fun TextView.setItemCount(itemCount: FolderItemCount?) {
-        text = itemCount?.getCount(isShowingHiddenFiles)?.let {
-            context.getQuantityString(R.plurals.file_item_count_format, it, it)
+    private fun TextView.setItemCount(itemCount: FolderItemCount) {
+        val count = itemCount.getCount(isShowingHiddenFiles)
+        text = if (count != null) {
+            context.getQuantityString(R.plurals.file_item_count_format, count, count)
+        } else {
+            context.getString(R.string.file_type_name_directory)
         }
     }
 
@@ -513,6 +521,7 @@ class FileListAdapter(
     companion object {
         private val PAYLOAD_STATE_CHANGED = Any()
         private val PAYLOAD_ITEM_COUNT_CHANGED = Any()
+        private val PAYLOAD_DIRECTORY_CHANGED = Any()
 
         private val CALLBACK = object : DiffUtil.ItemCallback<FileItem>() {
             override fun areItemsTheSame(oldItem: FileItem, newItem: FileItem): Boolean =
@@ -520,6 +529,14 @@ class FileListAdapter(
 
             override fun areContentsTheSame(oldItem: FileItem, newItem: FileItem): Boolean =
                 oldItem == newItem
+
+            // BS: updates the row as it is, or it would blink for every new count or date
+            override fun getChangePayload(oldItem: FileItem, newItem: FileItem): Any? =
+                if (oldItem.attributes.isDirectory && newItem.attributes.isDirectory) {
+                    PAYLOAD_DIRECTORY_CHANGED
+                } else {
+                    null
+                }
         }
     }
 

@@ -463,6 +463,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             requireActivity().invalidateOptionsMenu()
             (activity as? WindowHost)?.onWindowPathChanged(viewModel.currentPath)
         }
+        // BS: other apps may have changed folders in the meantime
+        viewModel.refreshDirectories()
 
         if (!viewModel.isNotificationPermissionRequested) {
             ensureStorageAccess()

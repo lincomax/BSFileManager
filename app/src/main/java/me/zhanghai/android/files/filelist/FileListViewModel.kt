@@ -76,6 +76,11 @@ class FileListViewModel : ViewModel() {
         _fileListLiveData.reload()
     }
 
+    // BS
+    fun refreshDirectories() {
+        _fileListLiveData.refreshDirectories()
+    }
+
     val searchViewExpandedLiveData = MutableLiveData(false)
     var isSearchViewExpanded: Boolean
         get() = searchViewExpandedLiveData.valueCompat
@@ -273,6 +278,10 @@ class FileListViewModel : ViewModel() {
                 is FileListLiveData -> liveData.loadValue()
                 is SearchFileListLiveData -> liveData.loadValue()
             }
+        }
+
+        fun refreshDirectories() {
+            (liveData as? FileListLiveData)?.refreshDirectories()
         }
 
         override fun close() {
