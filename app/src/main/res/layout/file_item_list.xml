@@ -129,16 +129,19 @@
       ~ Cannot use android:duplicateParentState="true" because a button needs to have its own
       ~ pressed state, etc. Necessary states will be duplicated manually in the adapter
       ~ implementation.
+      ~
+      ~ BS: as tall as the row and up to the screen edge, so that taps around the dots don't open
+      ~ the file. The dots' center is 22dp from the edge, the same as in the top bar.
       -->
     <me.zhanghai.android.foregroundcompat.ForegroundImageButton
         android:id="@+id/menuButton"
         android:layout_width="@dimen/touch_target_size"
-        android:layout_height="@dimen/touch_target_size"
+        android:layout_height="match_parent"
         android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_36dp_considering_at_least_8dp"
-        android:layout_marginEnd="@dimen/screen_edge_margin_minus_12dp_at_least_8dp"
-        android:padding="@dimen/touch_target_icon_padding"
+        android:paddingStart="14dp"
+        android:paddingEnd="10dp"
         android:background="@null"
-        android:foreground="@drawable/selectable_item_background_oval"
+        android:foreground="@drawable/file_item_list_menu_foreground"
         android:src="@drawable/more_vertical_icon_white_24dp"
         app:tint="?colorControlNormal" />
 </me.zhanghai.android.files.ui.CheckableForegroundLinearLayout>

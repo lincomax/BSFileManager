@@ -8,6 +8,7 @@ Based on Material Files. Each entry is compiled from that release's commits, lea
 - Folders show their modified date too, and dates in lists are now in full with the time, on the right
 - Counts and dates of folders update by themselves when you come back to the app
 - The top bar and path bar are a little shorter, which leaves more room for the list
+- The three dots in file rows line up with the ones in the top bar, and tapping right above or below them opens the menu instead of the file
 
 ## v1.7.5.2 (2026-12-25)
 
