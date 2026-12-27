@@ -5,12 +5,18 @@
   ~ All Rights Reserved.
   -->
 
+<!--
+  ~ BS: compact rows. Icons as big as thumbnails are 12dp from the edge, 8dp from the text and 8dp
+  ~ from the top and bottom of the row.
+  -->
+
 <me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/itemLayout"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/two_line_list_item_height"
+    android:layout_height="wrap_content"
+    android:minHeight="56dp"
     android:foreground="?selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal">
@@ -19,8 +25,11 @@
         android:id="@+id/iconLayout"
         android:layout_width="@dimen/touch_target_size"
         android:layout_height="@dimen/touch_target_size"
-        android:layout_marginStart="@dimen/screen_edge_margin_minus_4dp"
-        android:layout_marginEnd="@dimen/content_start_from_screen_edge_margin_minus_44dp"
+        android:layout_gravity="top"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="4dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
         android:clipToPadding="false"
         android:duplicateParentState="true"
         android:padding="@dimen/touch_target_large_icon_padding">
@@ -81,6 +90,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
         android:duplicateParentState="true"
         android:orientation="vertical">
 
@@ -92,7 +103,9 @@
             android:duplicateParentState="true"
             android:marqueeRepeatLimit="marquee_forever"
             android:singleLine="true"
-            android:textAppearance="?textAppearanceListItem" />
+            android:textAppearance="@style/TextAppearance.AppCompat"
+            android:textColor="?android:textColorPrimary"
+            android:textSize="14sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -109,8 +122,9 @@
                 android:duplicateParentState="true"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textAppearance="?textAppearanceListItemSecondary"
-                android:textColor="?android:textColorSecondary" />
+                android:textAppearance="@style/TextAppearance.AppCompat"
+                android:textColor="?android:textColorSecondary"
+                android:textSize="12sp" />
 
             <me.zhanghai.android.files.ui.AutoGoneTextView
                 android:id="@+id/dateText"
@@ -119,8 +133,9 @@
                 android:layout_marginStart="8dp"
                 android:duplicateParentState="true"
                 android:maxLines="1"
-                android:textAppearance="?textAppearanceListItemSecondary"
+                android:textAppearance="@style/TextAppearance.AppCompat"
                 android:textColor="?android:textColorSecondary"
+                android:textSize="12sp"
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
@@ -131,13 +146,14 @@
       ~ implementation.
       ~
       ~ BS: as tall as the row and up to the screen edge, so that taps around the dots don't open
-      ~ the file. The dots' center is 22dp from the edge, the same as in the top bar.
+      ~ the file. The dots' center is 22dp from the edge, the same as in the top bar. The text ends
+      ~ as far from the dots as they are from the edge.
       -->
     <me.zhanghai.android.foregroundcompat.ForegroundImageButton
         android:id="@+id/menuButton"
         android:layout_width="@dimen/touch_target_size"
         android:layout_height="match_parent"
-        android:layout_marginStart="@dimen/content_start_from_screen_edge_margin_minus_36dp_considering_at_least_8dp"
+        android:layout_marginStart="-4dp"
         android:paddingStart="14dp"
         android:paddingEnd="10dp"
         android:background="@null"

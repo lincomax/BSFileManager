@@ -31,6 +31,9 @@
 
     <color name="shortcut_icon_background">#F5F5F5</color>
 
+    <!-- BS -->
+    <color name="file_list_separator">#99F0F1F2</color>
+
     <color name="file_icon_light_blue">#4B86F0</color>
     <color name="file_icon_blue">#4285F4</color>
     <color name="file_icon_cyan">#24C1E0</color>

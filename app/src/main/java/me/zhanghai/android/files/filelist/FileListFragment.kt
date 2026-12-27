@@ -287,6 +287,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         binding.recyclerView.layoutManager = layoutManager
         adapter = FileListAdapter(this, viewLifecycleOwner.lifecycleScope)
         binding.recyclerView.adapter = adapter
+        binding.recyclerView.addRowSeparators(viewLifecycleOwner)
         val fastScroller = ThemedFastScroller.create(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)

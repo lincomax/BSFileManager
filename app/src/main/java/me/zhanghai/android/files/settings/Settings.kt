@@ -50,6 +50,13 @@ object Settings {
             R.bool.pref_default_value_file_list_large_icons
         )
 
+    // BS
+    val FILE_LIST_SEPARATORS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_file_list_separators,
+            R.bool.pref_default_value_file_list_separators
+        )
+
     // BS: see CustomMenu
     val CUSTOM_MENU_TOP_BAR: SettingLiveData<String> =
         StringSettingLiveData(

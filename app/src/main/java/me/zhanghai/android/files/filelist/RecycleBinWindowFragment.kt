@@ -101,6 +101,7 @@ class RecycleBinWindowFragment : Fragment(), RecycleBinAdapter.Listener {
         // rows just appear, vanish and move up
         binding.recyclerView.itemAnimator = null
         binding.recyclerView.adapter = adapter
+        binding.recyclerView.addRowSeparators(viewLifecycleOwner)
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView)
         )

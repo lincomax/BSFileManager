@@ -52,6 +52,12 @@
             android:summary="@string/settings_large_icons_summary"
             android:defaultValue="@bool/pref_default_value_file_list_large_icons" />
 
+        <SwitchPreferenceCompat
+            android:key="@string/pref_key_file_list_separators"
+            android:title="@string/settings_separators_title"
+            android:summary="@string/settings_separators_summary"
+            android:defaultValue="@bool/pref_default_value_file_list_separators" />
+
         <rikka.preference.SimpleMenuPreference
             android:key="@string/pref_key_file_name_ellipsize"
             android:title="@string/settings_file_name_ellipsize_title"
