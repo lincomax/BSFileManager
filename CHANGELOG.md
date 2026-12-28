@@ -2,6 +2,10 @@
 
 Based on Material Files. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
 
+## v1.7.5.4 (not yet built)
+
+- Thin lines between files and folders are now on by default. Turn off "Row separators" in Settings to hide them
+
 ## v1.7.5.3 (2026-12-27)
 
 - Folders in lists show how many items they hold, including hidden ones when "Show hidden" is on. Folders in network storage and archives, and those Android keeps closed, just say "Folder"

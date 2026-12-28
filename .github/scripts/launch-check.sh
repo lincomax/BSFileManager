@@ -196,7 +196,7 @@ shot 12-unpin-menu
 adb shell input keyevent BACK
 sleep 2
 
-# large icons, row separators and a long name, only for the screenshot
+# large icons and a long name, only for the screenshot
 adb shell touch /sdcard/a-file-name-that-is-much-too-long-to-fit-on-a-single-line-of-the-list_1.2.3.txt
 until_done "Navigate up" "on_screen Settings"
 until_done Settings "on_screen Interface"
@@ -206,8 +206,6 @@ for _ in 1 2 3; do
   sleep 2
 done
 at=$(find_now "Large icons") && adb shell input tap $at
-sleep 2
-at=$(find_now "Row separators") && adb shell input tap $at
 sleep 2
 adb shell input keyevent BACK
 sleep 3
