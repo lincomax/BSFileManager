@@ -41,7 +41,6 @@ class RecycleBinAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = FileItemListBinding.inflate(parent.context.layoutInflater, parent, false)
         binding.itemLayout.background = CheckableItemBackground.create(0f, 0f, parent.context)
-        binding.nameText.ellipsize = TextUtils.TruncateAt.MIDDLE
         binding.appIconBadgeImage.isVisible = false
         binding.badgeImage.isVisible = false
         return ViewHolder(binding)
@@ -63,6 +62,9 @@ class RecycleBinAdapter(
             holder.boundPath = file.path
             bindIcon(binding, file)
         }
+        binding.nameText.setFileNameEllipsize(
+            if (Settings.FILE_NAME_WRAP.valueCompat) null else TextUtils.TruncateAt.MIDDLE
+        )
         binding.nameText.text = file.original.fileName.toString()
         val context = binding.root.context
         val deleted = DateUtils.getRelativeTimeSpanString(

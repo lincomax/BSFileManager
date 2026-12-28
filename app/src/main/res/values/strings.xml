@@ -875,6 +875,8 @@
     <string name="file_item_action_unpin" translatable="false">Unpin</string>
     <string name="settings_large_icons_title" translatable="false">Large icons</string>
     <string name="settings_large_icons_summary" translatable="false">Make icons in lists as big as thumbnails</string>
+    <string name="settings_file_name_wrap_title" translatable="false">Wrap long file names</string>
+    <string name="settings_file_name_wrap_summary" translatable="false">Show the whole name in lists, on as many lines as it takes</string>
     <string name="settings_separators_title" translatable="false">Row separators</string>
     <string name="settings_separators_summary" translatable="false">Show thin lines between files and folders in lists</string>
     <string name="custom_menu_top_bar_title" translatable="false">Top bar menu</string>

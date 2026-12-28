@@ -16,7 +16,6 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
-import android.text.TextUtils
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -288,7 +287,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         adapter = FileListAdapter(this, viewLifecycleOwner.lifecycleScope)
         binding.recyclerView.adapter = adapter
         binding.recyclerView.addRowSeparators(viewLifecycleOwner)
-        val fastScroller = ThemedFastScroller.create(binding.recyclerView)
+        val fastScroller = ThemedFastScroller.createForUnevenRows(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
         )
@@ -407,8 +406,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         viewModel.pickOptionsLiveData.observe(viewLifecycleOwner) { onPickOptionsChanged(it) }
         viewModel.selectedFilesLiveData.observe(viewLifecycleOwner) { onSelectedFilesChanged(it) }
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
-        Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
+        Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged() }
         // BS
+        Settings.FILE_NAME_WRAP.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged() }
         Settings.PINNED_FILES.observe(viewLifecycleOwner) { onPinnedFilesChanged(it) }
         Settings.FILE_LIST_LARGE_ICONS.observe(viewLifecycleOwner) { adapter.isLargeIcons = it }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
@@ -1313,8 +1313,12 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     private fun makePathListForJob(files: FileItemSet): List<Path> =
         files.map { it.path }.sortedBy { it.toUri() }
 
-    private fun onFileNameEllipsizeChanged(fileNameEllipsize: TextUtils.TruncateAt) {
-        adapter.nameEllipsize = fileNameEllipsize
+    private fun onFileNameEllipsizeChanged() {
+        adapter.nameEllipsize = if (Settings.FILE_NAME_WRAP.valueCompat) {
+            null
+        } else {
+            Settings.FILE_NAME_ELLIPSIZE.valueCompat
+        }
     }
 
     private fun onPinnedFilesChanged(value: String) {

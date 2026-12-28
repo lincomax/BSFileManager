@@ -10,6 +10,7 @@ Based on Material Files. Each entry is compiled from that release's commits, lea
 - The top bar and path bar are a little shorter, which leaves more room for the list
 - The three dots in file rows line up with the ones in the top bar, and tapping right above or below them opens the menu instead of the file
 - File rows are more compact, with smaller text, so more of them fit on the screen
+- Long file names wrap, so you can see all of them. Turn off "Wrap long file names" in Settings to keep them on one line
 - New "Row separators" setting for thin lines between files and folders
 
 ## v1.7.5.2 (2026-12-25)

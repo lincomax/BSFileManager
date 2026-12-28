@@ -28,7 +28,6 @@ import me.zhanghai.android.files.custommenu.CustomMenu
 import me.zhanghai.android.files.coil.AppIconPackageName
 import me.zhanghai.android.files.compat.foregroundCompat
 import me.zhanghai.android.files.compat.getDrawableCompat
-import me.zhanghai.android.files.compat.isSingleLineCompat
 import me.zhanghai.android.files.databinding.FileItemGridBinding
 import me.zhanghai.android.files.databinding.FileItemListBinding
 import me.zhanghai.android.files.file.FileItem
@@ -88,11 +87,10 @@ class FileListAdapter(
 
     private val filePositionMap = mutableMapOf<Path, Int>()
 
-    private lateinit var _nameEllipsize: TextUtils.TruncateAt
-    var nameEllipsize: TextUtils.TruncateAt
-        get() = _nameEllipsize
+    // BS: null to wrap
+    var nameEllipsize: TextUtils.TruncateAt? = null
         set(value) {
-            _nameEllipsize = value
+            field = value
             notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
         }
 
@@ -287,12 +285,8 @@ class FileListAdapter(
         holder.iconImage.setFileIconSize(isLargeIcons && viewType == FileViewType.LIST)
         val checked = file in selectedFiles
         holder.itemLayout.isChecked = checked
-        holder.nameText.apply {
-            if (isSingleLineCompat) {
-                val nameEllipsize = nameEllipsize
-                ellipsize = nameEllipsize
-                isSelected = nameEllipsize == TextUtils.TruncateAt.MARQUEE
-            }
+        if (viewType == FileViewType.LIST) {
+            holder.nameText.setFileNameEllipsize(nameEllipsize)
         }
         if (payloads.isNotEmpty() && PAYLOAD_DIRECTORY_CHANGED !in payloads) {
             if (isDirectory && PAYLOAD_ITEM_COUNT_CHANGED in payloads) {

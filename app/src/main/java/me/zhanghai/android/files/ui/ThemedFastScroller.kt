@@ -6,9 +6,17 @@
 package me.zhanghai.android.files.ui
 
 import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.fastscroll.FastScroller
 import me.zhanghai.android.fastscroll.FastScrollerBuilder
 
 object ThemedFastScroller {
     fun create(view: ViewGroup): FastScroller = FastScrollerBuilder(view).useMd2Style().build()
+
+    // BS
+    fun createForUnevenRows(view: RecyclerView): FastScroller =
+        FastScrollerBuilder(view)
+            .setViewHelper(UnevenRowsFastScrollHelper(view))
+            .useMd2Style()
+            .build()
 }

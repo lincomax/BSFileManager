@@ -129,6 +129,7 @@ class RecycleBinWindowFragment : Fragment(), RecycleBinAdapter.Listener {
         Settings.FILE_LIST_LARGE_ICONS.observe(viewLifecycleOwner) {
             adapter.notifyDataSetChanged()
         }
+        Settings.FILE_NAME_WRAP.observe(viewLifecycleOwner) { adapter.notifyDataSetChanged() }
     }
 
     override fun onResume() {

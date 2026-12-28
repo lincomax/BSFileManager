@@ -57,6 +57,12 @@ object Settings {
             R.bool.pref_default_value_file_list_separators
         )
 
+    // BS
+    val FILE_NAME_WRAP: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_file_name_wrap, R.bool.pref_default_value_file_name_wrap
+        )
+
     // BS: see CustomMenu
     val CUSTOM_MENU_TOP_BAR: SettingLiveData<String> =
         StringSettingLiveData(
