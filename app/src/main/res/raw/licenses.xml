@@ -197,6 +197,13 @@
     </notice>
 
     <notice>
+        <name>7-Zip</name>
+        <url>https://www.7-zip.org</url>
+        <copyright>Copyright 1999 Igor Pavlov</copyright>
+        <license>GNU Lesser General Public License 2.1</license>
+    </notice>
+
+    <notice>
         <name>lz4</name>
         <url>https://github.com/lz4/lz4</url>
         <copyright>Copyright 2011 Yann Collet</copyright>

@@ -1,4 +1,6 @@
 /.gradle/
+# 7-Zip, built by sevenzip/build-7zz-android.sh
+/app/src/main/jniLibs/
 /.idea/
 /.kotlin/
 /build/

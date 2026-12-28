@@ -33,9 +33,15 @@ object ArchiveReader {
         file: Path,
         passwords: List<String>,
         rootPath: Path
+    ): Pair<Map<Path, ReadArchive.Entry>, Map<Path, List<Path>>> =
+        createTree(readEntries(file, passwords), rootPath)
+
+    // BS: separate from the above, for entries from 7-Zip
+    fun createTree(
+        rawEntries: List<ReadArchive.Entry>,
+        rootPath: Path
     ): Pair<Map<Path, ReadArchive.Entry>, Map<Path, List<Path>>> {
         val entries = mutableMapOf<Path, ReadArchive.Entry>()
-        val rawEntries = readEntries(file, passwords)
         for (entry in rawEntries) {
             var path = rootPath.resolve(entry.name)
             // Normalize an absolute path to prevent path traversal attack.

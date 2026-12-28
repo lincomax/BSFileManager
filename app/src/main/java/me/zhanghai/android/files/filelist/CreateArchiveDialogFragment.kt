@@ -9,10 +9,14 @@ import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.RadioGroup
 import androidx.annotation.StringRes
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -20,9 +24,13 @@ import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CreateArchiveDialogBinding
 import me.zhanghai.android.files.databinding.NameDialogNameIncludeBinding
+import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.sevenzip.bundledSevenZip
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
+import me.zhanghai.android.files.util.hideTextInputLayoutErrorOnTextChange
 import me.zhanghai.android.files.util.putArgs
+import me.zhanghai.android.files.util.setOnEditorConfirmActionListener
 import me.zhanghai.android.files.util.setTextWithSelection
 import me.zhanghai.android.files.util.show
 import me.zhanghai.android.files.util.takeIfNotEmpty
@@ -54,6 +62,23 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
             name?.let { binding.nameEdit.setTextWithSelection(it) }
         }
         binding.typeGroup.setOnCheckedChangeListener { _, _ -> updatePasswordLayoutVisibility() }
+        // BS
+        binding.passwordEdit.doAfterTextChanged { updatePasswordLayoutVisibility() }
+        binding.repeatPasswordEdit.hideTextInputLayoutErrorOnTextChange(
+            binding.repeatPasswordLayout
+        )
+        // BS: the next key would create the archive before there's a chance to type a password
+        binding.nameEdit.setOnEditorConfirmActionListener {
+            if (isPasswordSupported) {
+                binding.passwordEdit.requestFocus()
+            } else {
+                (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            }
+        }
+        // BS: the field for repeating it wasn't there yet when the keyboard got its done key
+        binding.passwordEdit.setOnEditorActionListener { _, _, _ ->
+            isSevenZipUsed && binding.repeatPasswordEdit.requestFocus()
+        }
         updatePasswordLayoutVisibility()
         return dialog
     }
@@ -78,15 +103,50 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
     private val isPasswordSupported: Boolean
         get() = when (val checkedId = binding.typeGroup.checkedRadioButtonId) {
             R.id.zipRadio -> true
-            R.id.tarXzRadio, R.id.sevenZRadio -> false
+            R.id.tarXzRadio -> false
+            // BS: with 7-Zip instead of libarchive, which only gets to files on this phone
+            R.id.sevenZRadio -> bundledSevenZip != null && args.files.all { it.path.isLinuxPath }
             else -> throw AssertionError(checkedId)
         }
 
+    // BS
+    private val isSevenZipUsed: Boolean
+        get() = binding.typeGroup.checkedRadioButtonId == R.id.sevenZRadio && isPasswordSupported
+            && binding.passwordEdit.text!!.isNotEmpty()
+
     private fun updatePasswordLayoutVisibility() {
         binding.passwordLayout.isGone = !isPasswordSupported
+        // BS
+        binding.passwordUnsupportedText.isVisible = !isPasswordSupported && bundledSevenZip != null
+            && binding.typeGroup.checkedRadioButtonId == R.id.sevenZRadio
+        binding.repeatPasswordLayout.isVisible = isSevenZipUsed
+        binding.hideNamesCheck.isVisible = isSevenZipUsed
+    }
+
+    // BS: a typo in the password would mean that the files are lost
+    override fun isNameValid(name: String): Boolean {
+        if (!super.isNameValid(name)) {
+            return false
+        }
+        if (isSevenZipUsed && binding.repeatPasswordEdit.text!!.toString()
+            != binding.passwordEdit.text!!.toString()) {
+            binding.repeatPasswordLayout.error =
+                getString(R.string.file_create_archive_repeat_password_error)
+            binding.repeatPasswordEdit.requestFocus()
+            return false
+        }
+        return true
     }
 
     override fun onOk(name: String) {
+        // BS
+        if (isSevenZipUsed) {
+            listener.archiveSevenZip(
+                args.files, name, binding.passwordEdit.text!!.toString(),
+                binding.hideNamesCheck.isChecked
+            )
+            return
+        }
         val (format, filter) = when (val checkedId = binding.typeGroup.checkedRadioButtonId) {
             R.id.zipRadio -> Archive.FORMAT_ZIP to Archive.FILTER_NONE
             R.id.tarXzRadio -> Archive.FORMAT_TAR to Archive.FILTER_XZ
@@ -116,7 +176,12 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
         nameEdit: EditText,
         val typeGroup: RadioGroup,
         val passwordLayout: TextInputLayout,
-        val passwordEdit: TextInputEditText
+        val passwordEdit: TextInputEditText,
+        // BS
+        val passwordUnsupportedText: View,
+        val repeatPasswordLayout: TextInputLayout,
+        val repeatPasswordEdit: TextInputEditText,
+        val hideNamesCheck: CheckBox
     ) : NameDialogFragment.Binding(root, nameLayout, nameEdit) {
         companion object {
             fun inflate(inflater: LayoutInflater): Binding {
@@ -125,7 +190,8 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
                 val nameBinding = NameDialogNameIncludeBinding.bind(bindingRoot)
                 return Binding(
                     bindingRoot, nameBinding.nameLayout, nameBinding.nameEdit, binding.typeGroup,
-                    binding.passwordLayout, binding.passwordEdit
+                    binding.passwordLayout, binding.passwordEdit, binding.passwordUnsupportedText,
+                    binding.repeatPasswordLayout, binding.repeatPasswordEdit, binding.hideNamesCheck
                 )
             }
         }
@@ -133,5 +199,13 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
 
     interface Listener : FileNameDialogFragment.Listener {
         fun archive(files: FileItemSet, name: String, format: Int, filter: Int, password: String?)
+
+        // BS
+        fun archiveSevenZip(
+            files: FileItemSet,
+            name: String,
+            password: String,
+            hideNames: Boolean
+        )
     }
 }

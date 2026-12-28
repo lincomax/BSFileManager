@@ -887,4 +887,13 @@
     <string name="custom_menu_reset" translatable="false">Reset to default</string>
     <string name="window_paste_cancelled" translatable="false">Paste cancelled</string>
     <string name="settings_standard_directory_path_title" translatable="false">Custom path</string>
+    <string name="file_create_archive_password_unsupported" translatable="false">A password for 7z only works with files on this phone.</string>
+    <string name="file_create_archive_repeat_password" translatable="false">Repeat password</string>
+    <string name="file_create_archive_repeat_password_error" translatable="false">Passwords don’t match</string>
+    <string name="file_create_archive_hide_names" translatable="false">Hide file names</string>
+    <string name="file_action_archive_password_error_wrong" translatable="false">Wrong password</string>
+    <string name="file_job_seven_zip_checking" translatable="false">Checking the archive</string>
+    <string name="file_job_seven_zip_error_title_format" translatable="false">Couldn’t create “%1$s”</string>
+    <string name="file_job_seven_zip_error_message_format" translatable="false">Nothing was created or changed.\n%1$s</string>
+    <string name="seven_zip_unsupported" translatable="false">Password-protected 7z files only open from this phone’s storage. Copy it there first.</string>
 </resources>

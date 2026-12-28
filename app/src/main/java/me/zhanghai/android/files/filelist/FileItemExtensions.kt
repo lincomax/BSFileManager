@@ -19,6 +19,7 @@ import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isMedia
 import me.zhanghai.android.files.file.isPdf
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
+import me.zhanghai.android.files.provider.archive.isSevenZipUsed
 import me.zhanghai.android.files.provider.document.documentSupportsThumbnail
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.ftp.isFtpPath
@@ -63,6 +64,8 @@ val FileItem.supportsThumbnail: Boolean
         }
         if (path.isRemotePath) {
             val shouldReadRemotePath = !path.isFtpPath
+                // BS: every single one would have to be unpacked by its own 7-Zip
+                && !path.isSevenZipUsed
                 && Settings.READ_REMOTE_FILES_FOR_THUMBNAIL.valueCompat
             if (!shouldReadRemotePath) {
                 return false

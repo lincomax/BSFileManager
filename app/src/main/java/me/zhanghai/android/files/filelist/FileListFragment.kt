@@ -466,6 +466,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         // BS: other apps may have changed folders in the meantime
         viewModel.refreshDirectories()
+        requestArchivePassword()
 
         if (!viewModel.isNotificationPermissionRequested) {
             ensureStorageAccess()
@@ -696,6 +697,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val throwable = (stateful as? Failure)?.throwable
         if (throwable != null) {
             throwable.printStackTrace()
+            // BS
+            requestArchivePassword()
             val error = throwable.toString()
             if (hasFiles) {
                 showToast(error)
@@ -712,6 +715,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         }
         if (stateful is Success) {
             viewModel.pendingState?.let { layoutManager.onRestoreInstanceState(it) }
+        }
+    }
+
+    /** BS: only for the window in front, and the others do this once they are */
+    private fun requestArchivePassword() {
+        if (isResumed) {
+            viewModel.requestArchivePassword { startActivitySafe(it) }
         }
     }
 
@@ -1124,6 +1134,20 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val archiveFile = viewModel.currentPath.resolve(name)
         FileJobService.archive(
             makePathListForJob(files), archiveFile, format, filter, password, requireContext()
+        )
+        viewModel.selectFiles(files, false)
+    }
+
+    // BS
+    override fun archiveSevenZip(
+        files: FileItemSet,
+        name: String,
+        password: String,
+        hideNames: Boolean
+    ) {
+        val archiveFile = viewModel.currentPath.resolve(name)
+        FileJobService.archiveSevenZip(
+            makePathListForJob(files), archiveFile, password, hideNames, requireContext()
         )
         viewModel.selectFiles(files, false)
     }

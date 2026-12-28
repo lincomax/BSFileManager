@@ -59,6 +59,17 @@ internal class ArchiveFileSystem(
 
     private var tree: Map<Path, List<Path>>? = null
 
+    // BS: reads the archive instead of libarchive if it's a password-protected 7z archive
+    @Volatile
+    private var sevenZipArchive: SevenZipArchive? = null
+
+    // BS: whether there's a password that wasn't tried yet
+    private var isPasswordNew = false
+
+    // BS
+    val isSevenZipUsed: Boolean
+        get() = sevenZipArchive != null
+
     @Throws(IOException::class)
     fun getEntry(path: Path): ReadArchive.Entry =
         synchronized(lock) {
@@ -80,6 +91,11 @@ internal class ArchiveFileSystem(
             if (entry.isDirectory) {
                 throw IsDirectoryException(file.toString())
             }
+            // BS
+            sevenZipArchive?.let {
+                return@synchronized it.newInputStream(entry, passwords.lastOrNull(), file)
+                    ?: throw NoSuchFileException(file.toString())
+            }
             val inputStream = try {
                 ArchiveReader.newInputStream(archiveFile, passwords, entry)
             } catch (e: ArchiveException) {
@@ -91,7 +107,7 @@ internal class ArchiveFileSystem(
     @Throws(IOException::class)
     fun getDirectoryChildren(directory: Path): List<Path> =
         synchronized(lock) {
-            ensureEntriesLocked(directory)
+            ensureCurrentEntriesLocked(directory)
             val entry = getEntryLocked(directory)
             if (!entry.isDirectory) {
                 throw NotDirectoryException(directory.toString())
@@ -107,6 +123,10 @@ internal class ArchiveFileSystem(
             if (!entry.isSymbolicLink) {
                 throw NotLinkException(link.toString())
             }
+            // BS
+            sevenZipArchive?.let {
+                return@synchronized it.readSymbolicLink(entry, passwords.lastOrNull(), link)
+            }
             entry.symbolicLinkTarget.orEmpty()
         }
 
@@ -116,8 +136,29 @@ internal class ArchiveFileSystem(
                 throw ClosedFileSystemException()
             }
             passwords += password
+            isPasswordNew = true
         }
     }
+
+    /** BS: reads the entries if that's necessary, which fails if it takes a password */
+    @Throws(IOException::class)
+    fun ensureEntries(file: Path) {
+        synchronized(lock) { ensureCurrentEntriesLocked(file) }
+    }
+
+    /**
+     * BS: sorts files and folders by where they are in the archive, because unpacking them in
+     * another order means starting over all the time
+     */
+    fun sortByPosition(paths: List<Path>): List<Path> =
+        synchronized(lock) {
+            val entries = entries
+            if (sevenZipArchive == null || entries == null) {
+                return@synchronized paths
+            }
+            val positions = entries.keys.withIndex().associate { (index, path) -> path to index }
+            paths.sortedBy { positions[it] ?: Int.MAX_VALUE }
+        }
 
     fun refresh() {
         synchronized(lock) {
@@ -128,14 +169,34 @@ internal class ArchiveFileSystem(
         }
     }
 
+    /** BS: also notices when the archive was replaced, and it takes another password now */
+    @Throws(IOException::class)
+    private fun ensureCurrentEntriesLocked(file: Path) {
+        if (sevenZipArchive?.isOutdated == true) {
+            isRefreshNeeded = true
+        }
+        ensureEntriesLocked(file)
+    }
+
     @Throws(IOException::class)
     private fun ensureEntriesLocked(file: Path) {
         if (!isOpen) {
             throw ClosedFileSystemException()
         }
         if (isRefreshNeeded) {
+            // BS
+            sevenZipArchive?.close()
+            sevenZipArchive = null
+            val isPasswordNew = isPasswordNew
+            this.isPasswordNew = false
+            val sevenZipArchive = SevenZipArchive.open(archiveFile, passwords, isPasswordNew, file)
+            this.sevenZipArchive = sevenZipArchive
             val entriesAndTree = try {
-                ArchiveReader.readEntries(archiveFile, passwords, rootDirectory)
+                if (sevenZipArchive != null) {
+                    ArchiveReader.createTree(sevenZipArchive.entries, rootDirectory)
+                } else {
+                    ArchiveReader.readEntries(archiveFile, passwords, rootDirectory)
+                }
             } catch (e: ArchiveException) {
                 throw e.toFileSystemOrInterruptedIOException(file)
             }
@@ -156,6 +217,9 @@ internal class ArchiveFileSystem(
             isRefreshNeeded = false
             entries = null
             tree = null
+            // BS
+            sevenZipArchive?.close()
+            sevenZipArchive = null
             isOpen = false
         }
     }

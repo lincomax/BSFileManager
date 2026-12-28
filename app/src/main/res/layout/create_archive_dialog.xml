@@ -82,6 +82,48 @@
                     android:layout_height="wrap_content"
                     android:inputType="textPassword" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- BS: from here on -->
+            <TextView
+                android:id="@+id/passwordUnsupportedText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="?dialogPreferredPadding"
+                android:layout_marginEnd="?dialogPreferredPadding"
+                android:layout_marginTop="8dp"
+                android:text="@string/file_create_archive_password_unsupported"
+                android:textAppearance="?textAppearanceListItemSecondary" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/repeatPasswordLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="?dialogPreferredPadding"
+                android:layout_marginEnd="?dialogPreferredPadding"
+                android:layout_marginTop="4dp"
+                android:hint="@string/file_create_archive_repeat_password"
+                app:passwordToggleEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/repeatPasswordEdit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textPassword" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <CheckBox
+                android:id="@+id/hideNamesCheck"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/dialog_padding_minus_7dp"
+                android:layout_marginEnd="?dialogPreferredPadding"
+                android:layout_marginTop="8dp"
+                android:paddingStart="@dimen/dialog_padding_minus_7dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:checked="true"
+                android:text="@string/file_create_archive_hide_names"
+                android:textAppearance="?textAppearanceListItem" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </FrameLayout>

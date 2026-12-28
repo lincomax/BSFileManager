@@ -45,10 +45,12 @@ import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
+import me.zhanghai.android.files.provider.archive.archiveEnsureEntries
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.provider.archive.sortedByArchivePosition
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.ByteStringBuilder
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
@@ -86,9 +88,14 @@ import me.zhanghai.android.files.provider.common.setSeLinuxContext
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.common.toModeString
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.provider.linux.media.MediaScanner
 import me.zhanghai.android.files.pinnedfiles.PinnedFiles
 import me.zhanghai.android.files.recyclebin.RecycleBin
 import me.zhanghai.android.files.recyclebin.RecycledFile
+import me.zhanghai.android.files.sevenzip.SevenZipArchiver
+import me.zhanghai.android.files.sevenzip.SevenZipProgress
+import me.zhanghai.android.files.sevenzip.SevenZipSource
+import me.zhanghai.android.files.sevenzip.bundledSevenZip
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.createInstallPackageIntent
 import me.zhanghai.android.files.util.createIntent
@@ -238,6 +245,8 @@ private fun FileJob.throwIfInterrupted() {
 
 @Throws(IOException::class)
 private fun FileJob.scan(sources: List<Path?>, @PluralsRes notificationTitleRes: Int): ScanInfo {
+    // BS
+    unlockArchives(sources)
     val scanInfo = ScanInfo()
     for (source in sources) {
         Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
@@ -746,7 +755,8 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
         )
         val transferInfo = TransferInfo(scanInfo, targetDirectory)
         val actionAllInfo = ActionAllInfo()
-        for (source in sources) {
+        // BS: sorted
+        for (source in sources.sortedByArchivePosition()) {
             val target = if (source.parent == targetDirectory) {
                 getTargetPathForDuplicate(source)
             } else {
@@ -2465,4 +2475,133 @@ private fun FileJob.retryOrSkip(
             }
         }
     } while (retry)
+}
+
+// BS: password-protected 7z archives
+
+class SevenZipFileJob(
+    private val sources: List<Path>,
+    private val archiveFile: Path,
+    private val password: String,
+    private val hideNames: Boolean
+) : FileJob() {
+    private var lastNotificationTimeMillis = 0L
+
+    @Throws(IOException::class)
+    override fun run() {
+        var retry: Boolean
+        do {
+            retry = false
+            val sevenZipSources = scanSources()
+            // 7-Zip doesn't count folders.
+            val fileCount = sevenZipSources.values.count { !it.isDirectory }
+            try {
+                SevenZipArchiver(bundledSevenZip!!, service.cacheDir).archive(
+                    sources.map { it.toFile() }, sevenZipSources, archiveFile.toFile(), password,
+                    hideNames
+                ) { postProgressNotification(fileCount, it) }
+            } catch (e: InterruptedIOException) {
+                throw e
+            } catch (e: IOException) {
+                e.printStackTrace()
+                val result = showErrorDialog(
+                    getString(
+                        R.string.file_job_seven_zip_error_title_format, getFileName(archiveFile)
+                    ),
+                    getString(R.string.file_job_seven_zip_error_message_format, e.message),
+                    null,
+                    false,
+                    getString(R.string.retry),
+                    getString(android.R.string.cancel),
+                    null
+                )
+                if (result.action != FileJobErrorAction.POSITIVE) {
+                    throw InterruptedIOException()
+                }
+                retry = true
+            }
+        } while (retry)
+        MediaScanner.scan(archiveFile.toFile())
+    }
+
+    /** Returns everything that has to be in the archive, by its path in there */
+    @Throws(IOException::class)
+    private fun scanSources(): Map<String, SevenZipSource> {
+        val titleRes = R.plurals.file_job_archive_scan_notification_title_format
+        val scanInfo = ScanInfo()
+        val sevenZipSources = mutableMapOf<String, SevenZipSource>()
+        for (source in sources) {
+            Files.walkFileTree(source, object : SimpleFileVisitor<Path>() {
+                @Throws(IOException::class)
+                override fun preVisitDirectory(
+                    directory: Path,
+                    attributes: BasicFileAttributes
+                ): FileVisitResult = visitFile(directory, attributes)
+
+                @Throws(IOException::class)
+                override fun visitFile(
+                    file: Path,
+                    attributes: BasicFileAttributes
+                ): FileVisitResult {
+                    sevenZipSources[source.parent.relativize(file).toString()] = SevenZipSource(
+                        attributes.isDirectory,
+                        if (attributes.isRegularFile) attributes.size() else null
+                    )
+                    scanPath(attributes, scanInfo, titleRes)
+                    throwIfInterrupted()
+                    return FileVisitResult.CONTINUE
+                }
+            })
+        }
+        postScanNotification(scanInfo, titleRes)
+        return sevenZipSources
+    }
+
+    private fun postProgressNotification(fileCount: Int, progress: SevenZipProgress) {
+        val currentTimeMillis = System.currentTimeMillis()
+        if (lastNotificationTimeMillis + NOTIFICATION_INTERVAL_MILLIS >= currentTimeMillis) {
+            return
+        }
+        lastNotificationTimeMillis = currentTimeMillis
+        val title = if (sources.size == 1 && fileCount <= 1) {
+            getString(
+                R.string.file_job_archive_notification_title_one_format,
+                getFileName(sources.single()), getFileName(archiveFile)
+            )
+        } else {
+            getQuantityString(
+                R.plurals.file_job_archive_notification_title_multiple_format, fileCount, fileCount,
+                getFileName(archiveFile)
+            )
+        }
+        val text = when {
+            progress.isChecking -> getString(R.string.file_job_seven_zip_checking)
+            fileCount <= 1 -> null
+            else ->
+                getString(
+                    R.string.file_job_transfer_size_notification_text_multiple_format,
+                    progress.fileCount.coerceIn(1, fileCount), fileCount
+                )
+        }
+        postNotification(title, text, null, null, 100, progress.percent, false, true)
+    }
+}
+
+/** Asks for the password of archives that can't even be listed without it */
+@Throws(IOException::class)
+private fun FileJob.unlockArchives(paths: List<Path?>) {
+    for (path in paths.filterNotNull().filter { it.isArchivePath }.distinctBy { it.fileSystem }) {
+        var retry: Boolean
+        do {
+            retry = false
+            try {
+                path.archiveEnsureEntries()
+            } catch (e: UserActionRequiredException) {
+                if (!showUserAction(e)) {
+                    throw InterruptedIOException()
+                }
+                retry = true
+            }
+        } while (retry)
+    }
 }

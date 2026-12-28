@@ -124,6 +124,17 @@ class FileJobService : Service() {
             startJob(ArchiveFileJob(sources, archiveFile, format, filter, password), context)
         }
 
+        // BS
+        fun archiveSevenZip(
+            sources: List<Path>,
+            archiveFile: Path,
+            password: String,
+            hideNames: Boolean,
+            context: Context
+        ) {
+            startJob(SevenZipFileJob(sources, archiveFile, password, hideNames), context)
+        }
+
         fun copy(sources: List<Path>, targetDirectory: Path, context: Context) {
             startJob(CopyFileJob(sources, targetDirectory), context)
         }

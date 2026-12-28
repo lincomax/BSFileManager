@@ -43,6 +43,18 @@ jobs:
         [ -n "$SIGNING_KEYSTORE" ] && [ -n "$SIGNING_PASSWORD" ] || { echo "SIGNING_KEYSTORE or SIGNING_PASSWORD isn't set"; exit 1; }
         printf '%s' "$SIGNING_KEYSTORE" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/release.jks"
         keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass:env SIGNING_PASSWORD -alias bsfilemanager
+    - name: Look for 7-Zip from an earlier build
+      id: sevenzip
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: app/src/main/jniLibs
+        key: 7zz-${{ hashFiles('sevenzip/build-7zz-android.sh') }}
+    - name: Build 7-Zip
+      if: steps.sevenzip.outputs.cache-hit != 'true'
+      run: |
+        NDK=$(grep -m1 ndkVersion app/build.gradle | sed "s/.*'\(.*\)'.*/\1/")
+        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK" > /dev/null
+        ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK" sevenzip/build-7zz-android.sh
     - name: Build release APK
       env:
         STORE_FILE: ${{ runner.temp }}/release.jks
@@ -54,13 +66,15 @@ jobs:
       run: |
         rm -f "$RUNNER_TEMP/release.jks"
         cp app/build/outputs/apk/release/app-release.apk "$APK"
+        # the app builds without it too, but then can't do anything with password-protected 7z
+        [ "$(unzip -l "$APK" | grep -c lib7zz.so)" = 3 ] || { echo "7-Zip is missing in the APK"; exit 1; }
     - name: Enable KVM for the emulator
       run: |
         echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
         sudo udevadm control --reload-rules
         sudo udevadm trigger --name-match=kvm
     - name: Launch check on an emulator
-      timeout-minutes: 20
+      timeout-minutes: 30
       uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
       with:
         api-level: 34
@@ -68,6 +82,7 @@ jobs:
         target: default
         profile: pixel_5
         disable-animations: true
+        enable-hw-keyboard: true
         emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
         script: bash .github/scripts/launch-check.sh "$APK"
     - name: Keep the check's screenshots

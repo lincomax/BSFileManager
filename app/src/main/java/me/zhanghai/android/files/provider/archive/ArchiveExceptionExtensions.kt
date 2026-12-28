@@ -24,7 +24,11 @@ fun ArchiveException.toFileSystemOrInterruptedIOException(file: Path): IOExcepti
         // See also libarchive/archive_read_support_format_zip.c .
         code == ARCHIVE_ERRNO_MISC && (
             message == "Incorrect passphrase" || message == "Passphrase required for this entry"
-        ) -> ArchivePasswordRequiredException(file, message)
+        ) -> ArchivePasswordRequiredException(file, message, message == "Incorrect passphrase")
+        // BS: see also libarchive/archive_read_support_format_7zip.c .
+        message == "The archive header is encrypted, but currently not supported"
+            || message == "The file content is encrypted, but currently not supported" ->
+            createSevenZipUnsupportedException(file)
         else -> FileSystemException(file.toString(), null, message)
     }.apply { initCause(this@toFileSystemOrInterruptedIOException) }
 

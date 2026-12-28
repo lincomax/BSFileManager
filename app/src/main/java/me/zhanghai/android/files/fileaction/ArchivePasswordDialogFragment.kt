@@ -70,6 +70,10 @@ class ArchivePasswordDialogFragment : AppCompatDialogFragment() {
                 if (savedInstanceState != null) {
                     val state = savedInstanceState.getState<State>()
                     binding.root.restoreHierarchyState(state.hierarchyState)
+                } else if (args.isPasswordWrong) {
+                    // BS
+                    binding.passwordLayout.error =
+                        getString(R.string.file_action_archive_password_error_wrong)
                 }
                 setView(AllowSoftInputHackAlertDialogCustomView(context))
             }
@@ -142,6 +146,8 @@ class ArchivePasswordDialogFragment : AppCompatDialogFragment() {
     @Parcelize
     class Args(
         val path: @WriteWith<ParcelableParceler> Path,
+        // BS
+        val isPasswordWrong: Boolean,
         val listener: @WriteWith<ListenerParceler>()
         (Boolean) -> Unit
     ) : ParcelableArgs {

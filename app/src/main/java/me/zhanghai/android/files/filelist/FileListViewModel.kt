@@ -5,22 +5,29 @@
 
 package me.zhanghai.android.files.filelist
 
+import android.content.Intent
 import android.os.Parcelable
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
+import androidx.lifecycle.viewModelScope
 import java8.nio.file.Path
+import kotlinx.coroutines.launch
+import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
+import me.zhanghai.android.files.provider.archive.ArchivePasswordRequiredException
 import me.zhanghai.android.files.provider.archive.archiveRefresh
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.util.CloseableLiveData
+import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.valueCompat
 import java.io.Closeable
+import kotlin.coroutines.suspendCoroutine
 
 // TODO: Use SavedStateHandle to save state.
 class FileListViewModel : ViewModel() {
@@ -74,6 +81,33 @@ class FileListViewModel : ViewModel() {
             path.archiveRefresh()
         }
         _fileListLiveData.reload()
+    }
+
+    // BS
+    private var requestedPasswordException: ArchivePasswordRequiredException? = null
+
+    /** BS: asks for the archive's password if that's what is missing, but only once per attempt */
+    fun requestArchivePassword(startActivity: (Intent) -> Unit) {
+        val exception = (fileListLiveData.value as? Failure)?.throwable
+            as? ArchivePasswordRequiredException ?: return
+        if (exception === requestedPasswordException) {
+            return
+        }
+        requestedPasswordException = exception
+        val path = currentPath
+        viewModelScope.launch {
+            val isSuccessful = suspendCoroutine<Boolean> {
+                startActivity(exception.getUserAction(it, application).intent)
+            }
+            if (currentPath != path) {
+                return@launch
+            }
+            if (isSuccessful) {
+                reload()
+            } else {
+                navigateUp()
+            }
+        }
     }
 
     // BS
