@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the APK on the emulator, open it, swipe through the windows, then delete a folder and a file inside folders, and restore them from the Recycle Bin. Fails if it crashed or they didn't survive.
+# Install the APK on the emulator, open it, swipe through the windows, then delete a folder and a file inside folders, and restore them from the Recycle Bin, and do the same with a password-protected 7z. Fails if it crashed or they didn't survive.
 set -u
 APK="$1"
 PKG=bs.file.manager
@@ -48,10 +48,10 @@ check_crash() {
   adb shell pidof "$PKG" > /dev/null || fail "app is not running"
 }
 
-# find_now TEXT: position of something on screen right now
+# find_now TEXT [STATE]: position of something on screen right now, see ui-find.py
 find_now() {
   adb shell uiautomator dump /data/local/tmp/ui.xml > /dev/null 2>&1
-  at=$(adb shell cat /data/local/tmp/ui.xml | python3 "$DIR/ui-find.py" "$1" 2> /dev/null)
+  at=$(adb shell cat /data/local/tmp/ui.xml | python3 "$DIR/ui-find.py" "$@" 2> /dev/null)
   sleep 1
   [ -n "$at" ] && echo "$at"
 }
@@ -69,7 +69,13 @@ until_done() {
   fail "'$1' didn't do anything"
 }
 
-on_screen() { find_now "$1" > /dev/null; }
+on_screen() { find_now "$@" > /dev/null; }
+
+# for what takes a while, instead of repeating the step that leads to it
+wait_for() {
+  for _ in 1 2 3 4 5 6 7 8; do on_screen "$@" && return 0; done
+  return 1
+}
 
 # the front window's name is on its chip, the others only have a description
 in_front() {
@@ -218,12 +224,73 @@ sleep 2
 open_row_menu Download Unpin
 until_done Unpin "is_above Alarms Download"
 
+# A password-protected 7z: made here, opened with the 7-Zip of the computer this runs on, then extracted and opened here.
+PASSWORD=Secret7z
+command -v 7z > /dev/null || sudo apt-get install -y 7zip
+adb shell "mkdir -p /sdcard/0-7z-check/pack/sub && echo keep-me-secret > /sdcard/0-7z-check/pack/sub/inner.txt && head -c 3000000 /dev/urandom > /sdcard/0-7z-check/pack/random"
+adb pull /sdcard/0-7z-check/pack original > /dev/null
+# type_into FIELD TEXT, with the FIELD's id
+type_into() {
+  until_done "id/$1" "on_screen id/$1 focused"
+  adb shell input text "$2"
+  sleep 2
+}
+until_done Alarms "! on_screen Movies"
+adb shell input keyevent BACK
+sleep 2
+until_done 0-7z-check "on_screen pack"
+open_row_menu pack Compress
+until_done Compress "on_screen 'Create archive'"
+until_done .7z "on_screen .7z checked"
+type_into passwordEdit "$PASSWORD"
+type_into repeatPasswordEdit "$PASSWORD"
+shot 14-7z-dialog
+until_done OK "adb shell ls /sdcard/0-7z-check/pack.7z > /dev/null 2>&1"
+adb pull /sdcard/0-7z-check/pack.7z pack.7z > /dev/null
+7z l -pwrong pack.7z > /dev/null 2>&1 && fail "file names in the 7z aren't hidden"
+7z x -p"$PASSWORD" -ounpacked pack.7z > 7z.txt || { cat 7z.txt; fail "7z can't be opened elsewhere"; }
+diff -r original unpacked/pack || fail "7z has other files than it should"
+
+adb shell rm -r /sdcard/0-7z-check/pack
+open_row_menu pack.7z Extract
+until_done Extract "on_screen 'Extract here (1)'"
+until_done "Extract here (1)" "wait_for 'Password required'"
+type_into passwordEdit wrong
+until_done OK "wait_for 'Wrong password'"
+shot 15-7z-wrong-password
+type_into passwordEdit "$PASSWORD"
+is_extracted() {
+  rm -rf extracted
+  adb pull /sdcard/0-7z-check/pack/pack extracted > /dev/null 2>&1 && diff -r original extracted > /dev/null
+}
+until_done OK is_extracted
+
+adb shell rm -r /sdcard/0-7z-check/pack
+is_opened() {
+  # unless the password is still known from extracting
+  if on_screen "Password required"; then
+    type_into passwordEdit "$PASSWORD"
+    until_done OK "wait_for pack"
+  fi
+  on_screen pack
+}
+until_done pack.7z is_opened
+until_done pack "on_screen random"
+shot 16-7z-opened
+check_crash
+for _ in 1 2 3 4 5; do
+  on_screen Alarms && break
+  adb shell input keyevent BACK
+  sleep 2
+done
+adb shell rm -r /sdcard/0-7z-check
+
 # a narrower screen with bigger text, where the window icons used to get cut off
 adb shell wm density 480
 adb shell settings put system font_scale 1.15
 sleep 6
 shot 8-large
 check_crash
-for name in 11-pinned 12-unpin-menu 13-large-icons; do print_shot $name; done
+for name in 14-7z-dialog 15-7z-wrong-password 16-7z-opened; do print_shot $name; done
 echo "Launch check passed"
 stop_emulator
