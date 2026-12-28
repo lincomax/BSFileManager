@@ -216,6 +216,12 @@ object Settings {
             OpenApkDefaultAction::class.java
         )
 
+    val TEXT_EDITOR_HIDDEN_FROM_OTHER_APPS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(
+            R.string.pref_key_text_editor_hidden_from_other_apps,
+            R.bool.pref_default_value_text_editor_hidden_from_other_apps
+        )
+
     val SHOW_PDF_THUMBNAIL_PRE_28: SettingLiveData<Boolean> = BooleanSettingLiveData(
         R.string.pref_key_show_pdf_thumbnail_pre_28,
         R.bool.pref_default_value_show_pdf_thumbnail_pre_28

@@ -17,6 +17,7 @@ import me.zhanghai.android.files.theme.night.NightMode
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.viewer.text.TextEditorAliases
 
 class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private lateinit var localePreference: LocalePreference
@@ -60,6 +61,9 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         Settings.MATERIAL_DESIGN_3.observe(viewLifecycleOwner, this::onMaterialDesign3Changed)
         Settings.NIGHT_MODE.observe(viewLifecycleOwner, this::onNightModeChanged)
         Settings.BLACK_NIGHT_MODE.observe(viewLifecycleOwner, this::onBlackNightModeChanged)
+        Settings.TEXT_EDITOR_HIDDEN_FROM_OTHER_APPS.observe(
+            viewLifecycleOwner, this::onTextEditorHiddenFromOtherAppsChanged
+        )
     }
 
     private fun onThemeColorChanged(themeColor: ThemeColor) {
@@ -76,6 +80,10 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
 
     private fun onBlackNightModeChanged(blackNightMode: Boolean) {
         CustomThemeHelper.sync()
+    }
+
+    private fun onTextEditorHiddenFromOtherAppsChanged(hidden: Boolean) {
+        TextEditorAliases.sync()
     }
 
     override fun onResume() {

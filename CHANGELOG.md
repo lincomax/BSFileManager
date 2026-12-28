@@ -5,6 +5,7 @@ Based on Material Files. Each entry is compiled from that release's commits, lea
 ## v1.7.5.4 (not yet built)
 
 - Thin lines between files and folders are now on by default. Turn off "Row separators" in Settings to hide them
+- New setting "Hide text editor from other apps" in Settings > Behavior. The text editor still opens files from BS File Manager
 
 ## v1.7.5.3 (2026-12-27)
 
