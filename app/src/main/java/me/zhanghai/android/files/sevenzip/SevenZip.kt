@@ -1,6 +1,6 @@
 /*
- * BS: runs 7-Zip's own console program, for password-protected 7z archives, which libarchive can
- * neither make nor open. sevenzip/build-7zz-android.sh builds it from the official source.
+ * BS: runs 7-Zip's own console program for 7z and zip, because libarchive can't do passwords, and
+ * starts over for every file. sevenzip/build-7zz-android.sh builds it from the official source.
  *
  * Passwords are written to its standard input, so they never show up in a command line.
  */
@@ -15,19 +15,32 @@ import java.io.InterruptedIOException
 import java.util.concurrent.ArrayBlockingQueue
 import kotlin.concurrent.thread
 
+enum class SevenZipFormat(val type: String) {
+    SEVEN_Z("7z"),
+    ZIP("zip")
+}
+
 class SevenZip(private val program: File) {
-    /** @param passwordCount how often 7-Zip asks for the password, which is twice to set one */
+    /**
+     * @param passwordCount how often 7-Zip asks for the password, which is twice to set one
+     * @param environment additional environment variables
+     */
     @Throws(IOException::class)
     fun start(
         command: String,
         arguments: List<String>,
         password: String?,
-        passwordCount: Int = 1
+        passwordCount: Int = 1,
+        format: SevenZipFormat = SevenZipFormat.SEVEN_Z,
+        environment: Map<String, String> = emptyMap()
     ): SevenZipProcess {
         // -spd: * and ? in names are nothing special
-        val switches = listOf("-t7z", "-sccUTF-8", "-spd")
+        val switches = listOf("-t${format.type}", "-sccUTF-8", "-spd")
         val process = ProcessBuilder(listOf(program.path, command) + switches + arguments)
-            .apply { environment()["LC_ALL"] = "C.UTF-8" }
+            .apply {
+                environment()["LC_ALL"] = "C.UTF-8"
+                environment() += environment
+            }
             .start()
         val input = if (password != null) "$password\n".repeat(passwordCount) else ""
         try {

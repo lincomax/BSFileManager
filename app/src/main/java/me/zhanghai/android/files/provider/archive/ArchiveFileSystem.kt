@@ -59,7 +59,7 @@ internal class ArchiveFileSystem(
 
     private var tree: Map<Path, List<Path>>? = null
 
-    // BS: reads the archive instead of libarchive if it's a password-protected 7z archive
+    // BS: reads the archive instead of libarchive if it's 7z or zip on this phone
     @Volatile
     private var sevenZipArchive: SevenZipArchive? = null
 

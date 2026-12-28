@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the APK on the emulator, open it, swipe through the windows, then delete a folder and a file inside folders, and restore them from the Recycle Bin, and do the same with a password-protected 7z. Fails if it crashed or they didn't survive.
+# Install the APK on the emulator, open it, swipe through the windows, then delete a folder and a file inside folders, and restore them from the Recycle Bin, make, open and extract zip and 7z archives, and hide the popup of one that takes longer. Fails if it crashed or they didn't survive.
 set -u
 APK="$1"
 PKG=bs.file.manager
@@ -224,7 +224,7 @@ sleep 2
 open_row_menu Download Unpin
 until_done Unpin "is_above Alarms Download"
 
-# A password-protected 7z: made here, opened with the 7-Zip of the computer this runs on, then extracted and opened here.
+# A zip, and a 7z without and one with a password: made here, opened with the 7-Zip of the computer this runs on, then extracted and opened here.
 PASSWORD=Secret7z
 command -v 7z > /dev/null || sudo apt-get install -y 7zip
 adb shell "mkdir -p /sdcard/0-7z-check/pack/sub && echo keep-me-secret > /sdcard/0-7z-check/pack/sub/inner.txt && head -c 3000000 /dev/urandom > /sdcard/0-7z-check/pack/random"
@@ -239,6 +239,24 @@ until_done Alarms "! on_screen Movies"
 adb shell input keyevent BACK
 sleep 2
 until_done 0-7z-check "on_screen pack"
+open_row_menu pack Compress
+until_done Compress "on_screen 'Create archive'"
+until_done .zip "on_screen .zip checked"
+until_done OK "adb shell ls /sdcard/0-7z-check/pack.zip > /dev/null 2>&1"
+adb pull /sdcard/0-7z-check/pack.zip pack.zip > /dev/null
+unzip -q pack.zip -d zipped || fail "zip can't be opened elsewhere"
+diff -r original zipped/pack || fail "zip has other files than it should"
+adb shell rm /sdcard/0-7z-check/pack.zip
+sleep 5
+open_row_menu pack Compress
+until_done Compress "on_screen 'Create archive'"
+until_done .7z "on_screen .7z checked"
+until_done OK "adb shell ls /sdcard/0-7z-check/pack.7z > /dev/null 2>&1"
+adb pull /sdcard/0-7z-check/pack.7z plain.7z > /dev/null
+7z x -oplain plain.7z > 7z.txt || { cat 7z.txt; fail "7z without a password can't be opened elsewhere"; }
+diff -r original plain/pack || fail "7z without a password has other files than it should"
+adb shell rm /sdcard/0-7z-check/pack.7z
+sleep 5
 open_row_menu pack Compress
 until_done Compress "on_screen 'Create archive'"
 until_done .7z "on_screen .7z checked"
@@ -278,6 +296,46 @@ until_done pack.7z is_opened
 until_done pack "on_screen random"
 shot 16-7z-opened
 check_crash
+adb shell input keyevent BACK
+sleep 2
+adb shell input keyevent BACK
+sleep 2
+
+# The popup of something that takes longer: no notification until it's hidden, and one with the result in the end. Its progress keeps changing, which uiautomator can't read, so this asks Android instead.
+has_popup() { adb shell dumpsys activity activities | grep -E "Resumed" | grep -q FileJobProgressDialog; }
+notifications() { adb shell dumpsys notification --noredact | grep -A 60 "NotificationRecord.*pkg=$PKG" | grep -E "android.(title|text)="; }
+adb shell "mkdir /sdcard/0-7z-check/large && head -c 150000000 /dev/urandom > /sdcard/0-7z-check/large/random"
+sleep 5
+on_screen large || until_done 0-7z-check "on_screen large"
+open_row_menu large Compress
+until_done Compress "on_screen 'Create archive'"
+until_done .7z "on_screen .7z checked"
+until_done OK has_popup
+shot 17-popup
+notifications | grep -q "large.7z" && fail "there's a notification although the popup isn't hidden"
+# the same as its Hide button
+adb shell input keyevent BACK
+sleep 3
+has_popup && fail "popup wasn't hidden"
+notifications | grep -q "large.7z" || { notifications; fail "no notification after hiding the popup"; }
+for _ in $(seq 60); do notifications | grep -q Finished && break; sleep 5; done
+notifications
+notifications | grep -q Finished || fail "no notification with the result"
+adb shell ls /sdcard/0-7z-check/large.7z || fail "large 7z is missing"
+check_crash
+
+# the sort menu stays open after its box is tapped
+until_done "View and sort" "on_screen 'Only for this folder'"
+at=$(find_now "Only for this folder")
+adb shell input tap $at
+sleep 3
+on_screen "Only for this folder" || fail "the sort menu closed"
+shot 18-sort-menu
+adb shell input tap $at
+sleep 3
+on_screen "Only for this folder" || fail "the sort menu closed"
+adb shell input keyevent BACK
+sleep 2
 for _ in 1 2 3 4 5; do
   on_screen Alarms && break
   adb shell input keyevent BACK
@@ -291,6 +349,6 @@ adb shell settings put system font_scale 1.15
 sleep 6
 shot 8-large
 check_crash
-for name in 14-7z-dialog 15-7z-wrong-password 16-7z-opened; do print_shot $name; done
+for name in 14-7z-dialog 17-popup 18-sort-menu; do print_shot $name; done
 echo "Launch check passed"
 stop_emulator

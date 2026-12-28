@@ -1,7 +1,7 @@
 /*
- * BS: makes a password-protected 7z archive and checks it. The archive is written under a temporary
- * name and only gets its real one after 7-Zip has unpacked it as a test with the same password, and
- * it holds exactly the files it should. Otherwise it's deleted. The files themselves are only read.
+ * BS: makes a 7z or zip and checks it. The archive is written under a temporary name and only gets
+ * its real one after 7-Zip has unpacked it as a test with the same password, and it holds exactly
+ * the files it should. Otherwise it's deleted. The files themselves are only read.
  */
 
 package me.zhanghai.android.files.sevenzip
@@ -15,17 +15,22 @@ class SevenZipSource(val isDirectory: Boolean, val size: Long?)
 
 class SevenZipProgress(val isChecking: Boolean, val percent: Int, val fileCount: Int)
 
-class SevenZipArchiver(private val sevenZip: SevenZip, private val temporaryDirectory: File) {
+class SevenZipArchiver(
+    private val sevenZip: SevenZip,
+    private val temporaryDirectory: File,
+    private val format: SevenZipFormat = SevenZipFormat.SEVEN_Z
+) {
     /**
      * @param files the files and folders to archive
      * @param sources everything that has to end up in the archive, by its path in there
+     * @param hideNames only works for 7z, and with a password
      */
     @Throws(IOException::class)
     fun archive(
         files: List<File>,
         sources: Map<String, SevenZipSource>,
         archiveFile: File,
-        password: String,
+        password: String?,
         hideNames: Boolean,
         listener: (SevenZipProgress) -> Unit
     ) {
@@ -51,27 +56,34 @@ class SevenZipArchiver(private val sevenZip: SevenZip, private val temporaryDire
 
     private fun getTemporaryFile(archiveFile: File): File {
         // File names can't be longer than 255 bytes.
-        val name = archiveFile.name.takeIf { it.toByteArray().size <= 240 } ?: "archive.7z"
+        val name = archiveFile.name.takeIf { it.toByteArray().size <= 240 } ?: "archive"
         return generateSequence(1) { it + 1 }
             .map { archiveFile.resolveSibling(if (it == 1) "$name.tmp" else "$name.$it.tmp") }
             .first { !it.exists() }
     }
 
+    private val formatSwitches: List<String>
+        get() = when (format) {
+            // The normal level, but with half its dictionary, in independent parts of 32 MB, so
+            // that more threads can work on it with less memory, and of 256 MB, so that opening a
+            // file doesn't mean unpacking everything before it.
+            SevenZipFormat.SEVEN_Z -> listOf("-m0=lzma2:d=16m:c=32m", "-ms=256m")
+            // This level is as fast and about as small as zlib's default. Names are always marked
+            // as UTF-8, and times are stored the way other programs understand them.
+            SevenZipFormat.ZIP -> listOf("-mx=1", "-mcu=on", "-mtp=1")
+        }
+
     @Throws(IOException::class)
     private fun create(
         files: List<File>,
         archiveFile: File,
-        password: String,
+        password: String?,
         hideNames: Boolean,
         listener: (SevenZipProgress) -> Unit
     ) {
         FileArguments(files.map { it.path }).use { fileArguments ->
             val arguments = buildList {
-                // Same as the normal level, but in independent parts of 32 MB, so that more threads
-                // can work on it with less memory, and of 256 MB, so that opening a file doesn't
-                // mean unpacking everything before it.
-                this += "-m0=lzma2:d=16m:c=32m"
-                this += "-ms=256m"
+                addAll(formatSwitches)
                 this += MEMORY_LIMIT
                 // Keep symbolic links instead of what they point to.
                 this += "-snl"
@@ -80,16 +92,20 @@ class SevenZipArchiver(private val sevenZip: SevenZip, private val temporaryDire
                 // Only the progress goes to the output.
                 this += "-bso0"
                 this += "-bsp1"
-                this += "-p"
-                if (hideNames) {
-                    this += "-mhe=on"
+                if (password != null) {
+                    this += "-p"
+                    if (format == SevenZipFormat.ZIP) {
+                        this += "-mem=AES256"
+                    } else if (hideNames) {
+                        this += "-mhe=on"
+                    }
                 }
                 addAll(fileArguments.switches)
                 this += "--"
                 this += archiveFile.path
                 addAll(fileArguments.names)
             }
-            sevenZip.start("a", arguments, password, 2).use {
+            sevenZip.start("a", arguments, password, 2, format).use {
                 it.output.readProgress(false, listener)
                 // Includes warnings, for example when a file can't be read and would be missing.
                 it.waitForSuccess()
@@ -100,11 +116,11 @@ class SevenZipArchiver(private val sevenZip: SevenZip, private val temporaryDire
     @Throws(IOException::class)
     private fun test(
         archiveFile: File,
-        password: String,
+        password: String?,
         listener: (SevenZipProgress) -> Unit
     ) {
         val arguments = listOf(MEMORY_LIMIT, "-bso0", "-bsp1", "--", archiveFile.path)
-        sevenZip.start("t", arguments, password).use {
+        sevenZip.start("t", arguments, password, format = format).use {
             it.output.readProgress(true, listener)
             it.waitForSuccess()
         }
@@ -113,10 +129,10 @@ class SevenZipArchiver(private val sevenZip: SevenZip, private val temporaryDire
     @Throws(IOException::class)
     private fun checkEntries(
         archiveFile: File,
-        password: String,
+        password: String?,
         sources: Map<String, SevenZipSource>
     ) {
-        val entries = SevenZipReader.readEntries(sevenZip, archiveFile, password)
+        val entries = SevenZipReader.readEntries(sevenZip, archiveFile, password, format)
             .associateBy { it.path }
         // 7-Zip lists line breaks in names this way.
         val expectedEntries = sources.mapKeys { it.key.replace('\n', '_') }
@@ -166,6 +182,10 @@ class SevenZipArchiver(private val sevenZip: SevenZip, private val temporaryDire
     }
 
     companion object {
+        /** 7-Zip has limits for zip archives that other programs don't have */
+        fun isZipPasswordSupported(password: String): Boolean =
+            password.length <= 99 && password.all { it.code in 0x20..0x7E }
+
         private const val MAX_ARGUMENTS_SIZE = 512 * 1024L
 
         /** Uses as many threads as fit into 15% of the phone's memory */

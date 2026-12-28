@@ -87,6 +87,7 @@ import me.zhanghai.android.files.pinnedfiles.PinnedFiles
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.sevenzip.SevenZipFormat
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.terminal.Terminal
 import me.zhanghai.android.files.ui.AppBarLayoutExpandHackListener
@@ -1152,12 +1153,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     override fun archiveSevenZip(
         files: FileItemSet,
         name: String,
-        password: String,
+        format: SevenZipFormat,
+        password: String?,
         hideNames: Boolean
     ) {
         val archiveFile = viewModel.currentPath.resolve(name)
         FileJobService.archiveSevenZip(
-            makePathListForJob(files), archiveFile, password, hideNames, requireContext()
+            makePathListForJob(files), archiveFile, format, password, hideNames, requireContext()
         )
         viewModel.selectFiles(files, false)
     }

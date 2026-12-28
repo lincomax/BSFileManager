@@ -1,6 +1,7 @@
 /*
- * BS: a password-protected 7z archive, which ArchiveFileSystem reads with 7-Zip because libarchive
- * can't. Everything else, including 7z archives without a password, still goes to libarchive.
+ * BS: a 7z or zip archive, which ArchiveFileSystem reads with 7-Zip because libarchive can't do
+ * passwords for 7z, and starts over for every file. Other archives, zip archives with a password or
+ * unclear names, and anything on a server still go to libarchive.
  */
 
 package me.zhanghai.android.files.provider.archive
@@ -15,8 +16,10 @@ import me.zhanghai.android.files.provider.common.PosixFileMode
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixFileType
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.sevenzip.SevenZip
 import me.zhanghai.android.files.sevenzip.SevenZipEntry
 import me.zhanghai.android.files.sevenzip.SevenZipException
+import me.zhanghai.android.files.sevenzip.SevenZipFormat
 import me.zhanghai.android.files.sevenzip.SevenZipPasswordException
 import me.zhanghai.android.files.sevenzip.SevenZipReader
 import me.zhanghai.android.files.sevenzip.bundledSevenZip
@@ -117,9 +120,15 @@ internal class SevenZipArchive private constructor(
                 SevenZipReader.areNamesEncrypted(javaFile)
             } catch (e: IOException) {
                 // It might need root.
-                null
-            } ?: return null
+                return null
+            }
             val version = javaFile.version
+            if (areNamesEncrypted == null) {
+                val entries = readZipEntries(sevenZip, javaFile) ?: return null
+                val reader =
+                    SevenZipReader(sevenZip, javaFile, entries, null, false, SevenZipFormat.ZIP)
+                return SevenZipArchive(javaFile, version, reader)
+            }
             if (!areNamesEncrypted) {
                 val entries = try {
                     SevenZipReader.readEntries(sevenZip, javaFile, null)
@@ -129,7 +138,8 @@ internal class SevenZipArchive private constructor(
                     e.printStackTrace()
                     return null
                 }
-                if (entries.none { it.isEncrypted }) {
+                // Libarchive knows Zstandard, for example.
+                if (entries.none { it.isEncrypted } && entries.any { !it.isSupported }) {
                     return null
                 }
                 val reader = SevenZipReader(sevenZip, javaFile, entries, null, false)
@@ -148,6 +158,26 @@ internal class SevenZipArchive private constructor(
             }
             throw ArchivePasswordRequiredException(file, null, isPasswordNew)
         }
+
+        /** Returns null if libarchive should open it */
+        @Throws(InterruptedIOException::class)
+        private fun readZipEntries(sevenZip: SevenZip, archiveFile: File): List<SevenZipEntry>? =
+            try {
+                if (SevenZipReader.isZip(archiveFile)) {
+                    SevenZipReader.readEntries(sevenZip, archiveFile, null, SevenZipFormat.ZIP)
+                        .takeIf { entries ->
+                            entries.all { it.isSupported && !it.isEncrypted }
+                                && entries.distinctBy { it.path }.size == entries.size
+                        }
+                } else {
+                    null
+                }
+            } catch (e: InterruptedIOException) {
+                throw e
+            } catch (e: IOException) {
+                e.printStackTrace()
+                null
+            }
 
         private val File.version: Pair<Long, Long>
             get() = lastModified() to length()

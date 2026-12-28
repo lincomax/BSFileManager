@@ -1,5 +1,5 @@
 /*
- * BS: makes password-protected 7z archives with the real 7-Zip, and compares every file in them
+ * BS: makes 7z and zip archives with the real 7-Zip, and compares every file in them
  * with the original. Needs the SEVEN_ZIP environment variable to be the path of 7zz for this
  * computer.
  */
@@ -100,6 +100,50 @@ class SevenZipTest {
         )
         reader.close()
         assertSameFiles("right")
+    }
+
+    @Test
+    fun withoutPassword() {
+        createTrickyFiles()
+        archive(null, true)
+
+        assertEquals(false, SevenZipReader.areNamesEncrypted(archiveFile))
+        val entries = read(null, archiveFile)
+        assertTrue(entries.none { it.isEncrypted } && entries.all { it.isSupported })
+        assertSameFiles(null)
+    }
+
+    @Test
+    fun zip() {
+        createTrickyFiles()
+        // 7-Zip can't keep these in a zip archive.
+        for (name in listOf("back\\slash", "line\nbreak", "carriage\rreturn")) {
+            directory.resolve(name).delete()
+        }
+        directory.resolve("deep/er/name.txt").setLastModified(1234567890000)
+        for (password in listOf(null, " p'ss \"word -p ")) {
+            archiveFile = folder.root.resolve("archive ${password != null}.zip")
+            val sources = getSources(listOf(directory))
+            SevenZipArchiver(sevenZip, folder.root, SevenZipFormat.ZIP)
+                .archive(listOf(directory), sources, archiveFile, password, true) {}
+            assertTrue(SevenZipReader.isZip(archiveFile))
+            val entries =
+                SevenZipReader.readEntries(sevenZip, archiveFile, null, SevenZipFormat.ZIP)
+            assertEquals(sources.keys, entries.map { it.path }.toSet())
+            assertTrue(entries.all { it.isSupported })
+            assertEquals(password != null, entries.any { it.isEncrypted })
+            assertEquals(
+                1234567890000, entries.first { it.path == "files/deep/er/name.txt" }
+                    .lastModifiedTime!!.toEpochMilli()
+            )
+            SevenZipReader(
+                sevenZip, archiveFile, entries, password, false, SevenZipFormat.ZIP
+            ).use { reader ->
+                for (entry in reader.entries.filter { it.mode!![0] != 'l' }) {
+                    assertSameFile(reader, entry, password ?: "password")
+                }
+            }
+        }
     }
 
     @Test
@@ -403,7 +447,7 @@ class SevenZipTest {
         }.toMap()
 
     private fun archive(
-        password: String,
+        password: String?,
         hideNames: Boolean,
         files: List<File> = listOf(directory),
         sources: Map<String, SevenZipSource> = getSources(files.filter { it.exists() }),
@@ -416,7 +460,7 @@ class SevenZipTest {
     private fun read(password: String?, file: File): List<SevenZipEntry> =
         SevenZipReader.readEntries(sevenZip, file, password)
 
-    private fun assertSameFiles(password: String) {
+    private fun assertSameFiles(password: String?) {
         val entries = read(password, archiveFile)
         val paths = getSources(listOf(directory)).keys
         assertEquals(
@@ -439,7 +483,11 @@ class SevenZipTest {
         }
     }
 
-    private fun assertSameFile(reader: SevenZipReader, entry: SevenZipEntry) {
+    private fun assertSameFile(
+        reader: SevenZipReader,
+        entry: SevenZipEntry,
+        password: String = "password"
+    ) {
         val path = if (entry.path == "files/line_break") "files/line\nbreak" else entry.path
         val file = folder.root.resolve(path)
         assertEquals(path, file.isDirectory, entry.isDirectory)
@@ -447,7 +495,7 @@ class SevenZipTest {
             return
         }
         assertNotNull(entry.mode)
-        val bytes = reader.newInputStream(entry, "password").use { it.readBytes() }
+        val bytes = reader.newInputStream(entry, password).use { it.readBytes() }
         assertArrayEquals(path, file.readBytes(), bytes)
     }
 

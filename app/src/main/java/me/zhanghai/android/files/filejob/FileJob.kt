@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.filejob
 
-import me.zhanghai.android.files.util.showToast
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.Random
@@ -16,19 +15,29 @@ abstract class FileJob {
     internal lateinit var service: FileJobService
         private set
 
+    // BS
+    internal val presenter = FileJobPresenter(this)
+
+    // BS: shown when it's done, unless it's null
+    internal var successMessage: String? = null
+    internal var failureMessage: String? = null
+
     fun runOn(service: FileJobService) {
         this.service = service
         try {
             run()
-            // TODO: Toast
+            // BS
+            presenter.finish(true, successMessage)
         } catch (e: InterruptedIOException) {
             // TODO
             e.printStackTrace()
         } catch (e: Exception) {
             e.printStackTrace()
-            service.showToast(e.toString())
+            // BS
+            presenter.finish(false, listOfNotNull(failureMessage, e.toString()).joinToString("\n"))
         } finally {
-            service.notificationManager.cancel(id)
+            // BS: if it was canceled
+            presenter.finish(false, null)
         }
     }
 

@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.filejob
 
-import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -33,7 +32,6 @@ import java8.nio.file.StandardOpenOption
 import java8.nio.file.attribute.BasicFileAttributes
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
-import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.app.mainExecutor
@@ -93,6 +91,7 @@ import me.zhanghai.android.files.pinnedfiles.PinnedFiles
 import me.zhanghai.android.files.recyclebin.RecycleBin
 import me.zhanghai.android.files.recyclebin.RecycledFile
 import me.zhanghai.android.files.sevenzip.SevenZipArchiver
+import me.zhanghai.android.files.sevenzip.SevenZipFormat
 import me.zhanghai.android.files.sevenzip.SevenZipProgress
 import me.zhanghai.android.files.sevenzip.SevenZipSource
 import me.zhanghai.android.files.sevenzip.bundledSevenZip
@@ -137,26 +136,8 @@ private fun FileJob.postNotification(
     indeterminate: Boolean,
     showCancel: Boolean
 ) {
-    val notification = fileJobNotificationTemplate.createBuilder(service).apply {
-        setContentTitle(title)
-        setContentText(text)
-        setSubText(subText)
-        setContentInfo(info)
-        setProgress(max, progress, indeterminate)
-        // TODO
-        //setContentIntent()
-        if (showCancel) {
-            val intent = FileJobReceiver.createIntent(id)
-            val pendingIntent = PendingIntent.getBroadcast(
-                service, id + 1, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            addAction(
-                R.drawable.close_icon_white_24dp, getString(android.R.string.cancel), pendingIntent
-            )
-        }
-    }.build()
-    service.notificationManager.notify(id, notification)
+    // BS: this decides between the dialog and the notification
+    presenter.update(FileJobProgress(title, text, max, progress, indeterminate, showCancel))
 }
 
 private const val PROGRESS_INTERVAL_MILLIS = 200L
@@ -178,6 +159,10 @@ private fun FileJob.showToast(text: CharSequence, duration: Int = Toast.LENGTH_S
 private fun FileJob.getFileName(path: Path): String =
     if (path.isAbsolute && path.nameCount == 0) {
         path.fileSystem.separator
+    } else if (path.isLinuxPath
+        && path.toString() == Environment.getExternalStorageDirectory().path) {
+        // BS: instead of 0
+        getString(R.string.storage_internal_title)
     } else {
         path.fileName.toString()
     }
@@ -379,6 +364,11 @@ private fun FileJob.postTransferSizeNotification(
         text = getString(
             R.string.file_job_transfer_size_notification_text_multiple_format, currentFileIndex,
             fileCount
+        ) + " · " + getString(
+            // BS: also how much
+            R.string.file_job_transfer_size_notification_text_one_format,
+            transferredSize.asFileSize().formatHumanReadable(service),
+            size.asFileSize().formatHumanReadable(service)
         )
     }
     val max: Int
@@ -445,10 +435,17 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
     var transferredSize = 0L
         private set
 
+    // BS: without merged folders
+    var copiedFileCount = 0
+        private set
+    var skippedFileCount = 0
+        private set
+
     private var lastNotificationTimeMillis = 0L
 
     fun incrementTransferredFileCount() {
         ++transferredFileCount
+        ++copiedFileCount
     }
 
     fun addTransferredFile(path: Path) {
@@ -464,6 +461,7 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
 
     fun skipFile(path: Path) {
         --fileCount
+        ++skippedFileCount
         try {
             size -= path.readAttributes(
                 BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS
@@ -496,7 +494,7 @@ private class TransferInfo(scanInfo: ScanInfo, val target: Path?) {
 @Throws(InterruptedIOException::class)
 private fun FileJob.showUserAction(exception: UserActionRequiredException): Boolean =
     try {
-        runBlocking {
+        presenter.awaitUser {
             suspendCoroutine { continuation ->
                 val userAction = exception.getUserAction(continuation, service)
                 BackgroundActivityStarter.startActivity(
@@ -519,7 +517,7 @@ private fun FileJob.showErrorDialog(
     neutralButtonText: CharSequence?
 ): ErrorResult =
     try {
-        runBlocking {
+        presenter.awaitUser {
             suspendCoroutine { continuation ->
                 BackgroundActivityStarter.startActivity(
                     FileJobErrorDialogActivity::class.createIntent().putArgs(
@@ -562,7 +560,7 @@ private fun FileJob.showConflictDialog(
     type: CopyMoveType
 ): ConflictResult =
     try {
-        runBlocking {
+        presenter.awaitUser {
             suspendCoroutine { continuation ->
                 BackgroundActivityStarter.startActivity(
                     FileJobConflictDialogActivity::class.createIntent().putArgs(
@@ -629,6 +627,9 @@ class ArchiveFileJob(
 ) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
+        // BS
+        failureMessage =
+            getString(R.string.file_job_archive_failure_format, getFileName(archiveFile))
         val scanInfo = scan(sources, R.plurals.file_job_archive_scan_notification_title_format)
         val channel = archiveFile.newByteChannel(
             StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE
@@ -646,6 +647,9 @@ class ArchiveFileJob(
                 }
             }
             successful = true
+            // BS
+            successMessage =
+                getString(R.string.file_job_archive_success_format, getFileName(archiveFile))
         } finally {
             if (!successful) {
                 try {
@@ -742,10 +746,50 @@ private fun FileJob.postArchiveNotification(transferInfo: TransferInfo, currentF
     )
 }
 
+// BS
+private fun FileJob.setCopyMoveFailureMessage(type: CopyMoveType, targetDirectory: Path) {
+    failureMessage = getString(
+        type.getResourceId(
+            R.string.file_job_copy_failure_format, R.string.file_job_extract_failure_format,
+            R.string.file_job_move_failure_format
+        ), getFileName(targetDirectory)
+    )
+}
+
+/** BS: doesn't claim that anything was copied if all of it was skipped */
+private fun FileJob.setCopyMoveSuccessMessage(
+    type: CopyMoveType,
+    targetDirectory: Path,
+    transferInfo: TransferInfo,
+    isAnythingMoved: Boolean
+) {
+    val skippedCount = transferInfo.skippedFileCount
+    val skippedText = if (skippedCount > 0) {
+        getQuantityString(R.plurals.file_job_skipped_format, skippedCount, skippedCount)
+    } else {
+        null
+    }
+    val isAnythingDone = isAnythingMoved || transferInfo.copiedFileCount > 0
+    successMessage = if (skippedText != null && !isAnythingDone) {
+        skippedText
+    } else {
+        val doneText = getString(
+            type.getResourceId(
+                R.string.file_job_copy_success_format, R.string.file_job_extract_success_format,
+                R.string.file_job_move_success_format
+            ), getFileName(targetDirectory)
+        )
+        if (skippedText != null) "$doneText\n$skippedText" else doneText
+    }
+}
+
 class CopyFileJob(private val sources: List<Path>, private val targetDirectory: Path) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
         val isExtract = sources.all { it.isArchivePath }
+        // BS
+        val type = if (isExtract) CopyMoveType.EXTRACT else CopyMoveType.COPY
+        setCopyMoveFailureMessage(type, targetDirectory)
         val scanInfo = scan(
             sources, if (isExtract) {
                 R.plurals.file_job_extract_scan_notification_title_format
@@ -765,6 +809,8 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
             copyRecursively(source, target, isExtract, transferInfo, actionAllInfo)
             throwIfInterrupted()
         }
+        // BS
+        setCopyMoveSuccessMessage(type, targetDirectory, transferInfo, false)
     }
 
     @Throws(IOException::class)
@@ -1094,6 +1140,8 @@ private fun FileJob.postDeleteNotification(transferInfo: TransferInfo, currentPa
 class MoveFileJob(private val sources: List<Path>, private val targetDirectory: Path) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
+        // BS
+        setCopyMoveFailureMessage(CopyMoveType.MOVE, targetDirectory)
         val sourcesToMove = mutableListOf<Path>()
         for (source in sources) {
             val target = targetDirectory.resolveForeign(source.fileName)
@@ -1114,6 +1162,10 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
             moveRecursively(source, target, transferInfo, actionAllInfo)
             throwIfInterrupted()
         }
+        // BS
+        setCopyMoveSuccessMessage(
+            CopyMoveType.MOVE, targetDirectory, transferInfo, sourcesToMove.size < sources.size
+        )
     }
 
     @Throws(IOException::class)
@@ -2477,18 +2529,21 @@ private fun FileJob.retryOrSkip(
     } while (retry)
 }
 
-// BS: password-protected 7z archives
+// BS: 7z and zip archives, with 7-Zip instead of libarchive
 
 class SevenZipFileJob(
     private val sources: List<Path>,
     private val archiveFile: Path,
-    private val password: String,
+    private val format: SevenZipFormat,
+    private val password: String?,
     private val hideNames: Boolean
 ) : FileJob() {
     private var lastNotificationTimeMillis = 0L
 
     @Throws(IOException::class)
     override fun run() {
+        failureMessage =
+            getString(R.string.file_job_archive_failure_format, getFileName(archiveFile))
         var retry: Boolean
         do {
             retry = false
@@ -2496,7 +2551,7 @@ class SevenZipFileJob(
             // 7-Zip doesn't count folders.
             val fileCount = sevenZipSources.values.count { !it.isDirectory }
             try {
-                SevenZipArchiver(bundledSevenZip!!, service.cacheDir).archive(
+                SevenZipArchiver(bundledSevenZip!!, service.cacheDir, format).archive(
                     sources.map { it.toFile() }, sevenZipSources, archiveFile.toFile(), password,
                     hideNames
                 ) { postProgressNotification(fileCount, it) }
@@ -2522,6 +2577,8 @@ class SevenZipFileJob(
             }
         } while (retry)
         MediaScanner.scan(archiveFile.toFile())
+        successMessage =
+            getString(R.string.file_job_archive_success_format, getFileName(archiveFile))
     }
 
     /** Returns everything that has to be in the archive, by its path in there */

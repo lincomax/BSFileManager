@@ -10,12 +10,16 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import androidx.annotation.MainThread
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ProcessLifecycleOwner
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.provider.common.PosixFileModeBit
 import me.zhanghai.android.files.provider.common.PosixGroup
 import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.recyclebin.RecycledFile
+import me.zhanghai.android.files.sevenzip.SevenZipFormat
 import me.zhanghai.android.files.util.ForegroundNotificationManager
 import me.zhanghai.android.files.util.WakeWifiLock
 import me.zhanghai.android.files.util.removeFirst
@@ -33,8 +37,19 @@ class FileJobService : Service() {
 
     private val runningJobs = mutableMapOf<FileJob, Future<*>>()
 
+    // BS
+    private val visibilityObserver = LifecycleEventObserver { _, event ->
+        if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_STOP) {
+            val jobs = synchronized(runningJobs) { runningJobs.keys.toList() }
+            jobs.forEach { it.presenter.onAppVisibilityChanged() }
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
+
+        // BS
+        ProcessLifecycleOwner.get().lifecycle.addObserver(visibilityObserver)
 
         wakeWifiLock = WakeWifiLock(FileJobService::class.java.simpleName)
         notificationManager = ForegroundNotificationManager(this)
@@ -78,6 +93,8 @@ class FileJobService : Service() {
         super.onDestroy()
 
         instance = null
+        // BS
+        ProcessLifecycleOwner.get().lifecycle.removeObserver(visibilityObserver)
 
         synchronized(runningJobs) {
             while (runningJobs.isNotEmpty()) {
@@ -128,11 +145,12 @@ class FileJobService : Service() {
         fun archiveSevenZip(
             sources: List<Path>,
             archiveFile: Path,
-            password: String,
+            format: SevenZipFormat,
+            password: String?,
             hideNames: Boolean,
             context: Context
         ) {
-            startJob(SevenZipFileJob(sources, archiveFile, password, hideNames), context)
+            startJob(SevenZipFileJob(sources, archiveFile, format, password, hideNames), context)
         }
 
         fun copy(sources: List<Path>, targetDirectory: Path, context: Context) {
@@ -216,6 +234,15 @@ class FileJobService : Service() {
         ) {
             startJob(WriteFileJob(file, content, listener), context)
         }
+
+        // BS
+        @MainThread
+        fun getJob(id: Int): FileJob? =
+            instance?.let { service ->
+                synchronized(service.runningJobs) {
+                    service.runningJobs.keys.firstOrNull { it.id == id }
+                }
+            }
 
         @MainThread
         fun cancelJob(id: Int) {

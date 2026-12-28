@@ -20,6 +20,8 @@ import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeParseException
 import java.util.Timer
 import java.util.zip.CRC32
@@ -35,11 +37,13 @@ class SevenZipEntry(
     val creationTime: Instant?,
     val mode: String?,
     val isEncrypted: Boolean,
+    val isSupported: Boolean,
     internal val checksum: Long?,
     internal val block: String?
 )
 
 /**
+ * @param entries for a zip archive, none of them can be encrypted
  * @param password can be changed until it's known to be right, and is null if there is none yet
  * @param isPasswordRight whether [password] was already needed to list the archive
  */
@@ -48,7 +52,8 @@ class SevenZipReader(
     private val archiveFile: File,
     entries: List<SevenZipEntry>,
     password: String?,
-    isPasswordRight: Boolean
+    isPasswordRight: Boolean,
+    private val format: SevenZipFormat = SevenZipFormat.SEVEN_Z
 ) : Closeable {
     private val lock = Any()
 
@@ -290,7 +295,7 @@ class SevenZipReader(
                     this += path
                 }
             }
-            process = sevenZip.start("x", arguments, password)
+            process = sevenZip.start("x", arguments, password, format = format)
         }
 
         fun moveToNext() {
@@ -469,6 +474,14 @@ class SevenZipReader(
         private const val PACKED_HEADER_ID = 0x17.toByte()
         private val ENCRYPTION_ID = byteArrayOf(0x06, 0xF1.toByte(), 0x07, 0x01)
 
+        @Throws(IOException::class)
+        fun isZip(archiveFile: File): Boolean {
+            RandomAccessFile(archiveFile, "r").use { file ->
+                // The start of the first file.
+                return file.length() >= 4 && file.readInt() == 0x504B0304
+            }
+        }
+
         /**
          * Returns null if it isn't a 7z archive
          *
@@ -507,14 +520,14 @@ class SevenZipReader(
         fun readEntries(
             sevenZip: SevenZip,
             archiveFile: File,
-            password: String?
+            password: String?,
+            format: SevenZipFormat = SevenZipFormat.SEVEN_Z
         ): List<SevenZipEntry> {
-            val items = readItems(sevenZip, archiveFile, password, emptyList())
+            val items = readItems(sevenZip, archiveFile, password, format, emptyList())
             // An empty folder looks just like an empty file if the archive has no attributes.
             val directories = if (items.none { "Attributes" in it }) {
-                readItems(sevenZip, archiveFile, password, listOf("-xtf")).mapTo(mutableSetOf()) {
-                    it.getValue("Path")
-                }
+                readItems(sevenZip, archiveFile, password, format, listOf("-xtf"))
+                    .mapTo(mutableSetOf()) { it.getValue("Path") }
             } else {
                 emptySet()
             }
@@ -527,12 +540,17 @@ class SevenZipReader(
             sevenZip: SevenZip,
             archiveFile: File,
             password: String?,
+            format: SevenZipFormat,
             switches: List<String>
         ): List<Map<String, String>> {
             // Its messages go to the error output here, because the list always goes to the output.
             val arguments =
                 listOf("-slt", "-slmu", "-ba", "-bso2") + switches + "--" + archiveFile.path
-            return sevenZip.start("l", arguments, password).use { process ->
+            // Old zip archives have times without a time zone, which this leaves as they are.
+            val environment = mapOf("TZ" to "UTC")
+            return sevenZip.start(
+                "l", arguments, password, format = format, environment = environment
+            ).use { process ->
                 val items = mutableListOf<MutableMap<String, String>>()
                 process.output.forEachLine { line ->
                     val nameEnd = line.indexOf(" = ")
@@ -557,17 +575,44 @@ class SevenZipReader(
             val mode = MODE_REGEX.find(attributes)?.value?.trim()
             return SevenZipEntry(
                 path,
-                DIRECTORY_REGEX.containsMatchIn(attributes) || path in directories,
+                properties["Folder"]?.let { it == "+" }
+                    ?: (DIRECTORY_REGEX.containsMatchIn(attributes) || path in directories),
                 properties["Size"]?.toLongOrNull() ?: 0,
-                properties["Modified"]?.toInstantOrNull(),
+                properties["Modified"]?.toInstantOrNull()?.let {
+                    if (isTimeLocal(properties)) it.fromLocalTime() else it
+                },
                 properties["Accessed"]?.toInstantOrNull(),
                 properties["Created"]?.toInstantOrNull(),
                 mode,
                 properties["Encrypted"] == "+",
+                isMethodKnown(properties) && isNameClear(properties),
                 properties["CRC"]?.toLongOrNull(16),
-                properties["Block"]?.ifEmpty { null }
+                // In a zip archive every file is on its own.
+                (properties["Block"] ?: properties["Offset"])?.ifEmpty { null }
             )
         }
+
+        /** 7-Zip only has an ID for methods that it doesn't know */
+        private fun isMethodKnown(properties: Map<String, String>): Boolean =
+            properties["Method"].orEmpty().split(' ').none { METHOD_ID_REGEX.matches(it) }
+
+        /** Names in zip archives can be in any encoding, and don't have to make sense as a path */
+        private fun isNameClear(properties: Map<String, String>): Boolean {
+            val characteristics = properties["Characteristics"] ?: return true
+            val path = properties.getValue("Path")
+            return (path.all { it.code in 0x20..0x7E }
+                || "UTF8" in characteristics.split(' ', ':'))
+                && '\\' !in path && path.split('/').none { it.isEmpty() || it == "." || it == ".." }
+        }
+
+        /** Only extra fields of zip archives have times in UTC */
+        private fun isTimeLocal(properties: Map<String, String>): Boolean {
+            val characteristics = properties["Characteristics"] ?: return false
+            return characteristics.split(' ', ':').none { it == "UT" || it == "NTFS" }
+        }
+
+        private fun Instant.fromLocalTime(): Instant =
+            atOffset(ZoneOffset.UTC).toLocalDateTime().atZone(ZoneId.systemDefault()).toInstant()
 
         private fun String.toInstantOrNull(): Instant? =
             try {
@@ -578,6 +623,7 @@ class SevenZipReader(
 
         // The likes of "D drwxr-xr-x", first the attributes for Windows and then those for Linux.
         private val DIRECTORY_REGEX = Regex("^[A-Za-z]*D[A-Za-z]*(?: |$)")
+        private val METHOD_ID_REGEX = Regex("[0-9A-F]+")
         private val MODE_REGEX = Regex("(?:^| )[-dlbcps](?:[-r][-w][-xsStT]){3}$")
     }
 }

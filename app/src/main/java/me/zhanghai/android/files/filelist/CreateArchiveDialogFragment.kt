@@ -25,6 +25,8 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.CreateArchiveDialogBinding
 import me.zhanghai.android.files.databinding.NameDialogNameIncludeBinding
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.sevenzip.SevenZipArchiver
+import me.zhanghai.android.files.sevenzip.SevenZipFormat
 import me.zhanghai.android.files.sevenzip.bundledSevenZip
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
@@ -77,7 +79,7 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
         }
         // BS: the field for repeating it wasn't there yet when the keyboard got its done key
         binding.passwordEdit.setOnEditorActionListener { _, _, _ ->
-            isSevenZipUsed && binding.repeatPasswordEdit.requestFocus()
+            isSevenZipPasswordSet && binding.repeatPasswordEdit.requestFocus()
         }
         updatePasswordLayoutVisibility()
         return dialog
@@ -105,12 +107,16 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
             R.id.zipRadio -> true
             R.id.tarXzRadio -> false
             // BS: with 7-Zip instead of libarchive, which only gets to files on this phone
-            R.id.sevenZRadio -> bundledSevenZip != null && args.files.all { it.path.isLinuxPath }
+            R.id.sevenZRadio -> isSevenZipAvailable
             else -> throw AssertionError(checkedId)
         }
 
     // BS
-    private val isSevenZipUsed: Boolean
+    private val isSevenZipAvailable: Boolean
+        get() = bundledSevenZip != null && args.files.all { it.path.isLinuxPath }
+
+    // BS
+    private val isSevenZipPasswordSet: Boolean
         get() = binding.typeGroup.checkedRadioButtonId == R.id.sevenZRadio && isPasswordSupported
             && binding.passwordEdit.text!!.isNotEmpty()
 
@@ -119,8 +125,8 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
         // BS
         binding.passwordUnsupportedText.isVisible = !isPasswordSupported && bundledSevenZip != null
             && binding.typeGroup.checkedRadioButtonId == R.id.sevenZRadio
-        binding.repeatPasswordLayout.isVisible = isSevenZipUsed
-        binding.hideNamesCheck.isVisible = isSevenZipUsed
+        binding.repeatPasswordLayout.isVisible = isSevenZipPasswordSet
+        binding.hideNamesCheck.isVisible = isSevenZipPasswordSet
     }
 
     // BS: a typo in the password would mean that the files are lost
@@ -128,7 +134,7 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
         if (!super.isNameValid(name)) {
             return false
         }
-        if (isSevenZipUsed && binding.repeatPasswordEdit.text!!.toString()
+        if (isSevenZipPasswordSet && binding.repeatPasswordEdit.text!!.toString()
             != binding.passwordEdit.text!!.toString()) {
             binding.repeatPasswordLayout.error =
                 getString(R.string.file_create_archive_repeat_password_error)
@@ -140,12 +146,20 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
 
     override fun onOk(name: String) {
         // BS
-        if (isSevenZipUsed) {
-            listener.archiveSevenZip(
-                args.files, name, binding.passwordEdit.text!!.toString(),
-                binding.hideNamesCheck.isChecked
-            )
-            return
+        val sevenZipFormat = when (binding.typeGroup.checkedRadioButtonId) {
+            R.id.zipRadio -> SevenZipFormat.ZIP
+            R.id.sevenZRadio -> SevenZipFormat.SEVEN_Z
+            else -> null
+        }
+        if (sevenZipFormat != null && isSevenZipAvailable) {
+            val password = binding.passwordEdit.text!!.toString().takeIfNotEmpty()
+            if (password == null || sevenZipFormat != SevenZipFormat.ZIP
+                || SevenZipArchiver.isZipPasswordSupported(password)) {
+                listener.archiveSevenZip(
+                    args.files, name, sevenZipFormat, password, binding.hideNamesCheck.isChecked
+                )
+                return
+            }
         }
         val (format, filter) = when (val checkedId = binding.typeGroup.checkedRadioButtonId) {
             R.id.zipRadio -> Archive.FORMAT_ZIP to Archive.FILTER_NONE
@@ -204,7 +218,8 @@ class CreateArchiveDialogFragment : FileNameDialogFragment() {
         fun archiveSevenZip(
             files: FileItemSet,
             name: String,
-            password: String,
+            format: SevenZipFormat,
+            password: String?,
             hideNames: Boolean
         )
     }
