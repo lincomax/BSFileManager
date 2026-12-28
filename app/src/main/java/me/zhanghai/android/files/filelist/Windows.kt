@@ -160,7 +160,10 @@ fun createWindowStrip(context: Context, host: WindowHost, current: Int): View {
 fun createWindowPathBar(context: Context, @StringRes labelRes: Int): TextView =
     TextView(context).apply {
         setText(labelRes)
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        setTextSize(
+            TypedValue.COMPLEX_UNIT_PX,
+            context.resources.getDimension(R.dimen.file_list_path_bar_text_size)
+        )
         setTextColor(context.textColorPrimary())
         alpha = 0.8f
         setPadding(context.dp(20f), 0, context.dp(20f), 0)
