@@ -2,7 +2,7 @@
 
 Based on Material Files. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
 
-## v1.7.5.3 (not yet built)
+## v1.7.5.3 (2026-12-27)
 
 - Folders in lists show how many items they hold, including hidden ones when "Show hidden" is on. Folders in network storage and archives, and those Android keeps closed, just say "Folder"
 - Folders show their modified date too, and dates in lists are now in full with the time, on the right
