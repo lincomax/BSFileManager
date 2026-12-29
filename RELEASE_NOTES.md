@@ -10,3 +10,4 @@ BS File Manager beta, based on Material Files 1.7.5.
 - A short message says whether it worked. If the progress was in the notifications, one stays there with the result
 - Checking "Only for this folder" keeps the sort menu open
 - New setting "Hide text editor from other apps" in Settings > Behavior. The text editor still opens files from BS File Manager
+- Pinned files and folders have a plain ^ beside the icon instead of a circled arrow on it

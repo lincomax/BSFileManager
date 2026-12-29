@@ -97,12 +97,12 @@
 
             <me.zhanghai.android.files.ui.DisabledAlphaImageView
                 android:id="@+id/pinImage"
-                android:layout_width="@dimen/badge_size"
-                android:layout_height="@dimen/badge_size"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:layout_gravity="start|top"
-                android:background="@drawable/badge_background_18dp"
+                android:layout_marginTop="11dp"
                 android:duplicateParentState="true"
-                android:src="@drawable/pin_badge_icon_18dp"
+                android:src="@drawable/pin_icon_9dp"
                 android:visibility="gone" />
 
             <me.zhanghai.android.files.ui.DisabledAlphaImageView
