@@ -1,19 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- BS: marks a pinned file. The outline keeps it visible on photos and filled icons. -->
+<!-- BS: marks a pinned file. -->
 <vector
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="10dp"
     android:height="9dp"
     android:viewportWidth="10"
     android:viewportHeight="9">
-
-    <path
-        android:pathData="M 1.85 6.1 L 5 2.2 L 8.15 6.1"
-        android:strokeColor="?colorSurface"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="2.5" />
 
     <path
         android:pathData="M 1.85 6.1 L 5 2.2 L 8.15 6.1"
