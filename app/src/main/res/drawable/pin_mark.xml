@@ -9,14 +9,14 @@
     android:viewportHeight="9">
 
     <path
-        android:pathData="M 1.45 1.45 H 8.55 M 1.85 7.1 L 5 3.2 L 8.15 7.1"
+        android:pathData="M 1.85 6.1 L 5 2.2 L 8.15 6.1"
         android:strokeColor="?colorSurface"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="2.5" />
 
     <path
-        android:pathData="M 1.45 1.45 H 8.55 M 1.85 7.1 L 5 3.2 L 8.15 7.1"
+        android:pathData="M 1.85 6.1 L 5 2.2 L 8.15 6.1"
         android:strokeColor="@color/pin_mark"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
