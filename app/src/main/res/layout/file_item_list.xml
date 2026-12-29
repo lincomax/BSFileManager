@@ -7,7 +7,7 @@
 
 <!--
   ~ BS: compact rows. Icons as big as thumbnails are 12dp from the edge, 8dp from the text and 8dp
-  ~ from the top and bottom of the row. The 12dp are part of iconLayout, for the ^ of pinned files.
+  ~ from the top and bottom of the row.
   -->
 
 <me.zhanghai.android.files.ui.CheckableForegroundLinearLayout
@@ -23,18 +23,16 @@
 
     <FrameLayout
         android:id="@+id/iconLayout"
-        android:layout_width="56dp"
+        android:layout_width="@dimen/touch_target_size"
         android:layout_height="@dimen/touch_target_size"
         android:layout_gravity="top"
+        android:layout_marginStart="8dp"
         android:layout_marginEnd="4dp"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="4dp"
         android:clipToPadding="false"
         android:duplicateParentState="true"
-        android:paddingStart="12dp"
-        android:paddingEnd="@dimen/touch_target_large_icon_padding"
-        android:paddingTop="@dimen/touch_target_large_icon_padding"
-        android:paddingBottom="@dimen/touch_target_large_icon_padding">
+        android:padding="@dimen/touch_target_large_icon_padding">
 
         <me.zhanghai.android.files.ui.DisabledAlphaImageView
             android:id="@+id/iconImage"
@@ -67,10 +65,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="start|top"
-            android:layout_marginStart="-10dp"
-            android:layout_marginTop="3dp"
             android:duplicateParentState="true"
-            android:src="@drawable/pin_icon_9dp"
+            android:src="@drawable/pin_mark"
             android:visibility="gone" />
 
         <me.zhanghai.android.files.ui.DisabledAlphaImageView

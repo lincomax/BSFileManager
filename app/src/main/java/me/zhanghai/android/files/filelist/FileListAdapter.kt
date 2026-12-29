@@ -125,6 +125,13 @@ class FileListAdapter(
             notifyItemRangeChanged(0, itemCount, PAYLOAD_ITEM_COUNT_CHANGED)
         }
 
+    private fun updatePinPosition(holder: ViewHolder, isDirectory: Boolean) {
+        val isList = viewType == FileViewType.LIST
+        holder.pinImage.setPinPosition(
+            isDirectory, isLargeIcons && isList, isList && !holder.iconImage.isVisible
+        )
+    }
+
     private fun isPinned(file: FileItem): Boolean =
         pinnedKeys.isNotEmpty() && PinnedFiles.getKey(file.path) in pinnedKeys
 
@@ -274,7 +281,6 @@ class FileListAdapter(
         menu.findItem(R.id.action_cut).isVisible = !hasPickOptions && !isReadOnly
         menu.findItem(R.id.action_copy).isVisible = !hasPickOptions
         val isFilePinned = isPinned(file)
-        holder.pinImage.isVisible = isFilePinned
         menu.findItem(R.id.action_pin).apply {
             isVisible = !hasPickOptions
             setTitle(
@@ -283,6 +289,8 @@ class FileListAdapter(
         }
         // the grid has its own large thumbnails, next to which the icon is meant to be small
         holder.iconImage.setFileIconSize(isLargeIcons && viewType == FileViewType.LIST)
+        holder.pinImage.isVisible = isFilePinned
+        updatePinPosition(holder, isDirectory)
         val checked = file in selectedFiles
         holder.itemLayout.isChecked = checked
         if (viewType == FileViewType.LIST) {
@@ -318,6 +326,7 @@ class FileListAdapter(
             isVisible = true
             setImageResource(iconRes)
         }
+        updatePinPosition(holder, isDirectory)
         holder.directoryThumbnailImage?.isVisible = isDirectory
         holder.thumbnailOutlineView?.isVisible = !isDirectory
         val supportsThumbnail = file.supportsThumbnail
@@ -342,6 +351,7 @@ class FileListAdapter(
                     listener { _, _ ->
                         val iconImage = holder.thumbnailIconImage ?: holder.iconImage
                         iconImage.isVisible = false
+                        updatePinPosition(holder, isDirectory)
                     }
                 }
             }

@@ -100,9 +100,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="start|top"
-                android:layout_marginTop="11dp"
                 android:duplicateParentState="true"
-                android:src="@drawable/pin_icon_9dp"
+                android:src="@drawable/pin_mark"
                 android:visibility="gone" />
 
             <me.zhanghai.android.files.ui.DisabledAlphaImageView

@@ -41,6 +41,7 @@
     <color name="file_icon_green">#22A667</color>
     <color name="file_icon_deep_green">#0F9D58</color>
     <color name="file_icon_grey">#5F6368</color>
+    <color name="pin_mark">#202124</color>
     <color name="file_icon_orange">#FD7541</color>
     <color name="file_icon_purple">#A142F4</color>
     <color name="file_icon_red">#EA4335</color>

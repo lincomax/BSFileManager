@@ -14,7 +14,7 @@ Based on Material Files. Each entry is compiled from that release's commits, lea
 - A short message says whether it worked. If the progress was in the notifications, one stays there with the result
 - Checking "Only for this folder" keeps the sort menu open
 - New setting "Hide text editor from other apps" in Settings > Behavior. The text editor still opens files from BS File Manager
-- Pinned files and folders have a plain ^ beside the icon instead of a circled arrow on it
+- Pinned files and folders have a small ^ under a line in the corner of their icon instead of a circled arrow
 
 ## v1.7.5.3 (2026-12-27)
 
