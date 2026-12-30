@@ -154,4 +154,9 @@
             android:title="@string/settings_read_remote_files_for_thumbnail_title"
             android:defaultValue="@bool/pref_default_value_read_remote_files_for_thumbnail" />
     </PreferenceCategory>
+
+    <Preference
+        android:key="about_screen"
+        android:persistent="false"
+        android:title="@string/about_title" />
 </PreferenceScreen>

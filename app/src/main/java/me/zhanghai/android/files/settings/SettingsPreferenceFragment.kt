@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import androidx.preference.Preference
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.about.AboutActivity
 import me.zhanghai.android.files.custommenu.CustomMenu
 import me.zhanghai.android.files.custommenu.CustomMenuActivity
 import me.zhanghai.android.files.theme.custom.CustomThemeHelper
@@ -16,6 +17,7 @@ import me.zhanghai.android.files.theme.custom.ThemeColor
 import me.zhanghai.android.files.theme.night.NightMode
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.ui.PreferenceFragmentCompat
+import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.viewer.text.TextEditorAliases
 
@@ -27,6 +29,10 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
 
         setUpCustomMenuPreference("custom_menu_top_bar_screen", CustomMenu.TOP_BAR)
         setUpCustomMenuPreference("custom_menu_file_screen", CustomMenu.FILE)
+        findPreference<Preference>("about_screen")!!.setOnPreferenceClickListener {
+            startActivitySafe(AboutActivity::class.createIntent())
+            true
+        }
 
         localePreference = preferenceScreen.findPreference(getString(R.string.pref_key_locale))!!
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
