@@ -853,7 +853,24 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (!Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat) {
             files = files.filterNot { it.isHidden }
         }
-        adapter.replaceListAndIsSearching(files, viewModel.searchState.isSearching)
+        keepAtTop {
+            adapter.replaceListAndIsSearching(files, viewModel.searchState.isSearching)
+        }
+    }
+
+    /**
+     * BS: the list keeps its place when something is added above it, so if it's at the top, stay there
+     * to see what's new
+     */
+    private inline fun keepAtTop(update: () -> Unit) {
+        val recyclerView = binding.recyclerView
+        // Without a finished layout, it may be about to go back to where it was in this folder.
+        val isAtTop = adapter.itemCount > 0 && !recyclerView.hasPendingAdapterUpdates()
+            && !recyclerView.canScrollVertically(-1)
+        update()
+        if (isAtTop) {
+            recyclerView.scrollToPosition(0)
+        }
     }
 
     private fun updateShowHiddenFilesMenuItem() {
@@ -1358,12 +1375,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     }
 
     private fun onPinnedFilesChanged(value: String) {
-        // a newly pinned file goes above the first one, so stay at the top to see it
-        val isAtTop = adapter.itemCount > 0 && !binding.recyclerView.canScrollVertically(-1)
-        adapter.pinnedKeys = PinnedFiles.parseKeys(value)
-        if (isAtTop) {
-            binding.recyclerView.scrollToPosition(0)
-        }
+        keepAtTop { adapter.pinnedKeys = PinnedFiles.parseKeys(value) }
     }
 
     override fun setPinned(file: FileItem, isPinned: Boolean) {

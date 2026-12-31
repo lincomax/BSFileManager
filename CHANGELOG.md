@@ -2,6 +2,10 @@
 
 Based on Material Files. Each entry is compiled from that release's commits, leaving out anything a later commit in the same release undid or replaced.
 
+## v1.7.5.5 (not yet built)
+
+- At the top of a list, new files and folders that go above the first one show right away, without scrolling up
+
 ## v1.7.5.4 (2026-12-30)
 
 - 7z and zip archives in the phone's storage are now made, opened and extracted by the official 7-Zip. Extracting many files is a lot faster. Every new archive is unpacked as a test and checked for missing files before it's kept. If anything goes wrong, you get an error instead of a broken archive
