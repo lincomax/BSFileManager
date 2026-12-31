@@ -108,6 +108,7 @@ adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS
 adb shell "mkdir -p /sdcard/0-bin-check/sub && echo keep-me > /sdcard/0-bin-check/sub/inner.txt"
 adb shell "mkdir -p /sdcard/0-gone-check && echo bye > /sdcard/0-gone-check/inner.txt"
 adb shell "mkdir -p /sdcard/DCIM/nest/deep && echo keep-me-too > /sdcard/$NESTED"
+adb shell "mkdir -p /sdcard/0-7z-check/pack/sub && echo keep-me-secret > /sdcard/0-7z-check/pack/sub/inner.txt && head -c 3000000 /dev/urandom > /sdcard/0-7z-check/pack/random"
 adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
 sleep 15
@@ -224,10 +225,34 @@ sleep 2
 open_row_menu Download Unpin
 until_done Unpin "is_above Alarms Download"
 
+# A folder made by something else while the app is open, at the top of the list. Only says when it shows up, since the list may keep its place with the folder just above the screen.
+adb shell mkdir /sdcard/0-0-new-check
+sleep 5
+shot 19-new-folder
+if on_screen 0-0-new-check; then
+  echo "NEW FOLDER: on screen by itself"
+else
+  # slow and short, to not pull to refresh
+  adb shell input swipe $((W / 2)) $((H * 4 / 10)) $((W / 2)) $((H * 4 / 10 + 300)) 1000
+  sleep 3
+  if on_screen 0-0-new-check; then
+    echo "NEW FOLDER: listed, but only on screen after scrolling up"
+  else
+    until_done "More options" "on_screen Refresh"
+    until_done Refresh "! on_screen Refresh"
+    sleep 3
+    adb shell input swipe $((W / 2)) $((H * 4 / 10)) $((W / 2)) $((H * 4 / 10 + 300)) 1000
+    sleep 3
+    if on_screen 0-0-new-check; then echo "NEW FOLDER: only listed after Refresh"; else echo "NEW FOLDER: not listed, even after Refresh"; fi
+  fi
+  shot 20-new-folder-after
+fi
+adb shell rmdir /sdcard/0-0-new-check
+sleep 5
+
 # A zip, and a 7z without and one with a password: made here, opened with the 7-Zip of the computer this runs on, then extracted and opened here.
 PASSWORD=Secret7z
 command -v 7z > /dev/null || sudo apt-get install -y 7zip
-adb shell "mkdir -p /sdcard/0-7z-check/pack/sub && echo keep-me-secret > /sdcard/0-7z-check/pack/sub/inner.txt && head -c 3000000 /dev/urandom > /sdcard/0-7z-check/pack/random"
 adb pull /sdcard/0-7z-check/pack original > /dev/null
 # type_into FIELD TEXT, with the FIELD's id
 type_into() {
@@ -235,9 +260,6 @@ type_into() {
   adb shell input text "$2"
   sleep 2
 }
-until_done Alarms "! on_screen Movies"
-adb shell input keyevent BACK
-sleep 2
 until_done 0-7z-check "on_screen pack"
 open_row_menu pack Compress
 until_done Compress "on_screen 'Create archive'"
