@@ -34,7 +34,6 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileSize
 import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.formatShortDateTime
-import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.pinnedfiles.PinnedFiles
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -114,6 +113,11 @@ class FileListAdapter(
             field = value
             notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
         }
+
+    // BS: when BS Icons were turned on or off
+    fun onIconsChanged() {
+        notifyItemRangeChanged(0, itemCount, PAYLOAD_ICONS_CHANGED)
+    }
 
     // BS: whether folder item counts include hidden files
     var isShowingHiddenFiles = false
@@ -299,7 +303,8 @@ class FileListAdapter(
         if (viewType == FileViewType.LIST) {
             holder.nameText.setFileNameEllipsize(nameEllipsize)
         }
-        if (payloads.isNotEmpty() && PAYLOAD_DIRECTORY_CHANGED !in payloads) {
+        if (payloads.isNotEmpty() && PAYLOAD_DIRECTORY_CHANGED !in payloads &&
+            PAYLOAD_ICONS_CHANGED !in payloads) {
             if (isDirectory && PAYLOAD_ITEM_COUNT_CHANGED in payloads) {
                 bindItemCount(holder, file)
             }
@@ -324,13 +329,17 @@ class FileListAdapter(
             }
         }
         holder.iconLayout.setOnClickListener { selectFile(file) }
-        val iconRes = file.mimeType.iconRes
         holder.iconImage.apply {
             isVisible = true
-            setImageResource(iconRes)
+            setFileIcon(file)
         }
         updatePinPosition(holder, isDirectory)
-        holder.directoryThumbnailImage?.isVisible = isDirectory
+        holder.directoryThumbnailImage?.apply {
+            isVisible = isDirectory
+            if (isDirectory) {
+                setDirectoryThumbnail()
+            }
+        }
         holder.thumbnailOutlineView?.isVisible = !isDirectory
         val supportsThumbnail = file.supportsThumbnail
         val shouldLoadThumbnailIcon = supportsThumbnail && holder.thumbnailIconImage != null &&
@@ -339,7 +348,7 @@ class FileListAdapter(
         holder.thumbnailIconImage?.apply {
             dispose()
             isVisible = !isDirectory
-            setImageResource(iconRes)
+            setFileIcon(file)
             if (shouldLoadThumbnailIcon) {
                 load(path to attributes)
             }
@@ -529,6 +538,7 @@ class FileListAdapter(
         private val PAYLOAD_STATE_CHANGED = Any()
         private val PAYLOAD_ITEM_COUNT_CHANGED = Any()
         private val PAYLOAD_DIRECTORY_CHANGED = Any()
+        private val PAYLOAD_ICONS_CHANGED = Any()
 
         private val CALLBACK = object : DiffUtil.ItemCallback<FileItem>() {
             override fun areItemsTheSame(oldItem: FileItem, newItem: FileItem): Boolean =

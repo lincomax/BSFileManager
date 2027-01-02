@@ -872,6 +872,8 @@
     <string name="storage_edit_ftps_server_title_add" translatable="false">Add FTPS server</string>
     <string name="file_item_action_pin" translatable="false">Pin to top</string>
     <string name="file_item_action_unpin" translatable="false">Unpin</string>
+    <string name="settings_bs_icons_title" translatable="false">BS Icons</string>
+    <string name="settings_bs_icons_summary" translatable="false">Use colored icons for files and folders</string>
     <string name="settings_large_icons_title" translatable="false">Large icons</string>
     <string name="settings_large_icons_summary" translatable="false">Make icons in lists as big as thumbnails</string>
     <string name="settings_text_editor_hidden_from_other_apps_title" translatable="false">Hide text editor from other apps</string>

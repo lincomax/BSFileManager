@@ -43,6 +43,10 @@ object Settings {
     val PINNED_FILES: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_pinned_files, R.string.pref_default_value_empty)
 
+    // BS: see BsIcons
+    val BS_ICONS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_bs_icons, R.bool.pref_default_value_bs_icons)
+
     // BS
     val FILE_LIST_LARGE_ICONS: SettingLiveData<Boolean> =
         BooleanSettingLiveData(

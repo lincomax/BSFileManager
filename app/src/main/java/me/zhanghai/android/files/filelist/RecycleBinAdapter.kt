@@ -19,7 +19,6 @@ import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.FileItemListBinding
 import me.zhanghai.android.files.file.asFileSize
-import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.recyclebin.RecycledFile
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.CheckableItemBackground
@@ -58,8 +57,10 @@ class RecycleBinAdapter(
             true
         }
         binding.iconLayout.setOnClickListener { listener.toggleSelected(file) }
-        if (holder.boundPath != file.path) {
+        val isBsIcon = BsIcons.isEnabled
+        if (holder.boundPath != file.path || holder.isBsIcon != isBsIcon) {
             holder.boundPath = file.path
+            holder.isBsIcon = isBsIcon
             bindIcon(binding, file)
         }
         binding.nameText.setFileNameEllipsize(
@@ -98,7 +99,7 @@ class RecycleBinAdapter(
     private fun bindIcon(binding: FileItemListBinding, file: RecycledFile) {
         val fileItem = file.file
         binding.iconImage.isVisible = true
-        binding.iconImage.setImageResource(fileItem.mimeType.iconRes)
+        binding.iconImage.setFileIcon(fileItem, file.original.fileName.toString())
         val supportsThumbnail = fileItem.supportsThumbnail
         binding.thumbnailImage.apply {
             dispose()
@@ -114,6 +115,7 @@ class RecycleBinAdapter(
 
     class ViewHolder(val binding: FileItemListBinding) : RecyclerView.ViewHolder(binding.root) {
         var boundPath: Path? = null
+        var isBsIcon = false
     }
 
     interface Listener {

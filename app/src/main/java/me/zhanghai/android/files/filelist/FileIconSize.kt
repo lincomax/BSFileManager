@@ -13,11 +13,15 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
  * The drawings leave a margin around the icon, so filling the whole 48dp touch area makes the icon
- * itself 40dp, the same as thumbnails.
+ * itself 40dp, the same as thumbnails. BS Icons don't have that margin.
  */
 fun ImageView.setFileIconSize(isLarge: Boolean) {
     val size = resources.getDimensionPixelSize(
-        if (isLarge) R.dimen.touch_target_size else R.dimen.icon_size
+        when {
+            !isLarge -> R.dimen.icon_size
+            BsIcons.isEnabled -> R.dimen.large_icon_size
+            else -> R.dimen.touch_target_size
+        }
     )
     if (layoutParams.width != size) {
         updateLayoutParams {
@@ -31,7 +35,8 @@ fun ImageView.setFileIconSize(isLarge: Boolean) {
 fun ImageView.setPinPosition(isDirectory: Boolean, isLargeIcon: Boolean, isThumbnail: Boolean) {
     // in dp, from the corner of the 40dp area that thumbnails fill
     val (start, top) = when {
-        isThumbnail -> 3f to 4f
+        isThumbnail || (isLargeIcon && BsIcons.isEnabled) -> 3f to 4f
+        !isLargeIcon && BsIcons.isEnabled -> 9.8f to 10.4f
         isLargeIcon -> if (isDirectory) 6f to 9.5f else 9f to 5.5f
         else -> if (isDirectory) 12.9f to 15.3f else 14.3f to 12.6f
     }

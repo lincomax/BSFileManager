@@ -47,6 +47,12 @@
             android:defaultValue="@bool/pref_default_value_file_list_animation" />
 
         <SwitchPreferenceCompat
+            android:key="@string/pref_key_bs_icons"
+            android:title="@string/settings_bs_icons_title"
+            android:summary="@string/settings_bs_icons_summary"
+            android:defaultValue="@bool/pref_default_value_bs_icons" />
+
+        <SwitchPreferenceCompat
             android:key="@string/pref_key_file_list_large_icons"
             android:title="@string/settings_large_icons_title"
             android:summary="@string/settings_large_icons_summary"

@@ -1,0 +1,198 @@
+# Which icon each file type gets. One icon per line, without its .svg, then its file types.
+# Words that start with a dot are extensions, the others are whole file names. All in lowercase.
+# Types that aren't here get a general icon, see BsIcons.kt.
+
+application-apk: .apk .apkm .apks .sapk .xapk
+application-certificate: .cer .cert .crt .der .p10 .p12 .p7b .pem .pfx .spc
+application-dicom: .dcm dicomdir
+application-epub+zip: .epub .opf
+application-illustrator: .ai .sla .slaz
+application-json: .json
+application-msonenote: .one .onepkg .onetoc2
+application-msoutlook: .msg .ost .pst
+application-msword-template: .dot .dotm .dotx
+application-octet-stream: .bin .deploy .msp .msu
+application-ogg: .oga .ogg .ogx .opus
+application-pdf: .pdf .pdf.bz2 .pdf.gz .pdf.lz .pdf.xz
+application-pgp: .asc .gpg .pgp
+application-pgp-signature: .p7s .sig
+application-photoshop: .psd
+application-postscript: .eps .eps2 .eps3 .epsf .epsi .ps .ps.bz2
+application-rnote: .rnote
+application-rss_xml: .atom .rss
+application-sql: .db .db3 .dbf .kexi .sqlite .sqlite2 .sqlite3
+application-vnd.appimage: .appimage
+application-vnd.flatpak: .flatpak .flatpakrepo .xdgapp
+application-vnd.flatpak.ref: .flatpakref
+application-vnd.google-apps.drawing: .gdraw
+application-vnd.google-apps.form: .gform
+application-vnd.google-apps.fusiontable: .gtable
+application-vnd.google-apps.presentation: .gslides
+application-vnd.google-apps.script: .gscript
+application-vnd.google-apps.site: .gsite
+application-vnd.iccprofile: .icc .icm .it87
+application-vnd.ms-access: .accdb .mdb
+application-vnd.ms-cab-compressed: .cab
+application-vnd.ms-excel: .xla .xlc .xld .xll .xlm .xls .xlw
+application-vnd.ms-excel.template.macroenabled.12: .xlt .xltm .xltx
+application-vnd.ms-htmlhelp: .chm .hlp
+application-vnd.ms-infopath: .xsf .xsn
+application-vnd.ms-powerpoint: .pps .ppt .ppz
+application-vnd.ms-powerpoint.template.macroenabled.12: .pot .potm .potx
+application-vnd.ms-publisher: .pub
+application-vnd.oasis.opendocument.chart: .odc
+application-vnd.oasis.opendocument.formula: .kfo .mml .odf .smf .sxm
+application-vnd.oasis.opendocument.presentation-template: .otp .sti
+application-vnd.oasis.opendocument.spreadsheet-template: .ots .stc
+application-vnd.oasis.opendocument.text-template: .ott .stw
+application-vnd.oasis.opendocument.web-template: .oth
+application-vnd.snap: .snap
+application-vnd.visio: .vsd .vsdm .vsdx .vss .vssx .vst .vstx .vsw
+application-x-7z-compressed: .7z .7z.001
+application-x-ace: .ace
+application-x-ar: .zip
+application-x-arc: .arc
+application-x-archive: .a .ar .cpio .dvi.gz .lhz .xz .zipx
+application-x-arj: .arj
+application-x-bittorrent: .torrent
+application-x-blender: .blend .blender
+application-x-bzdvi: .dvi.bz2
+application-x-bzip: .bz2
+application-x-bzip-compressed-tar: .tar.bz2 .tb2 .tbz2
+application-x-cd-image: .32x .adf .agb .cgb .cso .cue .dim .dmg .fd .gb .gba .gbc .gen .img .iso .iso9660 .mdx .msa .n64 .nds .nes .nez .qcow .qcow2 .qd .raw-disk-image .sfc .sgb .sgd .smc .sqsh .swm .unf .unif .v64 .wim .z64
+application-x-compressed-tar: .lha .lzh .tar.gz .tar.xz .tgz .txz
+application-x-deb: .ddeb .deb .udeb
+application-x-designer: .glade .ui
+application-x-executable: .3dsx .a26 .a78 .bat .cci .chd .efi .gg .hfe .k7 .lib .lnx .m7 .mak .mk .msx .ngc .ngp .ocx .pce .ppd .pyc .pyo .sap .sg .sms .sys .wad .ws .wsc gnumakefile makefile
+application-x-fictionbook+xml: .fb2 .fb2.zip
+application-x-firmware: .fw
+application-x-flash-video: .flv .spl .swf
+application-x-gzip: .gz
+application-x-gzpostscript: .ps.gz
+application-x-java: .class
+application-x-java-archive: .jar
+application-x-kdenlivetitle: .kdenlivetitle
+application-x-kexi-connectiondata: .kexic
+application-x-kexiproject-shortcut: .kexis
+application-x-kplato: .kplato
+application-x-kvtml: .kvtml
+application-x-labplot2: .lml
+application-x-lzma-compressed-tar: .lzma .tar.lzma .tlz
+application-x-lzop: .lzo
+application-x-macbinary: .hqx
+application-x-mobipocket-ebook: .azw3 .cb7 .cbr .cbt .cbz .kfx .mobi .pdb .pdc .prc
+application-x-model: .3ds .amf .dae .f3d .fbx .glb .gltf .iges .igs .mtl .obj .ply .step .stp .stpz .vrm .vrml .wrl .x3d .x3dz
+application-x-ms-dos-executable: .dll .drv .exe .msi .scr
+application-x-ms-shortcut: .lnk
+application-x-object: .mod .o
+application-x-osm+xml: .geo.json .geojson .gml .gpx .kml .kmz
+application-x-partial-download: .crdownload .part .wkdownload
+application-x-pem-key: .jks .key .ks .p7c .p7m .p7z .p8 .pkr .skr cacerts
+application-x-perl: .al .perl .pl .pm .pod
+application-x-plasma: .plasmoid
+application-x-rar: .rar .rev
+application-x-remote-connection: .rdp .remmina .vnc
+application-x-root: .root
+application-x-rpm: .rpm .spm .src.rpm
+application-x-sharedlib: .gnd .so
+application-x-shellscript: .sh
+application-x-skg: .skg
+application-x-skgc: .skgc
+application-x-sogouskin: .ssf
+application-x-srt: .vtt
+application-x-subrip: .ass .rt .sami .srt .ssa .sub
+application-x-tar: .gem .gtar .tar .tar.lz .tar.lz4
+application-x-tarz: .tar.z .taz
+application-x-theme: .desktop .kdelnk .theme .themepack
+application-x-trash: .bak .old .sik
+application-x-tzo: .tar.lzo .tzo
+application-x-wine-extension-cpl: .cpl
+application-x-yaml: .yaml .yml
+application-xmind: .xmind
+audio-midi: .kar .mid .midi .psid .rtttl .sid
+audio-x-generic: .669 .a52 .aa .aac .aax .aaxc .abc .ac3 .adt .adts .aif .aifc .aiff .aiffc .amr .amz .ape .asx .au .awb .axa .dff .dsf .dts .dtshd .f4a .f4b .f4p .flac .gsm .it .loas .m15 .m4a .m4b .m4p .m4r .med .minipsf .mka .mmf .mo3 .mp+ .mp1 .mp2 .mp3 .mpa .mpc .mpega .mpga .mpp .mtm .mxmf .pla .psflib .ra .rax .s3m .shn .smaf .snd .stm .tak .tta .ult .uni .voc .wav .wax .wma .wmx .wv .wvc .wvp .wvx .xhe .xi .xm .xmf
+audio-x-mp3-playlist: .asf .m3u .m3u8 .pls .vlc .wpl .xspf
+extension: .crx .xpi
+font-x-generic: .afm .bdf .gf .gsf .otf .pcf .pcf.gz .pcf.z .pfa .pfb .pfr .psf .spd .ttc .ttf .ttx .woff .woff2
+image-svg+xml: .dia .emf .fig .kon .sda .shape .std .svg .svg.gz .svgz .sxd .wmf
+image-vnd.dgn: .dgn
+image-vnd.djvu: .djv .djvu
+image-vnd.dwg: .dwf .dwg .dxf
+image-x-compressed-xcf: .xcf .xcf.bz2 .xcf.gz
+image-x-generic: .ag .apng .arw .astc .avif .avifs .bmp .cdr .cgm .cr2 .cr3 .crw .cur .dcr .dds .dib .dng .egon .eps.bz2 .eps.gz .epsf.bz2 .epsf.gz .epsi.bz2 .epsi.gz .exr .fit .fits .fts .g3 .gbr .gif .gih .hdp .heic .heif .hif .hpgl .icb .icns .ico .ief .iff .ilbm .j2c .j2k .jfif .jng .jp2 .jpc .jpe .jpeg .jpf .jpg .jpg2 .jpgm .jpm .jxl .jxr .k25 .karbon .kdc .kil .kpm .kra .krz .ktx .ktx2 .lbm .lwo .lwob .lws .mdi .mrw .msod .nef .nrw .odi .ora .orf .pat .pbm .pcd .pcl .pct .pcx .pef .pgm .pict .pict1 .pict2 .png .pnm .pntg .ppm .qoi .qtif .raf .ras .raw .rgb .rle .rp .rw2 .sgi .sk .sk1 .sr2 .srf .sun .tga .tif .tiff .tpic .ufraw .vda .vssm .vstm .wbmp .wdp .webp .wpg .x3f .xbm .xpm .xwd ehthumbs.db ehthumbs_vista.db musicthumbs.db thumbs.db tvthumb.db
+libreoffice-oasis-database: .odb
+libreoffice-oasis-drawing: .fodg .odg .otg
+libreoffice-oasis-master-document: .odm
+message-rfc822: .eml .mail .smd rmail
+model-3mf: .3mf
+model-stl: .stl
+package-x-generic: .aab .alz .appinstaller .appx .appxbundle .asar .bcpio .bz .bz3 .cpio.gz .dar .emp .img.xz .lrz .lz .lz4 .mrpack .msix .msixbundle .obb .pack .pak .par2 .pk .pkg .psf.gz .qp .raw-disk-image.xz .shar .sis .sisx .sit .sitx .sv4cpio .sv4crc .tar.bz .tar.bz3 .tar.lrz .tar.zst .tbz .tbz3 .tlrz .tzst .ustar .xar .z .zoo .zpaq .zst .zz
+stock_addressbook: .gcrd .ldif .nzb .vcard .vcf .vct
+text-css: .css
+text-dockerfile: .dockerfile containerfile dockerfile
+text-html: .ent .htc .htm .html .mht .mhtml .shtml .url .webarchive .xht .xhtm .xhtml .xsl .xslt
+text-julia: .jl
+text-less: .less
+text-markdown: .markdown .md .mkd
+text-richtext: .jsonld .lyx .owl .rdf .rdfs .rtx .ttl
+text-rust: .rs
+text-wiki: .mediawiki .wiki
+text-x-adasrc: .adb .ads
+text-x-apport: .apport
+text-x-authors: authors credits
+text-x-c: .c .m
+text-x-c++hdr: .h++ .hh .hp .hpp .hxx
+text-x-changelog: .bas changelog todo.txt
+text-x-chdr: .h
+text-x-cmake: .cmake cmakelists.txt meson.build meson_options.txt
+text-x-cobol: .cbl .cob
+text-x-copying: copying licence license
+text-x-cpp: .c++ .cc .cpp .cxx
+text-x-csharp: .cs
+text-x-fortran: .f .f90 .f95 .for
+text-x-generic: .asd .automount .blp .brf .brk .ccmx .cfg .cl .conf .cr .crl .csvs .d .dcl .device .di .drl .dsl .dtb .dtsi .e .eif .el .erl .etheme .etx .ex .exs .fasl .feature .gbrjob .gcode .gdi .gradle .gs .gvp .gx .ica .idl .ime .imy .ini .iptables .its .jad .ksy .lhs .lisp .list .log .ly .man .manifest .mbox .mc2 .me .ml .mli .mm .moc .mof .mount .mpl .mrl .mrml .ms .mup .mxl .nfo .nim .nimble .nims .not .ocl .ooc .openvpn .org .ovpn .path .pgn .pkipath .prop .properties .rc .reg .rej .rnc .roff .ros .rst .sage .scope .service .sgf .sgm .sgml .slice .socket .src .sv .svh .swap .t .t2t .target .text .timer .toc .toml .tr .twig .txt .typ .uil .uue .v .vhdl .wmls .xmi pom.xml sconscript sconstruct
+text-x-gettext-translation: .gmo .mo .xlf .xliff
+text-x-go: .go
+text-x-haskell: .hs .scm .ss
+text-x-hex: .cap .dmp .pcap
+text-x-install: install
+text-x-java: .java
+text-x-javascript: .cjs .js .jsm .jsx .mjs
+text-x-kotlin: .kt .kts
+text-x-kvt: .kvt
+text-x-lua: .lua
+text-x-pascal: .p .pas
+text-x-patch: .bps .bsdiff .diff .ips .patch
+text-x-php: .php .php3 .php4 .php5 .phps
+text-x-po: .po
+text-x-preview: .ani .cbor .cdi .eris .escn .fds .gd .gdshader .jceks .otm .p8e .pkpass .por .qed .qs .raml .res .sav .scn .spx .srx .thmx .tmx .tres .tscn .vpc .wasm .zim .zsav perf.data project.godot
+text-x-python: .py .py3 .py3x .pyi .pyx .wsgi
+text-x-qml: .qml .qmlproject .qmltypes
+text-x-r: .r .rmd
+text-x-readme: .texi .texinfo readme
+text-x-rpm-spec: .spec
+text-x-ruby: .rb
+text-x-sass: .sass .scss
+text-x-scala: .sc .scala
+text-x-script: .asm .asp .awk .coffee .csh .dart .es .fish .groovy .gsh .gvy .gy .ino .jnlp .jrd .jse .json-patch .json5 .m4 .mab .nu .ps1 .s .sieve .siv .swift .vb .vbe .vbs .vue
+text-x-sql: .sql
+text-x-tcl: .tcl .tk
+text-x-tex: .bib .cls .dtx .dvi .ins .latex .ltx .sty .tex
+text-x-typescript: .cts .mts .ts .tsx
+text-x-vala: .vala .vapi
+text-xml: .dtd .fo .meta4 .metalink .opml .owx .rng .wml .xbel .xbl .xml .xsd .xslfo
+video-x-generic: .3g2 .3ga .3gp .3gp2 .3gpp .3gpp2 .anx .avf .avi .axv .bdm .bdmv .bik .bk2 .clpi .cpi .divx .dv .f4v .flc .fli .fxm .kino .lrv .m1u .m2t .m2ts .m4u .m4v .mif .mj2 .mjp2 .mjpeg .mjpg .mk3d .mkv .mng .moov .mov .movie .mp4 .mp4v .mpe .mpeg .mpeg4 .mpg .mpg4 .mpls .mpv .mxf .mxu .nsc .nsv .ogm .ogv .qt .qtl .qtvr .ram .rm .rmj .rmm .rms .rmvb .rmx .rv .rvx .smi .smil .smk .sml .viv .vivo .vob .webm .wmv .yt
+virtualbox-hdd: .hdd
+virtualbox-ova: .ova
+virtualbox-ovf: .ovf
+virtualbox-vbox: .vbox
+virtualbox-vbox-extpack: .vbox-extpack
+virtualbox-vdi: .vdi
+virtualbox-vhd: .vhd .vhdx
+virtualbox-vmdk: .vmdk
+x-kde-nsplugin-generated: .oxt
+x-media-podcast: .pcast
+x-office-calendar: .ics .ifb .vcs
+x-office-document: .602 .abw .abw.crashed .abw.gz .aw .cdf .cwk .dbk .doc .docbook .docm .docx .ez .fl .flw .fm .fodt .ged .gedcom .gnuplot .gp .gplt .gra .gv .h4 .h5 .hdf .hdf4 .hdf5 .hwp .hwt .ipynb .jpr .jpx .kud .kwd .kwt .lmdb .lwp .mpt .nb .nc .oda .odt .oprc .oxps .p65 .pages .pm6 .pmd .pqa .psw .pw .rtf .sam .sdw .sgl .sxg .sxw .tnef .tnf .trig .vor .wcm .wdb .wp .wp4 .wp5 .wp6 .wpd .wpp .wps .wri .wwf .xlr .xps .xul .zabw winmail.dat
+x-office-presentation: .fodp .kpr .kpt .mgp .odp .ppam .ppsm .ppsx .pptm .pptx .sdd .sdp .sldm .sldx .sxi
+x-office-spreadsheet: .123 .as .chrt .csv .fods .gnc .gnucash .gnumeric .ksp .numbers .ods .oleo .otc .pln .pys .pysu .qif .qti .qti.gz .sdc .sds .siag .slk .sxc .sylk .tsv .wb1 .wb2 .wb3 .wk1 .wk3 .wk4 .wks .xac .xlam .xlsb .xlsm .xlsx

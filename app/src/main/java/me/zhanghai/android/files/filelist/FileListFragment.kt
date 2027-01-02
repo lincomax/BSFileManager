@@ -420,6 +420,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         Settings.FILE_NAME_WRAP.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged() }
         Settings.PINNED_FILES.observe(viewLifecycleOwner) { onPinnedFilesChanged(it) }
         Settings.FILE_LIST_LARGE_ICONS.observe(viewLifecycleOwner) { adapter.isLargeIcons = it }
+        Settings.BS_ICONS.observe(viewLifecycleOwner) { adapter.onIconsChanged() }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         viewModel.addedPathsLiveData.observe(viewLifecycleOwner) { onAddedPathsChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
