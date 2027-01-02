@@ -648,7 +648,7 @@ class ArchiveFileJob(
             }
             successful = true
             // BS
-            addedPaths += archiveFile
+            addedPaths.add(archiveFile)
             successMessage =
                 getString(R.string.file_job_archive_success_format, getFileName(archiveFile))
         } finally {
@@ -953,7 +953,7 @@ class CreateFileJob(private val path: Path, private val createDirectory: Boolean
     override fun run() {
         create(path, createDirectory)
         // BS
-        addedPaths += path
+        addedPaths.add(path)
     }
 }
 
@@ -1253,7 +1253,7 @@ private fun FileJob.moveAtomically(source: Path, target: Path) {
     source.moveTo(target, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
     // BS
     if (target.parent == addedDirectory) {
-        addedPaths += target
+        addedPaths.add(target)
     }
 }
 
@@ -1385,7 +1385,7 @@ private fun FileJob.copyOrMove(
             }
             // BS
             if (targetParent == addedDirectory) {
-                addedPaths += target
+                addedPaths.add(target)
             }
             transferInfo.incrementTransferredFileCount()
             postCopyMoveNotification(transferInfo, source, type)
@@ -2590,7 +2590,7 @@ class SevenZipFileJob(
             }
         } while (retry)
         MediaScanner.scan(archiveFile.toFile())
-        addedPaths += archiveFile
+        addedPaths.add(archiveFile)
         successMessage =
             getString(R.string.file_job_archive_success_format, getFileName(archiveFile))
     }
