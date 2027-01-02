@@ -29,6 +29,12 @@
     </notice>
 
     <notice>
+        <name>Folder icon</name>
+        <url>https://www.flaticon.com/</url>
+        <copyright>Based on an icon by KMG Design from Flaticon</copyright>
+    </notice>
+
+    <notice>
         <name>Fortran logo</name>
         <url>https://github.com/fortran-lang/assets</url>
         <copyright>Copyright 2020 Fortran-Lang</copyright>

@@ -37,11 +37,20 @@ class AboutFragment : Fragment() {
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         binding.gitHubLayout.setOnClickListener { startActivitySafe(GITHUB_URI.createViewIntent()) }
+        // BS
+        binding.fileIconsLayout.setOnClickListener {
+            startActivitySafe(FILE_ICONS_URI.createViewIntent())
+        }
+        binding.folderIconLayout.setOnClickListener {
+            startActivitySafe(FOLDER_ICON_URI.createViewIntent())
+        }
         binding.licensesLayout.setOnClickListener { LicensesDialogFragment.show(this) }
     }
 
     companion object {
         private val GITHUB_URI = Uri.parse("https://github.com/lincomax/BSFileManager")
+        private val FILE_ICONS_URI = Uri.parse("https://github.com/vinceliuice/Tela-icon-theme")
+        private val FOLDER_ICON_URI = Uri.parse("https://www.flaticon.com/")
         private val PRIVACY_POLICY_URI =
             Uri.parse("https://github.com/zhanghai/MaterialFiles/blob/master/PRIVACY.md")
     }

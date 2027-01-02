@@ -810,6 +810,10 @@
     <string name="shortcut_downloads_title" translatable="false">@string/navigation_standard_directory_downloads</string>
     <string name="shortcut_ftp_server_title" translatable="false">@string/ftp_server_title</string>
     <string name="about_name" translatable="false">BS File Manager</string>
+    <string name="about_file_icons_title" translatable="false">File icons</string>
+    <string name="about_file_icons_text" translatable="false">Based on the Tela icon theme by Vince Liuice</string>
+    <string name="about_folder_icon_title" translatable="false">Folder icon</string>
+    <string name="about_folder_icon_text" translatable="false">Based on an icon by KMG Design from Flaticon</string>
     <string name="window_local" translatable="false">Local</string>
     <string name="window_recycle_bin" translatable="false">Recycle Bin</string>
     <string name="storage_internal_title" translatable="false">Internal Storage</string>
