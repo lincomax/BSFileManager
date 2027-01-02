@@ -648,6 +648,7 @@ class ArchiveFileJob(
             }
             successful = true
             // BS
+            addedPaths += archiveFile
             successMessage =
                 getString(R.string.file_job_archive_success_format, getFileName(archiveFile))
         } finally {
@@ -789,6 +790,7 @@ class CopyFileJob(private val sources: List<Path>, private val targetDirectory: 
         val isExtract = sources.all { it.isArchivePath }
         // BS
         val type = if (isExtract) CopyMoveType.EXTRACT else CopyMoveType.COPY
+        addedDirectory = targetDirectory
         setCopyMoveFailureMessage(type, targetDirectory)
         val scanInfo = scan(
             sources, if (isExtract) {
@@ -950,6 +952,8 @@ class CreateFileJob(private val path: Path, private val createDirectory: Boolean
     @Throws(IOException::class)
     override fun run() {
         create(path, createDirectory)
+        // BS
+        addedPaths += path
     }
 }
 
@@ -1141,6 +1145,7 @@ class MoveFileJob(private val sources: List<Path>, private val targetDirectory: 
     @Throws(IOException::class)
     override fun run() {
         // BS
+        addedDirectory = targetDirectory
         setCopyMoveFailureMessage(CopyMoveType.MOVE, targetDirectory)
         val sourcesToMove = mutableListOf<Path>()
         for (source in sources) {
@@ -1246,6 +1251,10 @@ private fun FileJob.copyForMove(
 @Throws(IOException::class)
 private fun FileJob.moveAtomically(source: Path, target: Path) {
     source.moveTo(target, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+    // BS
+    if (target.parent == addedDirectory) {
+        addedPaths += target
+    }
 }
 
 @Throws(IOException::class)
@@ -1373,6 +1382,10 @@ private fun FileJob.copyOrMove(
                 source.copyTo(target, *options)
             } else {
                 source.moveTo(target, *options)
+            }
+            // BS
+            if (targetParent == addedDirectory) {
+                addedPaths += target
             }
             transferInfo.incrementTransferredFileCount()
             postCopyMoveNotification(transferInfo, source, type)
@@ -2577,6 +2590,7 @@ class SevenZipFileJob(
             }
         } while (retry)
         MediaScanner.scan(archiveFile.toFile())
+        addedPaths += archiveFile
         successMessage =
             getString(R.string.file_job_archive_success_format, getFileName(archiveFile))
     }

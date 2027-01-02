@@ -136,9 +136,13 @@ class FileJobService : Service() {
             format: Int,
             filter: Int,
             password: String?,
-            context: Context
+            context: Context,
+            onAdded: ((List<Path>) -> Unit)? = null
         ) {
-            startJob(ArchiveFileJob(sources, archiveFile, format, filter, password), context)
+            startJob(
+                ArchiveFileJob(sources, archiveFile, format, filter, password)
+                    .apply { this.onAdded = onAdded }, context
+            )
         }
 
         // BS
@@ -148,17 +152,31 @@ class FileJobService : Service() {
             format: SevenZipFormat,
             password: String?,
             hideNames: Boolean,
-            context: Context
+            context: Context,
+            onAdded: ((List<Path>) -> Unit)? = null
         ) {
-            startJob(SevenZipFileJob(sources, archiveFile, format, password, hideNames), context)
+            startJob(
+                SevenZipFileJob(sources, archiveFile, format, password, hideNames)
+                    .apply { this.onAdded = onAdded }, context
+            )
         }
 
-        fun copy(sources: List<Path>, targetDirectory: Path, context: Context) {
-            startJob(CopyFileJob(sources, targetDirectory), context)
+        fun copy(
+            sources: List<Path>,
+            targetDirectory: Path,
+            context: Context,
+            onAdded: ((List<Path>) -> Unit)? = null
+        ) {
+            startJob(CopyFileJob(sources, targetDirectory).apply { this.onAdded = onAdded }, context)
         }
 
-        fun create(path: Path, createDirectory: Boolean, context: Context) {
-            startJob(CreateFileJob(path, createDirectory), context)
+        fun create(
+            path: Path,
+            createDirectory: Boolean,
+            context: Context,
+            onAdded: ((List<Path>) -> Unit)? = null
+        ) {
+            startJob(CreateFileJob(path, createDirectory).apply { this.onAdded = onAdded }, context)
         }
 
         fun delete(paths: List<Path>, context: Context, onFinished: (() -> Unit)? = null) {
@@ -175,8 +193,13 @@ class FileJobService : Service() {
             startJob(RestoreRecycledFileJob(files, onFinished), context)
         }
 
-        fun move(sources: List<Path>, targetDirectory: Path, context: Context) {
-            startJob(MoveFileJob(sources, targetDirectory), context)
+        fun move(
+            sources: List<Path>,
+            targetDirectory: Path,
+            context: Context,
+            onAdded: ((List<Path>) -> Unit)? = null
+        ) {
+            startJob(MoveFileJob(sources, targetDirectory).apply { this.onAdded = onAdded }, context)
         }
 
         fun installApk(file: Path, context: Context) {

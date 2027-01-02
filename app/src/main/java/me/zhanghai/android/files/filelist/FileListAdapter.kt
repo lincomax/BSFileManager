@@ -227,6 +227,9 @@ class FileListAdapter(
         }
     }
 
+    // BS
+    fun getPosition(path: Path): Int? = filePositionMap[path]
+
     override fun getItemViewType(position: Int): Int = viewType.ordinal
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {

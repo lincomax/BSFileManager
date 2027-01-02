@@ -115,6 +115,34 @@ class FileListViewModel : ViewModel() {
         _fileListLiveData.refreshDirectories()
     }
 
+    // BS: what a file job started here has added, until the list has scrolled there
+    private val _addedPathsLiveData = MutableLiveData<List<Path>>(emptyList())
+    val addedPathsLiveData: LiveData<List<Path>>
+        get() = _addedPathsLiveData
+
+    private var userScrollCount = 0
+
+    /** For a file job, and ignores what it added if the user scrolls before it's done */
+    fun createAddedListener(): (List<Path>) -> Unit {
+        val oldUserScrollCount = userScrollCount
+        return { paths ->
+            if (userScrollCount == oldUserScrollCount) {
+                _addedPathsLiveData.value = paths
+            }
+        }
+    }
+
+    fun onUserScroll() {
+        ++userScrollCount
+        clearAddedPaths(_addedPathsLiveData.valueCompat)
+    }
+
+    fun clearAddedPaths(paths: List<Path>) {
+        if (paths.isNotEmpty() && _addedPathsLiveData.valueCompat === paths) {
+            _addedPathsLiveData.value = emptyList()
+        }
+    }
+
     val searchViewExpandedLiveData = MutableLiveData(false)
     var isSearchViewExpanded: Boolean
         get() = searchViewExpandedLiveData.valueCompat

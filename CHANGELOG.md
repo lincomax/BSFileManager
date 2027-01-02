@@ -5,6 +5,7 @@ Based on Material Files. Each entry is compiled from that release's commits, lea
 ## v1.7.5.5 (not yet built)
 
 - At the top of a list, new files and folders that go above the first one show right away, without scrolling up
+- After extracting, compressing, pasting or making a new file or folder, the list scrolls to what was added. If you scroll before it's done, it stays where you are
 
 ## v1.7.5.4 (2026-12-30)
 

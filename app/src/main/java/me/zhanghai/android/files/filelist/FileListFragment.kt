@@ -38,6 +38,7 @@ import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.view.GravityCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.updatePaddingRelative
 import androidx.drawerlayout.widget.DrawerLayout
@@ -288,6 +289,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         adapter = FileListAdapter(this, viewLifecycleOwner.lifecycleScope)
         binding.recyclerView.adapter = adapter
         binding.recyclerView.addRowSeparators(viewLifecycleOwner)
+        binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+                    viewModel.onUserScroll()
+                }
+            }
+        })
         val fastScroller = ThemedFastScroller.createForUnevenRows(binding.recyclerView)
         binding.recyclerView.setOnApplyWindowInsetsListener(
             ScrollingViewOnApplyWindowInsetsListener(binding.recyclerView, fastScroller)
@@ -413,6 +421,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         Settings.PINNED_FILES.observe(viewLifecycleOwner) { onPinnedFilesChanged(it) }
         Settings.FILE_LIST_LARGE_ICONS.observe(viewLifecycleOwner) { adapter.isLargeIcons = it }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
+        viewModel.addedPathsLiveData.observe(viewLifecycleOwner) { onAddedPathsChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
         }
@@ -727,6 +736,50 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         if (stateful is Success) {
             viewModel.pendingState?.let { layoutManager.onRestoreInstanceState(it) }
         }
+        // BS
+        scrollToAddedPaths()
+    }
+
+    // BS
+    private fun onAddedPathsChanged(paths: List<Path>) {
+        if (paths.isEmpty()) {
+            return
+        }
+        scrollToAddedPaths()
+        // The list may take a moment to have them, but don't scroll out of nowhere much later.
+        binding.recyclerView.postDelayed(
+            { viewModel.clearAddedPaths(paths) }, ADDED_PATHS_TIMEOUT_MILLIS
+        )
+    }
+
+    /** BS: once all of them are listed, scrolls to the first one unless it's on screen already */
+    private fun scrollToAddedPaths() {
+        val paths = viewModel.addedPathsLiveData.value
+        if (paths.isNullOrEmpty()) {
+            return
+        }
+        if (viewModel.searchState.isSearching || paths.first().parent != viewModel.currentPath) {
+            viewModel.clearAddedPaths(paths)
+            return
+        }
+        val files = viewModel.fileListLiveData.value?.value ?: return
+        if (!files.mapTo(mutableSetOf()) { it.path }.containsAll(paths)) {
+            return
+        }
+        viewModel.clearAddedPaths(paths)
+        val recyclerView = binding.recyclerView
+        // What's on screen is only known after the layout.
+        recyclerView.doOnPreDraw {
+            // None of them has a position if they are all hidden files.
+            val position = paths.mapNotNull { adapter.getPosition(it) }.minOrNull()
+                ?: return@doOnPreDraw
+            val isOnScreen = position in layoutManager.findFirstCompletelyVisibleItemPosition()..
+                layoutManager.findLastCompletelyVisibleItemPosition()
+            if (!isOnScreen) {
+                layoutManager.scrollToPositionWithOffset(position, recyclerView.height / 3)
+            }
+        }
+        recyclerView.invalidate()
     }
 
     /** BS: only for the window in front, and the others do this once they are */
@@ -1161,7 +1214,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     ) {
         val archiveFile = viewModel.currentPath.resolve(name)
         FileJobService.archive(
-            makePathListForJob(files), archiveFile, format, filter, password, requireContext()
+            makePathListForJob(files), archiveFile, format, filter, password, requireContext(),
+            viewModel.createAddedListener()
         )
         viewModel.selectFiles(files, false)
     }
@@ -1176,7 +1230,8 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
     ) {
         val archiveFile = viewModel.currentPath.resolve(name)
         FileJobService.archiveSevenZip(
-            makePathListForJob(files), archiveFile, format, password, hideNames, requireContext()
+            makePathListForJob(files), archiveFile, format, password, hideNames, requireContext(),
+            viewModel.createAddedListener()
         )
         viewModel.selectFiles(files, false)
     }
@@ -1353,11 +1408,13 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
         val pasteState = viewModel.pasteState
         if (viewModel.pasteState.copy) {
             FileJobService.copy(
-                makePathListForJob(pasteState.files), targetDirectory, requireContext()
+                makePathListForJob(pasteState.files), targetDirectory, requireContext(),
+                viewModel.createAddedListener()
             )
         } else {
             FileJobService.move(
-                makePathListForJob(pasteState.files), targetDirectory, requireContext()
+                makePathListForJob(pasteState.files), targetDirectory, requireContext(),
+                viewModel.createAddedListener()
             )
         }
         viewModel.clearPasteState()
@@ -1638,7 +1695,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun createFile(name: String) {
         val path = currentPath.resolve(name)
-        FileJobService.create(path, false, requireContext())
+        FileJobService.create(path, false, requireContext(), viewModel.createAddedListener())
     }
 
     private fun showCreateDirectoryDialog() {
@@ -1647,7 +1704,7 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
 
     override fun createDirectory(name: String) {
         val path = currentPath.resolve(name)
-        FileJobService.create(path, true, requireContext())
+        FileJobService.create(path, true, requireContext(), viewModel.createAddedListener())
     }
 
     override val currentPath: Path
@@ -1833,6 +1890,9 @@ class FileListFragment : Fragment(), BreadcrumbLayout.Listener, FileListAdapter.
             "me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS"
 
         private const val IMAGE_VIEWER_ACTIVITY_PATH_LIST_SIZE_MAX = 1000
+
+        // BS
+        private const val ADDED_PATHS_TIMEOUT_MILLIS = 5000L
     }
 
     private class RequestAllFilesAccessContract : ActivityResultContract<Unit, Boolean>() {
